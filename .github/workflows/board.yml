@@ -1,0 +1,105 @@
+name: 盘面结构看板
+
+# 北京时间 09:26 竞价确认线 / 15:20 收盘看板
+# GitHub 的 cron 用 UTC：01:26 UTC = 09:26 北京，07:20 UTC = 15:20 北京
+on:
+  schedule:
+    - cron: '26 1 * * 1-5'
+    - cron: '20 7 * * 1-5'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: '任务类型'
+        required: true
+        type: choice
+        default: close
+        options:
+          - close
+          - auction
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: board-structure
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      TZ: Asia/Shanghai
+      BOARD_COPY: '0'
+      PYTHONIOENCODING: utf-8
+    steps:
+      - name: 检出仓库
+        uses: actions/checkout@v4
+
+      - name: 安装 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: 判断档位
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            MODE="${{ github.event.inputs.mode }}"
+          elif [ "${{ github.event.schedule }}" = "26 1 * * 1-5" ]; then
+            MODE="auction"
+          else
+            MODE="close"
+          fi
+          echo "MODE=$MODE" >> $GITHUB_ENV
+          echo "本次任务：$MODE"
+
+      - name: 竞价确认线（09:26）
+        if: env.MODE == 'auction'
+        run: |
+          set +e
+          python board/step5_auction.py --auto
+          rc=$?
+          if [ $rc -ne 0 ]; then
+            echo "SKIP=1" >> $GITHUB_ENV
+            echo "::warning::竞价抓取失败（退出码 $rc），本次不部署"
+          fi
+          exit 0
+
+      - name: 收盘看板（15:20）
+        if: env.MODE == 'close'
+        run: |
+          set +e
+          python board/run_all.py --auto
+          rc=$?
+          if [ $rc -eq 2 ]; then
+            echo "SKIP=1" >> $GITHUB_ENV
+            echo "::notice::涨停池为 0（休市或接口异常），跳过部署"
+            exit 0
+          fi
+          exit $rc
+
+      - name: 回写数据
+        if: env.SKIP != '1'
+        run: |
+          git config user.name "board-bot"
+          git config user.email "board-bot@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "无数据变化"
+          else
+            git commit -m "data: $(date +%Y-%m-%d) ${{ env.MODE }}"
+            git pull --rebase --autostash || true
+            git push
+          fi
+
+      - name: 打包站点
+        if: env.SKIP != '1'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+      - name: 发布
+        if: env.SKIP != '1'
+        uses: actions/deploy-pages@v4

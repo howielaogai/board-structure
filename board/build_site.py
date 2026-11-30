@@ -1,0 +1,196 @@
+# -*- coding: utf-8 -*-
+"""把 board_struct/out/<日期>/ 下的看板与竞价页汇总成一个静态站点。
+
+产物目录：<工作区>/board_site/
+    index.html          最新一日的看板（含顶部日期切换条）
+    b_YYYYMMDD.html     各日看板
+    a_YYYYMMDD.html     各日竞价确认线
+用法：python build_site.py [--quiet]
+"""
+import os
+import re
+import sys
+import json
+import glob
+import shutil
+import datetime
+
+BASE = os.path.dirname(os.path.abspath(__file__))
+OUT = os.path.join(BASE, 'out')
+# 仓库版：站点输出到 repo 根下的 site/（GitHub Pages 根目录）
+# 本地版可设环境变量 BOARD_SITE 覆盖
+SITE = os.environ.get('BOARD_SITE') or os.path.abspath(os.path.join(BASE, '..', 'site'))
+
+WD = ['一', '二', '三', '四', '五', '六', '日']
+
+NAV_CSS = """<style>
+.snav{position:sticky;top:0;z-index:9999;display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+margin:-18px -22px 14px;padding:9px 18px;background:#11141a;border-bottom:1px solid #232833;
+font:13px/1.4 "Microsoft YaHei",system-ui,-apple-system,sans-serif;
+box-shadow:0 2px 10px rgba(0,0,0,.5)}
+.snav-t{font-weight:600;color:#f07a3c;letter-spacing:.5px;white-space:nowrap}
+.snav select{background:#1a1f27;color:#dfe4ea;border:1px solid #2b3140;border-radius:5px;
+padding:4px 8px;font-size:12.5px;outline:none;max-width:60vw}
+.snav-a{margin-left:auto;display:flex;gap:6px}
+.snav-a a{color:#9aa5b4;text-decoration:none;padding:4px 10px;border-radius:5px;font-size:12.5px;white-space:nowrap}
+.snav-a a.on{background:#f07a3c;color:#fff}
+.snav-a a:hover{background:#232833;color:#dfe4ea}
+.snav-a a.on:hover{background:#f07a3c}
+@media(max-width:640px){
+ .snav{gap:8px;padding:8px 10px;margin:-14px -12px 12px}
+ .snav-t{display:none}
+ .snav select{max-width:56vw}
+ .snav-a{margin-left:auto;width:auto}
+ .snav-a a{padding:4px 9px;font-size:12px}
+}
+</style>
+"""
+
+
+def dlabel(d):
+    """20261130 -> 11-30 周一"""
+    try:
+        dt = datetime.date(int(d[:4]), int(d[4:6]), int(d[6:]))
+        return '%s-%s 周%s' % (d[4:6], d[6:], WD[dt.weekday()])
+    except Exception:
+        return d
+
+
+def read_metrics(d):
+    f = os.path.join(OUT, d, 'metrics.json')
+    if not os.path.exists(f):
+        return {}
+    try:
+        return json.load(open(f, encoding='utf-8'))
+    except Exception:
+        return {}
+
+
+def collect():
+    """返回 [(日期, 有看板, 有竞价, 摘要)]，按日期升序"""
+    rows = []
+    if not os.path.isdir(OUT):
+        return rows
+    for d in sorted(os.listdir(OUT)):
+        if not re.fullmatch(r'\d{8}', d):
+            continue
+        p = os.path.join(OUT, d)
+        hb = os.path.exists(os.path.join(p, 'board.html'))
+        ha = os.path.exists(os.path.join(p, 'auction.html'))
+        if not (hb or ha):
+            continue
+        m = read_metrics(d)
+        t = (m.get('temp') or {}).get('score')
+        n = (m.get('market') or {}).get('n_zt')
+        bits = []
+        if t is not None:
+            bits.append('温度%s' % ('%.0f' % t if isinstance(t, (int, float)) else t))
+        if n is not None:
+            bits.append('涨停%s' % n)
+        rows.append((d, hb, ha, ' · '.join(bits)))
+    return rows
+
+
+def nav_html(rows, cur, kind):
+    """kind: 'b' 看板 / 'a' 竞价"""
+    opts = []
+    for d, hb, ha, summ in sorted(rows, reverse=True):
+        exists = hb if kind == 'b' else ha
+        if not exists:
+            continue
+        href = '%s_%s.html' % (kind, d)
+        text = dlabel(d) + ('　' + summ if summ and kind == 'b' else '')
+        sel = ' selected' if d == cur else ''
+        opts.append('<option value="%s"%s>%s</option>' % (href, sel, text))
+    if not opts:
+        opts = ['<option>暂无</option>']
+    # 切换「看板 / 竞价」的连接
+    hasb = any(r[1] for r in rows)
+    hasa = any(r[2] for r in rows)
+    links = []
+    if kind == 'b':
+        links.append('<a class="on" href="index.html">复盘看板</a>')
+        if hasa:
+            links.append('<a href="a_%s.html">竞价确认线</a>' % cur)
+    else:
+        if hasb:
+            links.append('<a href="b_%s.html">复盘看板</a>' % cur)
+            if cur == (rows[-1][0] if rows else ''):
+                links.append('<a href="index.html">复盘看板</a>')
+        links.append('<a class="on" href="javascript:;">竞价确认线</a>')
+    return ('<div class="snav"><span class="snav-t">盘面结构看板</span>'
+            '<select onchange="if(this.value)location.href=this.value">%s</select>'
+            '<span class="snav-a">%s</span></div>'
+            % (''.join(opts), ''.join(dict.fromkeys(links))))
+
+
+def inject(src, nav):
+    if not os.path.exists(src):
+        return None
+    html = open(src, encoding='utf-8').read()
+    if '</head>' in html:
+        html = html.replace('</head>', NAV_CSS + '</head>', 1)
+    m = re.search(r'<body[^>]*>', html)
+    if m:
+        i = m.end()
+        html = html[:i] + nav + html[i:]
+    else:
+        html = NAV_CSS + nav + html
+    return html
+
+
+def main():
+    quiet = '--quiet' in sys.argv
+    rows = collect()
+    if not rows:
+        print('!! out/ 下没有任何看板产物，先跑 run_all.py')
+        return 1
+
+    os.makedirs(SITE, exist_ok=True)
+    # 清掉旧的页面文件（保留其他资源）
+    for f in glob.glob(os.path.join(SITE, '[ba]_*.html')):
+        try:
+            os.remove(f)
+        except OSError:
+            pass
+
+    latest = rows[-1][0]
+    written = []
+    for d, hb, ha, summ in rows:
+        if hb:
+            h = inject(os.path.join(OUT, d, 'board.html'), nav_html(rows, d, 'b'))
+            if h:
+                p = os.path.join(SITE, 'b_%s.html' % d)
+                open(p, 'w', encoding='utf-8').write(h)
+                written.append(os.path.basename(p))
+                if d == latest:
+                    open(os.path.join(SITE, 'index.html'), 'w', encoding='utf-8').write(h)
+                    written.append('index.html')
+        if ha:
+            h = inject(os.path.join(OUT, d, 'auction.html'), nav_html(rows, d, 'a'))
+            if h:
+                p = os.path.join(SITE, 'a_%s.html' % d)
+                open(p, 'w', encoding='utf-8').write(h)
+                written.append(os.path.basename(p))
+
+    # 顺便把高清图也复制过去（若有）
+    for d, hb, ha, summ in rows:
+        for name in ('board_hd.png', 'auction_hd.png'):
+            src = os.path.join(OUT, d, name)
+            if os.path.exists(src):
+                try:
+                    shutil.copy2(src, os.path.join(SITE, '%s_%s' % (
+                        'p' if name.startswith('board') else 'q', d + '.png')))
+                except Exception:
+                    pass
+
+    if not quiet:
+        print('站点目录: %s' % SITE)
+        print('日期数: %d | 最新: %s' % (len(rows), dlabel(latest)))
+        for w in written:
+            print('  + %s' % w)
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

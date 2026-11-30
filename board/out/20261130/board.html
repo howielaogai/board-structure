@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>盘面结构看板 20261130</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0c0e12;color:#dfe4ea;font:14px/1.6 "Microsoft YaHei",system-ui,-apple-system,sans-serif;padding:18px 22px 40px}
+.top{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;padding-bottom:12px;border-bottom:1px solid #232833}
+.top h1{font-size:17px;font-weight:600;letter-spacing:.5px}
+.top h1 b{color:#f07a3c;font-size:19px}
+.kv{font-size:12.5px;color:#8b95a5}
+.kv b{color:#dfe4ea;font-weight:600}
+.wrap{display:grid;grid-template-columns:minmax(360px,38%) 1fr;gap:16px;margin-top:14px}
+@media(max-width:1100px){.wrap{grid-template-columns:1fr}}
+.card{background:#12151b;border:1px solid #202530;border-radius:8px;padding:12px 14px;margin-bottom:12px}
+.card h2{font-size:13px;font-weight:600;color:#aab4c3;letter-spacing:.6px;margin-bottom:10px}
+.card h2 em{font-style:normal;color:#f07a3c;margin-left:8px;font-size:12.5px}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.m{background:#0e1116;border:1px solid #1c212b;border-radius:6px;padding:7px 9px}
+.m .k{font-size:11.5px;color:#8b95a5}
+.m .v{font-size:16px;font-weight:600;margin-top:1px}
+.m .s{font-size:11px;color:#8b95a5}
+.trow{display:grid;grid-template-columns:22px 92px 1fr 56px;gap:6px;align-items:center;padding:5px 0;border-bottom:1px dashed #1c212b;font-size:12.5px}
+.trow:last-child{border:0}
+.tno{color:#5c6675;text-align:center}
+.tname{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tbar{height:6px;background:#1a1f28;border-radius:3px;overflow:hidden}
+.tbar i{display:block;height:100%;background:linear-gradient(90deg,#f07a3c,#f0483c)}
+.tsc{text-align:right;color:#e8b44a;font-weight:600}
+.tmeta{grid-column:2/5;font-size:11px;color:#8b95a5;margin-top:-3px}
+.hrow{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px dashed #1c212b;font-size:12.5px;flex-wrap:wrap}
+.hrow:last-child{border:0}
+.hno{width:16px;color:#5c6675;text-align:center}
+.hname{font-weight:600;min-width:60px}
+.hcode{color:#6b7787;font-size:11.5px;font-variant-numeric:tabular-nums}
+.hpct{min-width:56px;font-variant-numeric:tabular-nums}
+.hlb{color:#e8b44a;font-size:11.5px}
+.hfund{color:#a8b3c2;font-size:11.5px}
+.hdist{color:#8b95a5;font-size:11.5px}
+.htag{margin-left:auto;font-size:11px;border:1px solid;border-radius:3px;padding:1px 5px}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{text-align:left;font-weight:600;color:#8b95a5;font-size:11.5px;padding:0 8px 8px;border-bottom:1px solid #232833}
+td{padding:10px 8px;border-bottom:1px solid #1a1f28;vertical-align:top;line-height:1.5}
+td.th{font-weight:600;color:#e8b44a;width:82px;white-space:nowrap}
+.tsc2{font-size:11px;color:#8b95a5;font-weight:400}
+.cd{color:#6b7787;font-size:11px;font-variant-numeric:tabular-nums}
+.mini{font-size:11.5px;color:#a8b3c2}
+.note{font-size:11px;color:#6b7787}
+.dim{color:#4e5867}
+.btwrap{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
+.bt{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;font-size:12px;padding:4px 0}
+.btk{grid-column:1/3;color:#e8b44a;font-size:11.5px;margin-bottom:2px}
+.btv{color:#9aa5b4}
+.btv b{color:#dfe4ea}
+.vcard{background:#12151b;border:1px solid #202530;border-radius:8px;padding:11px 14px;margin-top:12px}
+.vcard h2{font-size:13px;font-weight:600;color:#aab4c3;letter-spacing:.6px;margin-bottom:9px}
+.vcard h2 em{font-style:normal;color:#f07a3c;margin-left:8px;font-size:12.5px}
+.vgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+@media(max-width:1100px){.vgrid{grid-template-columns:repeat(2,1fr)}}
+.vitem{background:#0e1116;border:1px solid #1c212b;border-left:3px solid #3d4553;border-radius:6px;padding:7px 9px}
+.vitem.hit{border-left-color:#21b26b}
+.vitem.miss{border-left-color:#e04a52}
+.vk{font-size:11px;color:#6b7787}
+.vp{font-size:11.5px;color:#9aa5b4;margin-top:2px}
+.va{font-size:13.5px;font-weight:600;margin-top:1px}
+.vn{font-size:11px;margin-top:1px}
+.vitem.hit .vn{color:#21b26b}
+.vitem.miss .vn{color:#e04a52}
+.hitb{color:#21b26b}.missb{color:#e04a52}
+.foot{margin-top:18px;font-size:11px;color:#4e5867;line-height:1.8;border-top:1px solid #1e2430;padding-top:10px}
+.foot b{color:#7d8798}
+
+/* ---- 手机端补丁（<=640px）---- */
+@media(max-width:640px){
+  .wrap>*{min-width:0}
+  html,body{overflow-x:hidden;max-width:100%}
+  body{padding:14px 12px 34px}
+  .top{gap:8px;padding-bottom:10px;flex-direction:column;align-items:flex-start}
+  .top .kv{width:100%;line-height:1.5}
+  .top h1{font-size:15px}
+  .top h1 b{font-size:17px}
+  .kv{font-size:11.5px}
+  .metrics{grid-template-columns:1fr 1fr}
+  .vgrid{grid-template-columns:1fr 1fr}
+  .btwrap{grid-template-columns:1fr;gap:10px}
+  .trow{grid-template-columns:18px 72px 1fr 44px;gap:4px 6px;font-size:11.5px}
+  .trow .tmeta{grid-column:2 / -1;font-size:11px;color:#8b96a5}
+  .hug{grid-template-columns:1fr;gap:6px}
+  .hrow{gap:3px 7px;font-size:11.5px}
+  .hrow::before{content:"";flex:1 0 100%;order:7;height:0}
+  .hdist{order:8;padding-left:23px}
+  .htag{order:9;margin-left:6px}
+  table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+  table>thead,table>tbody{display:table;width:100%;min-width:560px}
+  table::before{content:"← 左右滑动看全部 →";display:block;font-size:10.5px;color:#6b7787;padding:2px 0 6px;white-space:nowrap}
+  table th,table td{white-space:nowrap}
+  .card{padding:10px 10px 12px}
+  .card h2{font-size:13px}
+  .card h2 em{display:block;margin-left:0;margin-top:2px;font-size:11px;white-space:normal;line-height:1.5}
+  .foot{font-size:10.5px;line-height:1.8;overflow-wrap:anywhere;word-break:break-word;white-space:normal;width:calc(100vw - 24px);max-width:calc(100vw - 24px)}
+  .wrap,.wrap>*,body>.card{max-width:calc(100vw - 24px)}
+  .card div,.card p{overflow-wrap:anywhere;word-break:break-word}
+}
+</style></head><body>
+
+<div class="top">
+  <h1>20261130 盘面结构 · 温度 <b>74.2</b>/100 <span style="color:#f07a3c;font-size:14px">偏强</span></h1>
+  <span class="kv">较昨日涨停 <b style="color:#21b26b">-45.8%（昨日 417 家）</b></span>
+  <span class="kv">取数 <b>15:00 收盘</b></span>
+  <span class="kv">判定 <b style="color:#f07a3c">高位过热 · 次日大概率缩水</b></span>
+</div>
+
+<div class="wrap">
+<div>
+
+  <div class="card">
+    <h2>盘面结构<em>短线接力占优</em></h2>
+    <div class="metrics">
+      <div class="m"><div class="k">涨停 / 炸板</div><div class="v">226 <span style="font-size:12px;color:#8b95a5">/ 34</span></div><div class="s">炸板率 13.1%</div></div>
+      <div class="m"><div class="k">连板家数</div><div class="v">146</div><div class="s">最高 5 板 · 占比 64.6%</div></div>
+      <div class="m"><div class="k">上涨家数</div><div class="v">82.7%</div><div class="s">4604 / 5564</div></div>
+      <div class="m"><div class="k">两市成交</div><div class="v">23234 亿</div><div class="s">昨涨停均幅 +8.68%</div></div>
+      <div class="m"><div class="k">连板晋级率</div><div class="v">35.4%</div><div class="s">今日连板 / 昨日涨停</div></div>
+      <div class="m"><div class="k">昨涨停表现</div><div class="v">+8.68%</div><div class="s">上涨占比 98.5% · 408 只</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>题材强度<em>按封板数·高度·连板占比·封单合成</em></h2>
+    <div class="trow"><span class="tno">1</span><span class="tname">机器人概念</span><span class="tbar"><i style="width:100%"></i></span><span class="tsc">88.7 分</span><span class="tmeta">涨停 64 · 最高 5 板 · 连板 43</span></div><div class="trow"><span class="tno">2</span><span class="tname">华为概念</span><span class="tbar"><i style="width:100%"></i></span><span class="tsc">88.6 分</span><span class="tmeta">涨停 68 · 最高 4 板 · 连板 57</span></div><div class="trow"><span class="tno">3</span><span class="tname">人工智能</span><span class="tbar"><i style="width:91%"></i></span><span class="tsc">80.6 分</span><span class="tmeta">涨停 46 · 最高 5 板 · 连板 32</span></div><div class="trow"><span class="tno">4</span><span class="tname">芯片概念</span><span class="tbar"><i style="width:84%"></i></span><span class="tsc">74.2 分</span><span class="tmeta">涨停 42 · 最高 4 板 · 连板 34</span></div><div class="trow"><span class="tno">5</span><span class="tname">半导体概念</span><span class="tbar"><i style="width:77%"></i></span><span class="tsc">68.7 分</span><span class="tmeta">涨停 47 · 最高 3 板 · 连板 40</span></div><div class="trow"><span class="tno">6</span><span class="tname">通信技术</span><span class="tbar"><i style="width:77%"></i></span><span class="tsc">68.5 分</span><span class="tmeta">涨停 44 · 最高 3 板 · 连板 39</span></div>
+  </div>
+
+  <div class="card">
+    <h2>抱团票<em>封单额前列 · 距 5 日线判位置</em></h2>
+    <div class="hrow"><span class="hno">1</span><span class="hname">常山北明</span><span class="hcode">000158</span><span class="hpct"><span style="color:#f0483c">+10.02%</span></span><span class="hlb">3 板</span><span class="hfund">封单 17.81 亿</span><span class="hdist">距 5 日线 16.0%</span><span class="htag" style="color:#f0483c;border-color:#f0483c">位置过热</span></div><div class="hrow"><span class="hno">2</span><span class="hname">拓维信息</span><span class="hcode">002261</span><span class="hpct"><span style="color:#f0483c">+10.02%</span></span><span class="hlb">3 板</span><span class="hfund">封单 9.12 亿</span><span class="hdist">距 5 日线 17.1%</span><span class="htag" style="color:#f0483c;border-color:#f0483c">位置过热</span></div><div class="hrow"><span class="hno">3</span><span class="hname">华胜天成</span><span class="hcode">600410</span><span class="hpct"><span style="color:#f0483c">+10.00%</span></span><span class="hlb">2 板</span><span class="hfund">封单 7.87 亿</span><span class="hdist">距 5 日线 17.3%</span><span class="htag" style="color:#f0483c;border-color:#f0483c">位置过热</span></div><div class="hrow"><span class="hno">4</span><span class="hname">证通电子</span><span class="hcode">002197</span><span class="hpct"><span style="color:#f0483c">+10.05%</span></span><span class="hlb">4 板</span><span class="hfund">封单 7.21 亿</span><span class="hdist">距 5 日线 20.0%</span><span class="htag" style="color:#f0483c;border-color:#f0483c">位置过热</span></div><div class="hrow"><span class="hno">5</span><span class="hname">海宁皮城</span><span class="hcode">002344</span><span class="hpct"><span style="color:#f0483c">+10.00%</span></span><span class="hlb">2 板</span><span class="hfund">封单 4.66 亿</span><span class="hdist">距 5 日线 14.2%</span><span class="htag" style="color:#f07a3c;border-color:#f07a3c">位置偏热</span></div><div class="hrow"><span class="hno">6</span><span class="hname">兆易创新</span><span class="hcode">603986</span><span class="hpct"><span style="color:#f0483c">+10.00%</span></span><span class="hlb">2 板</span><span class="hfund">封单 4.38 亿</span><span class="hdist">距 5 日线 12.3%</span><span class="htag" style="color:#f07a3c;border-color:#f07a3c">位置偏热</span></div><div class="hrow"><span class="hno">7</span><span class="hname">东山精密</span><span class="hcode">002384</span><span class="hpct"><span style="color:#f0483c">+10.00%</span></span><span class="hlb">2 板</span><span class="hfund">封单 4.14 亿</span><span class="hdist">距 5 日线 14.7%</span><span class="htag" style="color:#f07a3c;border-color:#f07a3c">位置偏热</span></div><div class="hrow"><span class="hno">8</span><span class="hname">润和软件</span><span class="hcode">300339</span><span class="hpct"><span style="color:#f0483c">+20.01%</span></span><span class="hlb">2 板</span><span class="hfund">封单 3.71 亿</span><span class="hdist">距 5 日线 28.7%</span><span class="htag" style="color:#f0483c;border-color:#f0483c">位置过热</span></div>
+  </div>
+
+</div>
+
+<div>
+  <div class="card">
+    <h2>核心个股三层<em>龙头 = 题材内最高板 ｜ 趋势核心 = 红盘多头 ｜ 容量核心 = 成交额第一</em></h2>
+    <table>
+      <thead><tr><th style="width:82px">题材</th><th>龙头</th><th>趋势核心</th><th>容量核心</th></tr></thead>
+      <tbody><tr><td class="th">机器人概念<br><span class="tsc2">88.7 分</span></td><td><b>全筑股份</b> <span class="cd">603030</span><br><span style="color:#f0483c">+10.13%</span> <span class="mini">5 板 · 封单 1.55 亿</span><br><span class="note">行业 装修装饰</span></td><td><b>中京电子</b> <span class="cd">002579</span><br>趋势 91.8 分 · 距 5 日线 11.7%<br><span class="note">MA5 19.15 / MA10 15.80 / MA20 13.90 · 多头是</span></td><td><b>胜宏科技</b> <span class="cd">300476</span><br><span style="color:#f0483c">+2.46%</span> <span class="mini">成交 112.4 亿 · 换手 9.1%</span><br><span class="note">题材内成交额第一</span></td></tr><tr><td class="th">华为概念<br><span class="tsc2">88.6 分</span></td><td><b>证通电子</b> <span class="cd">002197</span><br><span style="color:#f0483c">+10.05%</span> <span class="mini">4 板 · 封单 7.21 亿</span><br><span class="note">行业 计算机设</span></td><td><b>中京电子</b> <span class="cd">002579</span><br>趋势 91.8 分 · 距 5 日线 11.7%<br><span class="note">MA5 19.15 / MA10 15.80 / MA20 13.90 · 多头是</span></td><td><b>宁德时代</b> <span class="cd">300750</span><br><span style="color:#f0483c">+1.35%</span> <span class="mini">成交 160.9 亿 · 换手 1.8%</span><br><span class="note">题材内成交额第一</span></td></tr><tr><td class="th">人工智能<br><span class="tsc2">80.6 分</span></td><td><b>全筑股份</b> <span class="cd">603030</span><br><span style="color:#f0483c">+10.13%</span> <span class="mini">5 板 · 封单 1.55 亿</span><br><span class="note">行业 装修装饰</span></td><td><b>中京电子</b> <span class="cd">002579</span><br>趋势 91.8 分 · 距 5 日线 11.7%<br><span class="note">MA5 19.15 / MA10 15.80 / MA20 13.90 · 多头是</span></td><td><b>寒武纪</b> <span class="cd">688256</span><br><span style="color:#f0483c">+2.32%</span> <span class="mini">成交 202.2 亿 · 换手 2.9%</span><br><span class="note">题材内成交额第一</span></td></tr><tr><td class="th">芯片概念<br><span class="tsc2">74.2 分</span></td><td><b>证通电子</b> <span class="cd">002197</span><br><span style="color:#f0483c">+10.05%</span> <span class="mini">4 板 · 封单 7.21 亿</span><br><span class="note">行业 计算机设</span></td><td><b>中芯国际</b> <span class="cd">688981</span><br>趋势 100.0 分 · 距 5 日线 6.8%<br><span class="note">MA5 127.02 / MA10 123.30 / MA20 116.14 · 多头是</span></td><td><b>长鑫科技</b> <span class="cd">688825</span><br><span style="color:#f0483c">+7.83%</span> <span class="mini">成交 225.5 亿 · 换手 13.1%</span><br><span class="note">题材内成交额第一</span></td></tr><tr><td class="th">半导体概念<br><span class="tsc2">68.7 分</span></td><td><b>三佳科技</b> <span class="cd">600520</span><br><span style="color:#f0483c">+10.01%</span> <span class="mini">3 板 · 封单 1.29 亿</span><br><span class="note">行业 半导体</span></td><td><b>中芯国际</b> <span class="cd">688981</span><br>趋势 100.0 分 · 距 5 日线 6.8%<br><span class="note">MA5 127.02 / MA10 123.30 / MA20 116.14 · 多头是</span></td><td><b>长鑫科技</b> <span class="cd">688825</span><br><span style="color:#f0483c">+7.83%</span> <span class="mini">成交 225.5 亿 · 换手 13.1%</span><br><span class="note">题材内成交额第一</span></td></tr></tbody>
+    </table>
+  </div>
+
+  <div class="card"><h2>次日验证线<em>明早 9:25 可直接判定对错</em></h2><div style="font-size:12.5px;line-height:1.9;color:#b8c2d0"><div>&#183; <b>开盘高热</b>：昨日涨停股今日<b>竞价溢价中位数 ≥ 2%</b> 且 <b>高开占比 ≥ 70%</b></div><div>&#183; <b>开盘分歧</b>：溢价中位数 0 至 2%，高开占比 50 至 70%</div><div>&#183; <b>开盘走弱</b>：溢价中位数 &lt; 0，或高开占比 &lt; 50%</div><div style="margin-top:6px;color:#6b7787;font-size:11.5px">今日涨停 226 家。明早 9:25 自动生成竞价确认页，点上方的「竞价确认线」即可查看。</div></div></div>
+
+  <div class="card">
+    <h2>历史同状态回测<em>涨停数落在 147 至 305 家的日子，次日发生了什么</em></h2>
+    <div class="btwrap"><div class="bt"><div class="btk">近三年 2023 起</div><div class="btv">样本 <b>18</b> 日</div><div class="btv">次日涨停中位 <b>103</b> 家</div><div class="btv">中位变化 <b style="color:#f0483c">-40.8%</b></div><div class="btv">缩水占比 <b style="color:#f0483c">88.9%</b></div></div><div class="bt"><div class="btk">全历史 2016 起</div><div class="btv">样本 <b>29</b> 日</div><div class="btv">次日涨停中位 <b>93</b> 家</div><div class="btv">中位变化 <b style="color:#f0483c">-44.1%</b></div><div class="btv">缩水占比 <b style="color:#f0483c">93.1%</b></div></div></div>
+  </div>
+</div>
+</div>
+
+<div class="foot">
+  <b>口径说明</b>：①温度＝涨停密度 25% ＋ 连板占比 20% ＋ 封板率 15% ＋ 上涨占比 15% ＋ 量能 15% ＋ 昨涨停接力 10%，各因子按固定阈值归一化，与外部同类看板口径不同，不可直接比较。②题材为东财精确概念（剔除"昨日涨停""融资融券"等伪概念），一只票可归多个题材，故各题材涨停数之和大于全市场涨停数。③趋势核心要求今日红盘且未接近涨停，与龙头区分。④"距 5 日线"用前复权日 K 自算，与行情软件可能有个位数偏差。<br>
+  <b>数据源</b>：涨停池／炸板池＝东财 push2ex；概念归属＝东财 F10 所属板块；个股行情＝腾讯行情；日 K＝新浪财经。生成时间 20261130 收盘后。
+</div>
+</body></html>
