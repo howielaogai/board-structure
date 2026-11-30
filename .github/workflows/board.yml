@@ -16,6 +16,7 @@ on:
         options:
           - close
           - auction
+          - deploy
 
 permissions:
   contents: write
@@ -79,6 +80,10 @@ jobs:
             exit 0
           fi
           exit $rc
+
+      - name: 仅发布现有页面（手动）
+        if: env.MODE == 'deploy'
+        run: echo "只发布目录内现有 site/，不跑抓取脚本"
 
       - name: 回写数据
         if: env.SKIP != '1'
