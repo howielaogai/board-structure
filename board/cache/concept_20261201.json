@@ -1920,37 +1920,37 @@
    {
     "name": "农业种植",
     "code": "888",
-    "rank": 17
+    "rank": 18
    },
    {
     "name": "乡村振兴",
     "code": "834",
-    "rank": 18
+    "rank": 19
    },
    {
     "name": "网红经济",
     "code": "940",
-    "rank": 19
+    "rank": 20
    },
    {
     "name": "央国企改革",
     "code": "683",
-    "rank": 20
+    "rank": 21
    },
    {
     "name": "电商概念",
     "code": "665",
-    "rank": 21
+    "rank": 22
    },
    {
     "name": "养老概念",
     "code": "653",
-    "rank": 22
+    "rank": 23
    },
    {
     "name": "西部大开发",
     "code": "590",
-    "rank": 23
+    "rank": 24
    }
   ],
   "main": "农业种植"
@@ -2224,32 +2224,32 @@
    {
     "name": "海南自贸",
     "code": "1193",
-    "rank": 13
+    "rank": 12
    },
    {
     "name": "垃圾分类",
     "code": "873",
-    "rank": 14
+    "rank": 13
    },
    {
     "name": "PPP模式",
     "code": "721",
-    "rank": 15
+    "rank": 14
    },
    {
     "name": "央国企改革",
     "code": "683",
-    "rank": 16
+    "rank": 15
    },
    {
     "name": "光伏概念",
     "code": "588",
-    "rank": 17
+    "rank": 16
    },
    {
     "name": "节能环保",
     "code": "494",
-    "rank": 19
+    "rank": 18
    }
   ],
   "main": "海南自贸"

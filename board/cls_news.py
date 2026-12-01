@@ -97,13 +97,16 @@ def fetch_page(last_time='', rn=40):
     return [_norm(x) for x in _get(p)]
 
 
-def fetch_day(day=None, max_pages=12, stop_before=None, budget=75):
+def fetch_day(day=None, max_pages=30, stop_before=None, budget=None):
     """抓某一天 00:00 起的全部电报
     day: 'YYYY-MM-DD'，默认今天
     stop_before: 'HH:MM'，只保留该时刻及之前的
     budget: 秒。总时长上限，超了就带着已抓到的返回。
             海外 runner 访问 cls.cn 可能极慢，不设上限会把 CI 卡死。
     """
+    if budget is None:
+        # 本地可放大（CLS_BUDGET=200 抓全天），CI 默认 75 秒防止海外 runner 卡死
+        budget = float(os.environ.get('CLS_BUDGET', '75'))
     if day is None:
         day = datetime.date.today().strftime('%Y-%m-%d')
     day_start = int(datetime.datetime.strptime(day, '%Y-%m-%d').timestamp())

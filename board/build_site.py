@@ -197,10 +197,24 @@ def ensure_cls(d):
     # 1) 财联社
     tmp = os.path.join(CLS_DIR, '_cls_tmp.json')
     try:
+        bud = float(os.environ.get('CLS_BUDGET', '75'))
         r = subprocess.run([sys.executable, os.path.join(BASE, 'cls_news.py'), '--out', tmp, ds],
-                           timeout=75, capture_output=True, cwd=BASE)
+                           timeout=bud + 25, capture_output=True, cwd=BASE)
         if r.returncode == 0 and os.path.exists(tmp):
             data = json.load(open(tmp, encoding='utf-8'))
+            # 同一天两份数据：谁覆盖到更早的时刻留谁。
+            # 深夜重跑时翻页窗口后移，会把上午的条目挤出去，不能让它盖掉更全的旧数据。
+            if data.get('items') and os.path.exists(f):
+                try:
+                    old_d = json.load(open(f, encoding='utf-8'))
+                    a = min([x['ts'] for x in data['items'] if x.get('ts')] or [0])
+                    b = min([x['ts'] for x in (old_d.get('items') or []) if x.get('ts')] or [0])
+                    if b and (not a or b < a):
+                        print('[cls] 已有数据覆盖更早（%d 条），保留旧档不覆盖'
+                              % len(old_d.get('items') or []))
+                        return old_d
+                except Exception:
+                    pass
             if data.get('items'):
                 print('[cls] %s 抓 %d 条，A/B 级 %d 条'
                       % (ds, data['count'], len(data.get('important') or [])))
