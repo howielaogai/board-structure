@@ -2,6 +2,12 @@ name: 盘面结构看板
 
 # 北京时间 09:26 竞价确认线 / 15:10 收盘看板
 # GitHub 的 cron 用 UTC：01:26 UTC = 09:26 北京，07:10 UTC = 15:10 北京
+#
+# 两种触发方式（互为备份，重复触发无害，concurrency 会排队）：
+#   1) 本文件内置 schedule（GitHub 服务器执行，与本地电脑是否开机无关）
+#   2) 外部定时器 POST /actions/workflows/board.yml/dispatches（用于 schedule 失效时兜底）
+# 手动：workflow_dispatch 三档 close / auction / deploy
+# workflow id = 436230311，cron 注册刷新 2026-12-01
 on:
   schedule:
     - cron: '26 1 * * 1-5'
