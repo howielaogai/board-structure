@@ -57,11 +57,9 @@ def main():
         ('step3c_backtest.py', date),
     ]
     for s, *a in steps:
-        rc = run(s, *a)
-        if rc != 0:
-            print('!! %s 失败（退出码 %d），中止' % (s, rc))
-            # 2 = 休市/空盘，透传给调用方，便于 CI 区分「休市」与「真失败」
-            return 2 if (s == 'step1_pool.py' and rc == 2) else 1
+        if run(s, *a) != 0:
+            print('!! %s 失败，中止' % s)
+            return 1
 
     # 复盘打分：昨日看板的预测 vs 今日实际（缺昨日 metrics 就跳过，不中断）
     mf = os.path.join(BASE, 'out', prev, 'metrics.json')
@@ -70,23 +68,25 @@ def main():
     else:
         print('\n[跳过复盘] 没有 %s 的看板数据（out/%s/metrics.json）' % (prev, prev))
 
+    # 次日预判：必须在 step3c 之后（用得到回测表）、step4 之前（要进页面）
+    if run('step7_predict.py', date, '--eval') != 0:
+        print('!! step7_predict.py 失败')
+
     # 最后渲染，这样复盘卡与竞价卡都会进页面
     if run('step4_render.py', date) != 0:
         print('!! step4_render.py 失败')
         return 1
 
-    # 同步一份到工作区根目录的 boards/（仅本地；云端 CI 用 BOARD_COPY=0 跳过）
-    if os.environ.get('BOARD_COPY', '1') == '1':
-        try:
-            import shutil
-            dst_dir = os.path.abspath(os.path.join(BASE, '..', '..', 'boards'))
-            if os.path.isdir(os.path.dirname(dst_dir)):
-                os.makedirs(dst_dir, exist_ok=True)
-                dst = os.path.join(dst_dir, '盘面结构看板-%s.html' % date)
-                shutil.copy2(os.path.join(BASE, 'out', date, 'board.html'), dst)
-                print('副本: %s' % dst)
-        except Exception as e:
-            print('[副本复制失败] %s' % e)
+    # 同步一份到工作区根目录的 boards/，方便直接找
+    try:
+        import shutil
+        dst_dir = os.path.abspath(os.path.join(BASE, '..', '..', 'boards'))
+        os.makedirs(dst_dir, exist_ok=True)
+        dst = os.path.join(dst_dir, '盘面结构看板-%s.html' % date)
+        shutil.copy2(os.path.join(BASE, 'out', date, 'board.html'), dst)
+        print('副本: %s' % dst)
+    except Exception as e:
+        print('[副本复制失败] %s' % e)
 
     # 重建静态站点（网页版）
     try:
