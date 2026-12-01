@@ -124,7 +124,7 @@ def nav_html(rows, cur, kind):
             % (''.join(opts), ''.join(dict.fromkeys(links))))
 
 
-def inject(src, nav):
+def inject(src, nav, brief=''):
     if not os.path.exists(src):
         return None
     html = open(src, encoding='utf-8').read()
@@ -136,7 +136,34 @@ def inject(src, nav):
         html = html[:i] + nav + html[i:]
     else:
         html = NAV_CSS + nav + html
+    # 今日结论区块插在标题指标之后、详细结构之前
+    if brief:
+        if '<div class="wrap">' in html:
+            html = html.replace('<div class="wrap">', brief + '<div class="wrap">', 1)
+        else:
+            html = html.replace(nav, nav + brief, 1)
     return html
+
+
+BRIEF_DIR = os.path.join(BASE, 'data', 'sanping')
+
+
+def brief_for(d):
+    """读取 data/sanping/<YYYY-MM-DD>.json 并渲染；没有就返回空串"""
+    f = os.path.join(BRIEF_DIR, '%s-%s-%s.json' % (d[:4], d[4:6], d[6:]))
+    if not os.path.exists(f):
+        return ''
+    try:
+        sys.path.insert(0, BASE)
+        from render_brief import brief_html
+        data = json.load(open(f, encoding='utf-8'))
+        if data.get('date') != '%s-%s-%s' % (d[:4], d[4:6], d[6:]):
+            return ''
+        return brief_html(data)
+    except Exception as e:
+        print('[brief] %s 渲染失败：%s' % (d, e))
+        return ''
+
 
 
 def main():
@@ -158,7 +185,7 @@ def main():
     written = []
     for d, hb, ha, summ in rows:
         if hb:
-            h = inject(os.path.join(OUT, d, 'board.html'), nav_html(rows, d, 'b'))
+            h = inject(os.path.join(OUT, d, 'board.html'), nav_html(rows, d, 'b'), brief_for(d))
             if h:
                 p = os.path.join(SITE, 'b_%s.html' % d)
                 open(p, 'w', encoding='utf-8').write(h)
