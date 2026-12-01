@@ -15,12 +15,11 @@ import glob
 import shutil
 import subprocess
 import datetime
+from urllib.parse import quote
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(BASE, 'out')
-# 仓库版：站点输出到 repo 根下的 site/（GitHub Pages 根目录）
-# 本地版可设环境变量 BOARD_SITE 覆盖
-SITE = os.environ.get('BOARD_SITE') or os.path.abspath(os.path.join(BASE, '..', 'site'))
+SITE = os.path.abspath(os.path.join(BASE, '..', '..', 'board_site'))
 
 WD = ['一', '二', '三', '四', '五', '六', '日']
 
@@ -33,19 +32,34 @@ box-shadow:0 2px 10px rgba(0,0,0,.5)}
 .snav-at{margin-left:auto;color:#5f6b7d;font-size:11.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .snav select{background:#1a1f27;color:#dfe4ea;border:1px solid #2b3140;border-radius:5px;
 padding:4px 8px;font-size:12.5px;outline:none;max-width:60vw}
-.snav-a{margin-left:auto;display:flex;gap:6px}
+.snav-a{margin-left:auto;display:flex;gap:6px;align-items:center}
 .snav-a a{color:#9aa5b4;text-decoration:none;padding:4px 10px;border-radius:5px;font-size:12.5px;white-space:nowrap}
 .snav-a a.on{background:#f07a3c;color:#fff}
 .snav-a a:hover{background:#232833;color:#dfe4ea}
 .snav-a a.on:hover{background:#f07a3c}
+.snav-rf{background:#2f6fb5;color:#fff;display:inline-flex;align-items:center;gap:4px}
+.snav-rf:hover{background:#3a80cc;color:#fff}
+.snav-rf-w{display:none;align-items:center;color:#f0b429;font-size:11.5px;white-space:nowrap}
 @media(max-width:640px){
  .snav{gap:8px;padding:8px 10px;margin:-14px -12px 12px}
  .snav-t{display:none}
  .snav select{max-width:56vw}
- .snav-a{margin-left:auto;width:auto}
+ .snav-a{margin-left:auto;width:auto;flex-wrap:wrap;justify-content:flex-end}
  .snav-a a{padding:4px 9px;font-size:12px}
+ .snav-at{width:100%;text-align:right;margin-left:0}
 }
 </style>
+<script>
+function rfWait(){
+  var w=document.getElementById('rfw'); if(w) w.style.display='inline-flex';
+  var s=document.getElementById('rfws'), n=80;
+  var t=setInterval(function(){
+    n--;
+    if(s) s.textContent='等待更新… '+n+' 秒后自动刷新';
+    if(n<=0){ clearInterval(t); location.href=location.pathname+'?t='+Date.now(); }
+  },1000);
+}
+</script>
 """
 
 
@@ -93,6 +107,21 @@ def collect():
     return rows
 
 
+def refresh_btn(kind):
+    """「立即更新」按钮：打开一个预填好的 GitHub issue，提交即触发 workflow 重建。
+
+    不需要 token、不需要第三方服务；跑的是 GitHub 服务器，本机开不开机无关。
+    """
+    mode = 'auction' if kind == 'a' else 'close'
+    tip = ('点下方绿色 Submit 提交后，GitHub 会自动重建%s，约 1 分钟后回到页面即可看到最新数据。'
+           '（本按钮只在你主动点击时消耗一次运行，不依赖任何定时器）'
+           % ('竞价确认线' if mode == 'auction' else '复盘看板'))
+    url = ('https://github.com/howielaogai/board-structure/issues/new'
+           '?title=refresh-%s&body=%s' % (mode, quote(tip.encode('utf-8'))))
+    return ('<a class="snav-rf" href="%s" target="_blank" rel="noopener" '
+            'onclick="rfWait()">⟳ 立即更新</a>' % url)
+
+
 def nav_html(rows, cur, kind):
     """kind: 'b' 看板 / 'a' 竞价"""
     hb_map = dict((r[0], r[1]) for r in rows)
@@ -137,10 +166,13 @@ def nav_html(rows, cur, kind):
     except Exception:
         pass
     stamp = ('<span class="snav-at">数据 %s</span>' % at) if at else ''
+    rf = refresh_btn(kind)
+    wait = ('<span class="snav-rf-w" id="rfw">已打开 GitHub，点绿色 Submit 提交后'
+            '<span id="rfws"> 等待更新… 80 秒后自动刷新</span></span>')
     return ('<div class="snav"><span class="snav-t">盘面结构看板</span>'
             '<select onchange="if(this.value)location.href=this.value">%s</select>'
-            '<span class="snav-a">%s</span>%s</div>'
-            % (''.join(opts), ''.join(dict.fromkeys(links)), stamp))
+            '<span class="snav-a">%s%s</span>%s%s</div>'
+            % (''.join(opts), ''.join(dict.fromkeys(links)), rf, wait, stamp))
 
 
 def inject(src, nav, brief=''):

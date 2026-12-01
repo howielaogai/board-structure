@@ -23,11 +23,16 @@ on:
           - close
           - auction
           - deploy
+  # 网页上的「立即更新」按钮：打开预填好的 issue（title=refresh-close / refresh-auction），
+  # 提交即触发本次运行。无需 token、无需第三方服务，跑在 GitHub 服务器上。
+  issues:
+    types: [opened]
 
 permissions:
   contents: write
   pages: write
   id-token: write
+  issues: write
 
 concurrency:
   group: board-structure
@@ -51,9 +56,25 @@ jobs:
           python-version: '3.11'
 
       - name: 判断档位
+        env:
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          ISSUE_USER: ${{ github.event.issue.user.login }}
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             MODE="${{ github.event.inputs.mode }}"
+          elif [ "${{ github.event_name }}" = "issues" ]; then
+            if [ "$ISSUE_USER" != "howielaogai" ]; then
+              echo "SKIP=1" >> $GITHUB_ENV
+              echo "::notice::非仓库所有者开的 issue，跳过"
+              exit 0
+            fi
+            case "$ISSUE_TITLE" in
+              refresh-auction*) MODE="auction" ;;
+              refresh-close*)   MODE="close" ;;
+              *) echo "SKIP=1" >> $GITHUB_ENV
+                 echo "::notice::不是刷新指令（标题需以 refresh- 开头），跳过"
+                 exit 0 ;;
+            esac
           elif [ "${{ github.event.schedule }}" = "26 1 * * 1-5" ]; then
             MODE="auction"
           else
@@ -114,3 +135,9 @@ jobs:
       - name: 发布
         if: env.SKIP != '1'
         uses: actions/deploy-pages@v4
+
+      - name: 关闭触发用的 issue
+        if: always() && github.event_name == 'issues'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh issue close ${{ github.event.issue.number }} || true
