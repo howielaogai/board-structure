@@ -95,17 +95,18 @@ def main():
         zt = zb = dt = None
         # 东财在当日无数据时会回退返回上一交易日的数据（qdate 不同），
         # 必须校验，否则凌晨或休市日会把昨天的盘子当成今天。
-        for attempt in range(3):
+        # 15:10 出图时东财有时还没刷完当日涨停池，重试窗口留足 90 秒
+        for attempt in range(6):
             zt = pool('ZT', date)
             zb = pool('ZB', date)
             dt = pool('DT', date)
             qd = str(zt.get('qdate') or '')
             if qd == date and zt['tc']:
                 break
-            if attempt < 2:
-                print('[pool] 第 %d 次未取到 %s 数据（qdate=%s），10 秒后重试'
+            if attempt < 5:
+                print('[pool] 第 %d 次未取到 %s 数据（qdate=%s），15 秒后重试'
                       % (attempt + 1, date, qd or '空'))
-                time.sleep(10)
+                time.sleep(15)
         d = {'date': date, 'zt': zt, 'zb': zb, 'dt': dt}
         to_json(f_pool, d)
         print('[pool] zt=%d zb=%d dt=%d qdate=%s'

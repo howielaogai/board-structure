@@ -88,6 +88,19 @@ CSS = """
 .brief .tw::-webkit-scrollbar-thumb{background:#2b3140;border-radius:2px}
 .brief .swipe{display:none}
 .brief .foot{margin:10px 0 0;font-size:11.5px;color:#6c7688;line-height:1.7}
+.brief .cllist{display:flex;flex-direction:column;gap:7px;margin:2px 0 0}
+.brief .cli{display:flex;gap:7px;align-items:flex-start;font-size:12.5px;line-height:1.6;
+ padding:5px 0;border-bottom:1px dashed rgba(255,255,255,.06)}
+.brief .cli:last-child{border-bottom:0}
+.brief .clt{color:#8b95a7;font-variant-numeric:tabular-nums;flex:0 0 40px;font-size:11.5px;padding-top:1px}
+.brief .cllv{flex:0 0 17px;height:17px;line-height:17px;text-align:center;border-radius:4px;
+ font-size:10.5px;font-weight:700;margin-top:1px}
+.brief .lvA{background:rgba(232,69,60,.18);color:#ff6b60;border:1px solid rgba(232,69,60,.45)}
+.brief .lvB{background:rgba(224,138,60,.15);color:#e8a35c;border:1px solid rgba(224,138,60,.4)}
+.brief .lvC{background:rgba(255,255,255,.05);color:#7d879a;border:1px solid rgba(255,255,255,.1)}
+.brief .clsec{flex:0 0 auto;font-size:10.5px;color:#5f9ee0;background:rgba(95,158,224,.1);
+ border-radius:4px;padding:1px 5px;margin-top:1px;white-space:nowrap}
+.brief .clx{flex:1;min-width:0;color:#c9d1dd;word-break:break-word}
 @media(max-width:640px){
  .brief{font-size:13px}
  .brief .card{padding:10px 11px}
@@ -182,7 +195,67 @@ def row_kv(items):
     return '<table><tbody>%s</tbody></table>' % rows
 
 
-def brief_html(d):
+def _cut(s, n=92):
+    s = (s or '').replace('\n', ' ').strip()
+    if len(s) <= n:
+        return s
+    return s[:n] + '…'
+
+
+LV_STYLE = {'A': ('lvA', 'A'), 'B': ('lvB', 'B'), 'C': ('lvC', 'C')}
+
+
+def row_cls(items, n=110):
+    """财联社电报列表"""
+    if not items:
+        return ''
+    out = []
+    for it in items:
+        lv = it.get('level') or 'C'
+        cls, tag = LV_STYLE.get(lv, ('lvC', 'C'))
+        sec = (it.get('sectors') or [''])[0]
+        out.append(
+            '<div class="cli"><span class="clt">%s</span>'
+            '<span class="cllv %s">%s</span>'
+            '%s<span class="clx">%s</span></div>'
+            % (esc(it.get('time')), cls, tag,
+               '<span class="clsec">%s</span>' % esc(sec) if sec else '',
+               esc(_cut(it.get('text'), n))))
+    return '<div class="cllist">%s</div>' % ''.join(out)
+
+
+def cls_card(c):
+    """财联社快讯卡片；c = cls_news.prepare() 输出"""
+    if not c or not (c.get('items') or c.get('important')):
+        return ''
+    imp = c.get('important') or []
+    total = c.get('count') or len(c.get('items') or [])
+    at = (c.get('fetched_at') or '')[11:16]
+    head = ('<div class="card"><div class="ct">财联社快讯'
+            '<span class="sm">A/B 级 %d 条 · 当日共 %d 条 · 抓取 %s</span></div>'
+            % (len(imp), total, at))
+    if imp:
+        body = row_cls(imp[:6])
+    else:
+        body = '<div class="note">当日暂无 A/B 级重要快讯，全部为常规快讯。</div>'
+    more = [x for x in imp[6:]]
+    rest = [x for x in (c.get('items') or []) if x.get('level') == 'C']
+    fold = ''
+    if more or rest:
+        inner = ''
+        if more:
+            inner += '<div class="sub">其余重要快讯（A/B 级 %d 条）</div>%s' % (
+                len(more), row_cls(more))
+        if rest:
+            inner += '<div class="sub">常规快讯（仅列最近 40 条 / 当日共 %d 条）</div>%s' % (
+                len(rest), row_cls(rest[:40]))
+        fold = ('<details><summary>展开其余快讯<span class="cnt">重要 %d 条 · '
+                '常规 %d 条</span></summary><div class="dbody">%s</div></details>'
+                % (len(more), len(rest), inner))
+    return head + body + fold + '</div>'
+
+
+def brief_html(d, cls=None):
     """d = parse_sanping 输出"""
     if not d or 'post' not in d:
         return ''
@@ -319,7 +392,12 @@ def brief_html(d):
         parts.append('<div class="foot">盘面补充：%s　（涨停、连板、炸板、成交额见下方盘面结构，'
                      '同源数据不重复列）</div>' % '　｜　'.join(bits))
 
-    parts.append('<div class="foot">本节由云端三屏自动整理，不构成投资建议。</div>')
+    # 11. 财联社快讯（外部消息源，独立于三屏）
+    cc = cls_card(cls)
+    if cc:
+        parts.append(cc)
+
+    parts.append('<div class="foot">本节由云端三屏与财联社快讯自动整理，不构成投资建议。</div>')
     parts.append('</section>')
     out = ''.join(parts)
     # 所有表格套一层可横向滑动的容器（窄屏不挤压列宽）

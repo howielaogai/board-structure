@@ -93,6 +93,10 @@ def collect():
 
 def nav_html(rows, cur, kind):
     """kind: 'b' 看板 / 'a' 竞价"""
+    hb_map = dict((r[0], r[1]) for r in rows)
+    ha_map = dict((r[0], r[2]) for r in rows)
+    b_dates = [r[0] for r in rows if r[1]]
+    a_dates = [r[0] for r in rows if r[2]]
     opts = []
     for d, hb, ha, summ in sorted(rows, reverse=True):
         exists = hb if kind == 'b' else ha
@@ -104,19 +108,17 @@ def nav_html(rows, cur, kind):
         opts.append('<option value="%s"%s>%s</option>' % (href, sel, text))
     if not opts:
         opts = ['<option>暂无</option>']
-    # 切换「看板 / 竞价」的连接
-    hasb = any(r[1] for r in rows)
-    hasa = any(r[2] for r in rows)
+    # 切换「看板 / 竞价」的连接：只连真实存在的页面，避免 404
     links = []
     if kind == 'b':
         links.append('<a class="on" href="index.html">复盘看板</a>')
-        if hasa:
-            links.append('<a href="a_%s.html">竞价确认线</a>' % cur)
+        a_target = cur if ha_map.get(cur) else (a_dates[-1] if a_dates else None)
+        if a_target:
+            links.append('<a href="a_%s.html">竞价确认线</a>' % a_target)
     else:
-        if hasb:
-            links.append('<a href="b_%s.html">复盘看板</a>' % cur)
-            if cur == (rows[-1][0] if rows else ''):
-                links.append('<a href="index.html">复盘看板</a>')
+        b_target = cur if hb_map.get(cur) else (b_dates[-1] if b_dates else None)
+        if b_target:
+            links.append('<a href="b_%s.html">复盘看板</a>' % b_target)
         links.append('<a class="on" href="javascript:;">竞价确认线</a>')
     return ('<div class="snav"><span class="snav-t">盘面结构看板</span>'
             '<select onchange="if(this.value)location.href=this.value">%s</select>'
@@ -146,9 +148,43 @@ def inject(src, nav, brief=''):
 
 
 BRIEF_DIR = os.path.join(BASE, 'data', 'sanping')
+CLS_DIR = os.path.join(BASE, 'data', 'cls')
+CLS_TTL = 900  # 秒：15 分钟内复用缓存，避免同一次构建重复抓
 
 
-def brief_for(d):
+def ensure_cls(d):
+    """抓取当日财联社快讯并落盘；近期抓过则复用。失败不影响看板主流程。"""
+    os.makedirs(CLS_DIR, exist_ok=True)
+    ds = '%s-%s-%s' % (d[:4], d[4:6], d[6:])
+    f = os.path.join(CLS_DIR, ds + '.json')
+    if os.path.exists(f):
+        try:
+            old = json.load(open(f, encoding='utf-8'))
+            ts = old.get('fetched_at') or ''
+            age = (datetime.datetime.now()
+                   - datetime.datetime.strptime(ts, '%Y-%m-%d %H:%M:%S')).total_seconds()
+            if 0 <= age < CLS_TTL:
+                return old
+        except Exception:
+            pass
+    try:
+        sys.path.insert(0, BASE)
+        import cls_news
+        data = cls_news.prepare(day=ds)
+        json.dump(data, open(f, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+        print('[cls] %s 抓 %d 条，A/B 级 %d 条' % (ds, data['count'], len(data['important'])))
+        return data
+    except Exception as e:
+        print('[cls] 抓取失败（不影响看板）：%s' % e)
+        if os.path.exists(f):
+            try:
+                return json.load(open(f, encoding='utf-8'))
+            except Exception:
+                pass
+        return None
+
+
+def brief_for(d, cls=None):
     """读取 data/sanping/<YYYY-MM-DD>.json 并渲染；没有就返回空串"""
     f = os.path.join(BRIEF_DIR, '%s-%s-%s.json' % (d[:4], d[4:6], d[6:]))
     if not os.path.exists(f):
@@ -159,11 +195,10 @@ def brief_for(d):
         data = json.load(open(f, encoding='utf-8'))
         if data.get('date') != '%s-%s-%s' % (d[:4], d[4:6], d[6:]):
             return ''
-        return brief_html(data)
+        return brief_html(data, cls)
     except Exception as e:
         print('[brief] %s 渲染失败：%s' % (d, e))
         return ''
-
 
 
 def main():
@@ -181,11 +216,15 @@ def main():
         except OSError:
             pass
 
-    latest = rows[-1][0]
+    # index.html 应指向「最近一个真正有看板的日子」；今天可能只有竞价页
+    b_dates = [r[0] for r in rows if r[1]]
+    latest = b_dates[-1] if b_dates else rows[-1][0]
+    cls_data = ensure_cls(latest)
     written = []
     for d, hb, ha, summ in rows:
         if hb:
-            h = inject(os.path.join(OUT, d, 'board.html'), nav_html(rows, d, 'b'), brief_for(d))
+            h = inject(os.path.join(OUT, d, 'board.html'), nav_html(rows, d, 'b'),
+                       brief_for(d, cls_data if d == latest else None))
             if h:
                 p = os.path.join(SITE, 'b_%s.html' % d)
                 open(p, 'w', encoding='utf-8').write(h)
