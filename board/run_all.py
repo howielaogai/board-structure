@@ -11,8 +11,18 @@ BASE = os.path.dirname(os.path.abspath(__file__))
 def run(script, *args):
     t0 = time.time()
     print('\n>>> %s %s' % (script, ' '.join(args)))
+    try:
+        sys.stdout.flush()
+    except Exception:
+        pass
+    # 显式把父进程的输出流交给子进程。计划任务用 pythonw 启动时没有控制台，
+    # 只靠句柄继承会让孙进程拿到无效 stdout，第一条 print 就静默崩溃（退出码 1、无输出）。
+    kw = {'stdin': subprocess.DEVNULL}
+    if sys.stdout is not None:
+        kw['stdout'] = sys.stdout
+        kw['stderr'] = sys.stderr if sys.stderr is not None else subprocess.STDOUT
     r = subprocess.run([sys.executable, os.path.join(BASE, script)] + list(args),
-                       cwd=BASE)
+                       cwd=BASE, **kw)
     print('<<< %s 用时 %.1fs 退出码 %d' % (script, time.time() - t0, r.returncode))
     return r.returncode
 
