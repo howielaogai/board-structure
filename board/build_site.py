@@ -13,6 +13,7 @@ import sys
 import json
 import glob
 import shutil
+import subprocess
 import datetime
 
 BASE = os.path.dirname(os.path.abspath(__file__))
@@ -124,9 +125,15 @@ def nav_html(rows, cur, kind):
     # 数据生成时点：直接看产物文件的修改时间，一眼判断今天有没有更新
     at = ''
     try:
-        f_at = os.path.join(OUT, cur, 'board.html' if kind == 'b' else 'auction.html')
-        if os.path.exists(f_at):
-            at = datetime.datetime.fromtimestamp(os.path.getmtime(f_at)).strftime('%m-%d %H:%M')
+        f_m = os.path.join(OUT, cur, 'metrics.json')
+        if os.path.exists(f_m):
+            # 优先用脚本自己写下的生成时间（checkout 不会改它），能真实反映数据新旧
+            at = (json.load(open(f_m, encoding='utf-8')).get('generated_at') or '')[5:16]
+        if not at:
+            f_at = os.path.join(OUT, cur, 'board.html' if kind == 'b' else 'auction.html')
+            if os.path.exists(f_at):
+                at = datetime.datetime.fromtimestamp(
+                    os.path.getmtime(f_at)).strftime('%m-%d %H:%M')
     except Exception:
         pass
     stamp = ('<span class="snav-at">数据 %s</span>' % at) if at else ''
@@ -163,7 +170,9 @@ CLS_TTL = 900  # 秒：15 分钟内复用缓存，避免同一次构建重复抓
 
 
 def ensure_cls(d):
-    """抓取当日财联社快讯并落盘；近期抓过则复用。失败不影响看板主流程。"""
+    """财联社优先（子进程 + 75 秒硬超时），拿不到就用东财快讯兜底。
+    海外 runner 访问 cls.cn 会挂住，超时必须能 kill 掉，否则整个 CI 卡死。
+    """
     os.makedirs(CLS_DIR, exist_ok=True)
     ds = '%s-%s-%s' % (d[:4], d[4:6], d[6:])
     f = os.path.join(CLS_DIR, ds + '.json')
@@ -173,19 +182,50 @@ def ensure_cls(d):
             ts = old.get('fetched_at') or ''
             age = (datetime.datetime.now()
                    - datetime.datetime.strptime(ts, '%Y-%m-%d %H:%M:%S')).total_seconds()
-            if 0 <= age < CLS_TTL:
+            if 0 <= age < CLS_TTL and old.get('items'):
                 return old
         except Exception:
             pass
+
+    def _save(data):
+        try:
+            json.dump(data, open(f, 'w', encoding='utf-8'), ensure_ascii=False)
+        except Exception:
+            pass
+        return data
+
+    # 1) 财联社
+    tmp = os.path.join(CLS_DIR, '_cls_tmp.json')
+    try:
+        r = subprocess.run([sys.executable, os.path.join(BASE, 'cls_news.py'), '--out', tmp, ds],
+                           timeout=75, capture_output=True, cwd=BASE)
+        if r.returncode == 0 and os.path.exists(tmp):
+            data = json.load(open(tmp, encoding='utf-8'))
+            if data.get('items'):
+                print('[cls] %s 抓 %d 条，A/B 级 %d 条'
+                      % (ds, data['count'], len(data.get('important') or [])))
+                return _save(data)
+        print('[cls] 无数据（退出码 %s），转东财快讯' % r.returncode)
+    except subprocess.TimeoutExpired:
+        print('[cls] 75 秒未完成，已终止，转东财快讯')
+    except Exception as e:
+        print('[cls] 失败：%s，转东财快讯' % e)
+    finally:
+        try:
+            os.remove(tmp)
+        except OSError:
+            pass
+
+    # 2) 东财兜底
     try:
         sys.path.insert(0, BASE)
-        import cls_news
-        data = cls_news.prepare(day=ds)
-        json.dump(data, open(f, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
-        print('[cls] %s 抓 %d 条，A/B 级 %d 条' % (ds, data['count'], len(data['important'])))
-        return data
+        import em_news
+        data = em_news.prepare(day=ds)
+        print('[em] %s 兜底抓 %d 条，重要 %d 条'
+              % (ds, data['count'], len(data.get('important') or [])))
+        return _save(data)
     except Exception as e:
-        print('[cls] 抓取失败（不影响看板）：%s' % e)
+        print('[em] 兜底也失败（不影响看板）：%s' % e)
         if os.path.exists(f):
             try:
                 return json.load(open(f, encoding='utf-8'))

@@ -28,7 +28,7 @@ def _sign(params):
     return hashlib.md5(hashlib.sha1(s.encode()).hexdigest().encode()).hexdigest()
 
 
-def _get(params, timeout=20):
+def _get(params, timeout=8):
     q = urllib.parse.urlencode(sorted(params.items()))
     url = 'https://www.cls.cn/v1/roll/get_roll_list?%s&sign=%s' % (q, _sign(params))
     req = urllib.request.Request(url, headers={
@@ -97,17 +97,23 @@ def fetch_page(last_time='', rn=40):
     return [_norm(x) for x in _get(p)]
 
 
-def fetch_day(day=None, max_pages=15, stop_before=None):
-    """抓某一天 00:00 起的全部电报（最多 max_pages 页）
+def fetch_day(day=None, max_pages=12, stop_before=None, budget=75):
+    """抓某一天 00:00 起的全部电报
     day: 'YYYY-MM-DD'，默认今天
-    stop_before: 'HH:MM'，只保留该时刻及之前的（14:50 档用）
+    stop_before: 'HH:MM'，只保留该时刻及之前的
+    budget: 秒。总时长上限，超了就带着已抓到的返回。
+            海外 runner 访问 cls.cn 可能极慢，不设上限会把 CI 卡死。
     """
     if day is None:
         day = datetime.date.today().strftime('%Y-%m-%d')
     day_start = int(datetime.datetime.strptime(day, '%Y-%m-%d').timestamp())
     out, seen = [], set()
     last = ''
+    t0 = time.time()
     for _ in range(max_pages):
+        if time.time() - t0 > budget:
+            print('[cls] 已用 %d 秒，达到时间上限，带着 %d 条返回' % (time.time() - t0, len(out)))
+            break
         try:
             page = fetch_page(last_time=last, rn=40)
         except Exception as e:
@@ -194,9 +200,24 @@ def save(data, day=None):
 
 
 if __name__ == '__main__':
+    # 用法：python cls_news.py [YYYY-MM-DD] [--stop HH:MM] [--out 文件]
+    # 供 build_site 以子进程方式调用，超时可直接 kill，不会把 CI 拖死
     import sys
-    d = prepare(stop_before=sys.argv[1] if len(sys.argv) > 1 else None)
-    print('抓取 %d 条，B 级以上 %d 条，时间 %s' % (d['count'], len(d['important']), d['fetched_at']))
-    for it in d['important'][:10]:
-        print(' ', it['time'], it['level'], '|', '/'.join(it['sectors']) or '—', '|', it['text'][:70])
-    print('缓存:', save(d))
+    args = sys.argv[1:]
+    out_file = stop = day = None
+    if '--out' in args:
+        i = args.index('--out'); out_file = args[i + 1]; del args[i:i + 2]
+    if '--stop' in args:
+        i = args.index('--stop'); stop = args[i + 1]; del args[i:i + 2]
+    if args:
+        day = args[0]
+    d = prepare(day=day, stop_before=stop)
+    d['source'] = 'cls'
+    if out_file:
+        json.dump(d, open(out_file, 'w', encoding='utf-8'), ensure_ascii=False)
+        print('[cls] %d 条（B 级以上 %d）-> %s' % (d['count'], len(d['important']), out_file))
+    else:
+        print('抓取 %d 条，B 级以上 %d 条，时间 %s' % (d['count'], len(d['important']), d['fetched_at']))
+        for it in d['important'][:10]:
+            print(' ', it['time'], it['level'], '|', '/'.join(it['sectors']) or '—', '|', it['text'][:70])
+    sys.exit(0 if d['count'] else 3)

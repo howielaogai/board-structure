@@ -231,9 +231,12 @@ def cls_card(c):
     imp = c.get('important') or []
     total = c.get('count') or len(c.get('items') or [])
     at = (c.get('fetched_at') or '')[11:16]
-    head = ('<div class="card"><div class="ct">财联社快讯'
-            '<span class="sm">A/B 级 %d 条 · 当日共 %d 条 · 抓取 %s</span></div>'
-            % (len(imp), total, at))
+    src = c.get('source') or 'cls'
+    title = '财联社快讯' if src == 'cls' else '东财快讯'
+    note = '' if src == 'cls' else '（财联社不可达时兜底，同样实时）'
+    head = ('<div class="card"><div class="ct">%s<span class="sm">重要 %d 条 · '
+            '当日共 %d 条 · 抓取 %s%s</span></div>'
+            % (title, len(imp), total, at, note))
     if imp:
         body = row_cls(imp[:6])
     else:

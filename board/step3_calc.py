@@ -3,7 +3,7 @@
 用法: python step3_calc.py 20261130 [prev_date]
 输出: out/YYYYMMDD/metrics.json
 """
-import sys, os, json, statistics, collections
+import sys, os, json, statistics, collections, datetime
 from common import CACHE, OUT, from_json, to_json, batch_map, http_get, exists
 
 # ---------- 日K / 均线 ----------
@@ -189,6 +189,8 @@ def main():
 
     metrics = {
         'date': date, 'prev': prev,
+        # 数据生成时点：CI 里每次真跑脚本才会更新，用来判断页面是不是新鲜的
+        'generated_at': datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
         'market': {
             'n_total': n_total, 'n_zt': n_zt, 'n_zb': n_zb, 'lb_cnt': lb_cnt,
             'max_lb': max_lb, 'zb_rate': round(zb_rate, 1), 'lb_ratio': round(lb_ratio, 1),
