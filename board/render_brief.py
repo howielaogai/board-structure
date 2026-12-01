@@ -224,38 +224,80 @@ def row_cls(items, n=110):
     return '<div class="cllist">%s</div>' % ''.join(out)
 
 
-def cls_card(c):
-    """财联社快讯卡片；c = cls_news.prepare() 输出"""
-    if not c or not (c.get('items') or c.get('important')):
+def _nm(x):
+    return '%s%s' % (x.get('name') or '', x.get('code') or '')
+
+
+def hit_news(holdings, cls):
+    """持仓股相关的消息：把财联社当消息源用，命中的直接挂到持仓旁。
+    扫全部级别（C 级里也常出现「东山精密跌超10%」这类关键信息），
+    但排序上 A/B 级优先，同级按时间倒序。
+    """
+    if not cls or not holdings:
+        return {}
+    def rank(x):
+        lv = x.get('level') or 'C'
+        return (0 if lv == 'A' else 1 if lv == 'B' else 2, -int(x.get('ts') or 0))
+    pool = sorted(cls.get('items') or [], key=rank)
+    out = {}
+    for h in holdings:
+        nm = (h.get('name') or '').strip()
+        cd = (h.get('code') or '').strip()
+        if not nm:
+            continue
+        hits = []
+        for it in pool:
+            ok = False
+            for s in (it.get('stocks') or []):
+                if isinstance(s, dict):
+                    if (cd and str(s.get('code') or '') == cd) or \
+                       (nm and s.get('name') == nm):
+                        ok = True
+                        break
+            if not ok and nm in (it.get('text') or ''):
+                ok = True
+            if ok:
+                hits.append(it)
+        if hits:
+            out[nm] = hits[:3]
+    return out
+
+
+def row_news(hits, targets, sub='消息面 · 相关快讯（原文照录，未做归因）'):
+    """把命中的消息挂在对应标的旁边。消息源＝财联社，只照录不改写。"""
+    if not hits or not targets:
         return ''
-    imp = c.get('important') or []
+    out = ''
+    for t in targets:
+        nm = (t.get('name') or '').strip()
+        for it in (hits.get(nm) or [])[:1]:
+            lv = it.get('level') or 'C'
+            lvc, lvt = LV_STYLE.get(lv, ('lvC', 'C'))
+            out += ('<div class="note" style="border-left:2px solid #f07a3c;'
+                    'padding-left:7px;margin-top:6px"><b>%s</b> '
+                    '<span class="clt">%s</span><span class="cllv %s">%s</span>%s</div>'
+                    % (esc(nm), esc(it.get('time')), lvc, lvt,
+                       esc(_cut(it.get('text'), 74))))
+    if not out:
+        return ''
+    return '<div class="sub" style="margin-top:9px">%s</div>%s' % (esc(sub), out)
+
+
+def cls_block(c, n=16):
+    """消息面：财联社 A/B 级重要快讯，嵌进事件跟踪卡内，不单独成块"""
+    if not c:
+        return ''
+    imp = (c.get('important') or [])[:n]
     total = c.get('count') or len(c.get('items') or [])
     at = (c.get('fetched_at') or '')[11:16]
     src = c.get('source') or 'cls'
-    title = '财联社快讯' if src == 'cls' else '东财快讯'
-    note = '' if src == 'cls' else '（财联社不可达时兜底，同样实时）'
-    head = ('<div class="card"><div class="ct">%s<span class="sm">重要 %d 条 · '
-            '当日共 %d 条 · 抓取 %s%s</span></div>'
-            % (title, len(imp), total, at, note))
-    if imp:
-        body = row_cls(imp[:6])
-    else:
-        body = '<div class="note">当日暂无 A/B 级重要快讯，全部为常规快讯。</div>'
-    more = [x for x in imp[6:]]
-    rest = [x for x in (c.get('items') or []) if x.get('level') == 'C']
-    fold = ''
-    if more or rest:
-        inner = ''
-        if more:
-            inner += '<div class="sub">其余重要快讯（A/B 级 %d 条）</div>%s' % (
-                len(more), row_cls(more))
-        if rest:
-            inner += '<div class="sub">常规快讯（仅列最近 40 条 / 当日共 %d 条）</div>%s' % (
-                len(rest), row_cls(rest[:40]))
-        fold = ('<details><summary>展开其余快讯<span class="cnt">重要 %d 条 · '
-                '常规 %d 条</span></summary><div class="dbody">%s</div></details>'
-                % (len(more), len(rest), inner))
-    return head + body + fold + '</div>'
+    name = '财联社' if src == 'cls' else '东财快讯'
+    if not imp:
+        return ('<div class="sub">消息面 · %s（抓取 %s）</div>'
+                '<div class="note">当日 %d 条电报中无 A/B 级重要消息。</div>'
+                % (esc(name), esc(at), total))
+    return ('<div class="sub">消息面 · %s A/B 级 %d 条 / 当日 %d 条 · 抓取 %s</div>%s'
+            % (esc(name), len(c.get('important') or []), total, esc(at), row_cls(imp, n=120)))
 
 
 def brief_html(d, cls=None):
@@ -267,6 +309,9 @@ def brief_html(d, cls=None):
     m = p.get('mood') or {}
     tail = p.get('tail') or {}
     card = p.get('pickCard') or {}
+    # 财联社当消息源用：持仓与明日候选一起匹配，命中的直接挂到对应卡里
+    picks = card.get('picks') or []
+    hits = hit_news((p.get('holdings') or []) + picks, cls)
 
     parts = [CSS, '<section class="brief">']
 
@@ -293,25 +338,32 @@ def brief_html(d, cls=None):
                  '<div class="chips">%s</div>%s</div>'
                  % (tone, ''.join(chips), row_scenarios(p.get('scenarios'))))
 
-    # 2. 持仓
+    # 2. 持仓（顺带挂出当日与持仓相关的消息，消息源＝财联社）
+    news_html = row_news(hits, p.get('holdings') or [])
+    if cls and not news_html:
+        news_html = ('<div class="note" style="margin-top:6px">消息面：当日快讯中'
+                     '没有与持仓直接相关的条目。</div>')
     parts.append('<div class="card"><div class="ct">我的持仓 · 右侧启动'
-                 '<span class="sm">只判右侧，不给买卖动作</span></div>%s%s</div>'
+                 '<span class="sm">只判右侧，不给买卖动作</span></div>%s%s%s</div>'
                  % (row_holdings(p.get('holdings')),
                     ''.join('<div class="note">%s</div>' % esc(n)
-                            for n in (p.get('holdingNotes') or [])[:3])))
+                            for n in (p.get('holdingNotes') or [])[:3]),
+                    news_html))
 
     # 3. 明日预测卡
     if card.get('picks') or card.get('headline'):
         parts.append('<div class="card"><div class="ct">明日预测卡<span class="sm">'
                      'P1/P2 基准不同，不能比大小</span></div>'
-                     '%s%s%s%s</div>'
+                     '%s%s%s%s%s</div>'
                      % ('<div class="lead">%s</div>' % esc(card.get('headline'))
                         if card.get('headline') else '',
                         row_picks(card.get('picks')),
                         '<div class="note"><b>触发</b> %s</div>' % esc(card['trigger'])
                         if card.get('trigger') else '',
                         '<div class="note"><b>失效</b> %s</div>' % esc(card['invalid'])
-                        if card.get('invalid') else ''))
+                        if card.get('invalid') else '',
+                        row_news(hits, picks,
+                                 '消息面 · 与候选相关的快讯（原文照录，未做归因）')))
 
     # 4. 情绪概率 + 风控 + 三查
     mood_bits = []
@@ -345,14 +397,25 @@ def brief_html(d, cls=None):
         parts.append('<div class="card"><div class="ct">昨日预测结算</div>%s</div>'
                      % ''.join('<div class="note">%s</div>' % esc(x) for x in tail['hit']))
 
-    # 6. 事件跟踪（折叠）
-    if p.get('events'):
-        parts.append('<details><summary>事件跟踪 · 晨报点名的 %d 只，今日逐只核对'
-                     '<span class="cnt">点开看明细</span></summary><div class="dbody">%s%s</div>'
-                     '</details>'
-                     % (len(p['events']), row_events(p['events']),
-                        ''.join('<div class="note">%s</div>' % esc(n)
-                                for n in (p.get('eventNotes') or [])[:3])))
+    # 6. 消息面 · 事件跟踪（折叠）：晨报点名个股核对 ＋ 财联社重要快讯
+    #    财联社在这里只作为消息来源出现，不单独占一个板块
+    cls_html = cls_block(cls) if cls else ''
+    if p.get('events') or cls_html:
+        inner = ''
+        cnt = []
+        if p.get('events'):
+            inner += ('<div class="sub">晨报点名个股 · 今日逐只核对（%d 只）</div>%s'
+                      % (len(p['events']), row_events(p['events'])))
+            inner += ''.join('<div class="note">%s</div>' % esc(n)
+                             for n in (p.get('eventNotes') or [])[:3])
+            cnt.append('点名 %d 只' % len(p['events']))
+        if cls_html:
+            inner += cls_html
+            cnt.append('重要快讯 %d 条' % len(cls.get('important') or []))
+        parts.append('<details><summary>消息面 · 事件跟踪'
+                     '<span class="cnt">%s</span></summary>'
+                     '<div class="dbody">%s</div></details>'
+                     % (' · '.join(cnt), inner))
 
     # 7. 明日窗口预警（折叠）
     if p.get('watch'):
@@ -395,12 +458,10 @@ def brief_html(d, cls=None):
         parts.append('<div class="foot">盘面补充：%s　（涨停、连板、炸板、成交额见下方盘面结构，'
                      '同源数据不重复列）</div>' % '　｜　'.join(bits))
 
-    # 11. 财联社快讯（外部消息源，独立于三屏）
-    cc = cls_card(cls)
-    if cc:
-        parts.append(cc)
+    # 11. 消息面已并入第 6 项「消息面 · 事件跟踪」，不再单独成卡
 
-    parts.append('<div class="foot">本节由云端三屏与财联社快讯自动整理，不构成投资建议。</div>')
+    parts.append('<div class="foot">本节由云端三屏整理，消息面取自财联社电报，'
+                 '不构成投资建议。</div>')
     parts.append('</section>')
     out = ''.join(parts)
     # 所有表格套一层可横向滑动的容器（窄屏不挤压列宽）
