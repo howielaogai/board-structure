@@ -28,21 +28,46 @@ def run(script, *args):
 
 
 def auto_dates():
-    """自动推断：date=今天；prev=缓存里最近更早的涨停池日期"""
+    """自动推断：date=今天；prev=缓存里最近更早的涨停池日期；has_today=今天是否已有涨停池
+
+    「立即更新」按钮可能在任意时刻被点：
+      · 盘中/盘后（09:15 之后）→ 正常抓今天
+      · 凌晨、周末、开盘前 → 今天不可能有数据，改走「只重建最近交易日的页面」，
+        这样财联社深夜/周末的新消息也能刷进来，且不白等 90 秒重试
+    """
     import glob, re, datetime
-    today = datetime.datetime.now().strftime('%Y%m%d')
+    now = datetime.datetime.now()
+    today = now.strftime('%Y%m%d')
     cache = os.path.join(BASE, 'cache')
     have = sorted(set(re.findall(r'pool_(\d{8})\.json',
                                  ' '.join(os.listdir(cache)))))
     earlier = [x for x in have if x < today]
     prev = earlier[-1] if earlier else ''
-    return today, prev
+    has_today = today in have
+    if now.hour < 9 or (now.hour == 9 and now.minute < 15):
+        has_today = False
+    return today, prev, has_today
+
+
+def rebuild_only(date):
+    """只重渲染页面并重建站点（重新抓消息面），不重跑涨停池抓取。"""
+    if run('step4_render.py', date) != 0:
+        print('!! step4_render.py 失败')
+        return 1
+    run('build_site.py', '--quiet', '--fresh')
+    print('\n完成（仅重建）: out/%s/board.html' % date)
+    return 0
 
 
 def main():
     if len(sys.argv) > 1 and sys.argv[1] == '--auto':
-        date, prev = auto_dates()
-        print('自动模式：%s（前一交易日 %s）' % (date, prev or '未知'))
+        date, prev, has_today = auto_dates()
+        print('自动模式：%s（前一交易日 %s，今日已有涨停池=%s）'
+              % (date, prev or '未知', has_today))
+        # 非交易时段（凌晨/周末/开盘前）：今天不会有数据，只重建最近交易日的页面
+        if not has_today and prev:
+            print('非交易时段，改为只重建 %s 的页面（不重跑涨停池抓取）' % prev)
+            return rebuild_only(prev)
         if not prev:
             print('!! 找不到前一交易日的涨停池，先手工指定：python run_all.py 20261201 20261130')
             return 1
@@ -57,7 +82,12 @@ def main():
         ('step3c_backtest.py', date),
     ]
     for s, *a in steps:
-        if run(s, *a) != 0:
+        rc = run(s, *a)
+        if rc != 0:
+            # step1 的 2 = 当日无涨停池（休市/接口未更新），属于「正常跳过」不是失败
+            if s == 'step1_pool.py' and rc == 2:
+                print('!! 当日无涨停池数据，按跳过处理（不部署）')
+                return 2
             print('!! %s 失败，中止' % s)
             return 1
 

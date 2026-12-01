@@ -52,12 +52,21 @@ padding:4px 8px;font-size:12.5px;outline:none;max-width:60vw}
 <script>
 function rfWait(){
   var w=document.getElementById('rfw'); if(w) w.style.display='inline-flex';
-  var s=document.getElementById('rfws'), n=80;
-  var t=setInterval(function(){
-    n--;
-    if(s) s.textContent='等待更新… '+n+' 秒后自动刷新';
-    if(n<=0){ clearInterval(t); location.href=location.pathname+'?t='+Date.now(); }
-  },1000);
+  var s=document.getElementById('rfws'), base=null, tries=0;
+  function loop(){
+    tries++;
+    if(tries>36){ if(s) s.textContent=' 暂未检测到更新，请手动刷新'; return; }
+    if(s) s.textContent=' 检测中，最多再等 '+(36-tries)*5+' 秒';
+    fetch('meta.json?t='+Date.now(),{cache:'no-store'}).then(function(r){
+      return r.ok ? r.json() : null;
+    }).then(function(j){
+      var cur=(j&&j.built_at)||'';
+      if(base===null){ base=cur; setTimeout(loop,4000); return; }
+      if(cur && cur!==base){ location.href=location.pathname+'?t='+Date.now(); return; }
+      setTimeout(loop,5000);
+    }).catch(function(){ setTimeout(loop,5000); });
+  }
+  loop();
 }
 </script>
 """
@@ -165,7 +174,13 @@ def nav_html(rows, cur, kind):
                     os.path.getmtime(f_at)).strftime('%m-%d %H:%M')
     except Exception:
         pass
-    stamp = ('<span class="snav-at">数据 %s</span>' % at) if at else ''
+    if not at:
+        # 兜底用构建时刻：checkout 会刷新 mtime，本机重建也一样，都不可靠
+        at = datetime.datetime.now().strftime('%m-%d %H:%M')
+    # 显示成「数据 12-01 · 更新 23:19」：数据日与新鲜度分开，凌晨重建也不会误读
+    day = '%s-%s' % (cur[4:6], cur[6:])
+    stamp = ('<span class="snav-at">数据 %s · 更新 %s</span>'
+             % (day, at[6:] if len(at) > 6 else at))
     rf = refresh_btn(kind)
     wait = ('<span class="snav-rf-w" id="rfw">已打开 GitHub，点绿色 Submit 提交后'
             '<span id="rfws"> 等待更新… 80 秒后自动刷新</span></span>')
@@ -201,14 +216,15 @@ CLS_DIR = os.path.join(BASE, 'data', 'cls')
 CLS_TTL = 900  # 秒：15 分钟内复用缓存，避免同一次构建重复抓
 
 
-def ensure_cls(d):
+def ensure_cls(d, fresh=False):
     """财联社优先（子进程 + 75 秒硬超时），拿不到就用东财快讯兜底。
     海外 runner 访问 cls.cn 会挂住，超时必须能 kill 掉，否则整个 CI 卡死。
+    fresh=True 时不复用缓存（「立即更新」按钮要的是当下最新消息）。
     """
     os.makedirs(CLS_DIR, exist_ok=True)
     ds = '%s-%s-%s' % (d[:4], d[4:6], d[6:])
     f = os.path.join(CLS_DIR, ds + '.json')
-    if os.path.exists(f):
+    if os.path.exists(f) and not fresh:
         try:
             old = json.load(open(f, encoding='utf-8'))
             ts = old.get('fetched_at') or ''
@@ -299,6 +315,7 @@ def brief_for(d, cls=None):
 
 def main():
     quiet = '--quiet' in sys.argv
+    fresh = '--fresh' in sys.argv
     rows = collect()
     if not rows:
         print('!! out/ 下没有任何看板产物，先跑 run_all.py')
@@ -315,7 +332,7 @@ def main():
     # index.html 应指向「最近一个真正有看板的日子」；今天可能只有竞价页
     b_dates = [r[0] for r in rows if r[1]]
     latest = b_dates[-1] if b_dates else rows[-1][0]
-    cls_data = ensure_cls(latest)
+    cls_data = ensure_cls(latest, fresh)
     written = []
     for d, hb, ha, summ in rows:
         if hb:
@@ -334,6 +351,16 @@ def main():
                 p = os.path.join(SITE, 'a_%s.html' % d)
                 open(p, 'w', encoding='utf-8').write(h)
                 written.append(os.path.basename(p))
+
+    # 供「立即更新」按钮轮询：判断数据是否已重新生成
+    try:
+        json.dump({'latest': latest,
+                   'generated_at': (read_metrics(latest) or {}).get('generated_at') or '',
+                   'built_at': datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S')},
+                  open(os.path.join(SITE, 'meta.json'), 'w', encoding='utf-8'),
+                  ensure_ascii=False)
+    except Exception as e:
+        print('[meta] 写入失败：%s' % e)
 
     # 顺便把高清图也复制过去（若有）
     for d, hb, ha, summ in rows:
