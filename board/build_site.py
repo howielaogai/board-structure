@@ -29,6 +29,7 @@ margin:-18px -22px 14px;padding:9px 18px;background:#11141a;border-bottom:1px so
 font:13px/1.4 "Microsoft YaHei",system-ui,-apple-system,sans-serif;
 box-shadow:0 2px 10px rgba(0,0,0,.5)}
 .snav-t{font-weight:600;color:#f07a3c;letter-spacing:.5px;white-space:nowrap}
+.snav-at{margin-left:auto;color:#5f6b7d;font-size:11.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .snav select{background:#1a1f27;color:#dfe4ea;border:1px solid #2b3140;border-radius:5px;
 padding:4px 8px;font-size:12.5px;outline:none;max-width:60vw}
 .snav-a{margin-left:auto;display:flex;gap:6px}
@@ -120,10 +121,19 @@ def nav_html(rows, cur, kind):
         if b_target:
             links.append('<a href="b_%s.html">复盘看板</a>' % b_target)
         links.append('<a class="on" href="javascript:;">竞价确认线</a>')
+    # 数据生成时点：直接看产物文件的修改时间，一眼判断今天有没有更新
+    at = ''
+    try:
+        f_at = os.path.join(OUT, cur, 'board.html' if kind == 'b' else 'auction.html')
+        if os.path.exists(f_at):
+            at = datetime.datetime.fromtimestamp(os.path.getmtime(f_at)).strftime('%m-%d %H:%M')
+    except Exception:
+        pass
+    stamp = ('<span class="snav-at">数据 %s</span>' % at) if at else ''
     return ('<div class="snav"><span class="snav-t">盘面结构看板</span>'
             '<select onchange="if(this.value)location.href=this.value">%s</select>'
-            '<span class="snav-a">%s</span></div>'
-            % (''.join(opts), ''.join(dict.fromkeys(links))))
+            '<span class="snav-a">%s</span>%s</div>'
+            % (''.join(opts), ''.join(dict.fromkeys(links)), stamp))
 
 
 def inject(src, nav, brief=''):
