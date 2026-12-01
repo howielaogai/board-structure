@@ -19,7 +19,16 @@ from urllib.parse import quote
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(BASE, 'out')
-SITE = os.path.abspath(os.path.join(BASE, '..', '..', 'board_site'))
+
+# 站点目录要按「代码在哪跑」分开算，否则 CI 会把页面写到仓库外面去：
+#   本机  .workbuddy/board_struct/  → ../../board_site（工作区根，给 workbuddy.host 用）
+#   CI    board/                    → ../site（仓库根，Pages 的发布目录）
+# 判据：仓库布局下 board/.. 含有 .github 目录
+_REPO_ROOT = os.path.abspath(os.path.join(BASE, '..'))
+if os.path.isdir(os.path.join(_REPO_ROOT, '.github')):
+    SITE = os.path.join(_REPO_ROOT, 'site')
+else:
+    SITE = os.path.abspath(os.path.join(BASE, '..', '..', 'board_site'))
 
 WD = ['一', '二', '三', '四', '五', '六', '日']
 
