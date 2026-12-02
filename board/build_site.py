@@ -258,6 +258,9 @@ BRIEF_DIR = os.path.join(BASE, 'data', 'sanping')
 CLS_DIR = os.path.join(BASE, 'data', 'cls')
 CLS_TTL = 900  # 秒：15 分钟内复用缓存，避免同一次构建重复抓
 
+# 2026-12-02 决定：三屏不进网页。默认关闭，WITH_BRIEF=1 可恢复。
+WITH_BRIEF = os.environ.get('WITH_BRIEF', '0').strip() == '1'
+
 
 def ensure_cls(d, fresh=False):
     """财联社优先（子进程 + 75 秒硬超时），拿不到就用东财快讯兜底。
@@ -361,7 +364,13 @@ def latest_brief():
 
 
 def brief_for(d, cls=None, board_day=None):
-    """读取 data/sanping/<YYYY-MM-DD>.json 并渲染；没有就返回空串"""
+    """读取 data/sanping/<YYYY-MM-DD>.json 并渲染；没有就返回空串
+
+    2026-12-02 用户决定：三屏不再进网页（网页只放盘面结构、竞价、快讯，
+    全部由 GitHub Actions 云端生成，不依赖本机）。
+    代码保留，用环境变量 WITH_BRIEF=1 可临时恢复。"""
+    if not WITH_BRIEF:
+        return ''
     f = os.path.join(BRIEF_DIR, '%s-%s-%s.json' % (d[:4], d[4:6], d[6:]))
     if not os.path.exists(f):
         return ''
@@ -397,7 +406,7 @@ def main():
     b_dates = [r[0] for r in rows if r[1]]
     latest = b_dates[-1] if b_dates else rows[-1][0]
     # 三屏单独取最新一天：盘中今天已有晨报/盘中提示，但收盘看板还没生成
-    brief_day = latest_brief() or latest
+    brief_day = (latest_brief() or latest) if WITH_BRIEF else latest
     cls_data = ensure_cls(max(latest, brief_day), fresh)
     written = []
     for d, hb, ha, summ in rows:
