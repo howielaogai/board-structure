@@ -89,8 +89,12 @@ def stock_html(r):
     hits = r.get('hits') or []
     if hits:
         h = hits[0]
-        parts.append('<div class="sd-hit"><b>催化 %s</b> %s</div>'
-                     % (esc(h.get('time')), esc(h.get('brief'))))
+        # 标出是「个股名」命中还是「题材词」命中：前者是本股直接催化，后者只算题材级关联
+        src = r.get('hit_src') or ''
+        tag = '个股' if src == '个股' else ('题材' if src else '')
+        parts.append('<div class="sd-hit"><b>催化%s %s</b> %s</div>'
+                     % (('（%s）' % tag) if tag else '', esc(h.get('time')),
+                        esc(h.get('brief'))))
     note = r.get('note') or ''
     if note:
         parts.append('<div class="sd-warn">· %s</div>' % esc(note))

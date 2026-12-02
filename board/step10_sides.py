@@ -25,6 +25,7 @@ import io
 import json
 import os
 import re
+import subprocess
 import sys
 import time
 import urllib.request
@@ -223,6 +224,32 @@ def classify_one(lb, ct, days_n, t_first, peer_n, peer_first, peer_maxlb, peers_
     return 'unclear', 'low', why, '结构不满足任何一类硬条件'
 
 
+def ensure_cls(date):
+    """取当日财联社快讯。
+
+    🚨 step10 在 run_all 里排在 build_site 之前，而快讯缓存是 build_site 才抓的，
+    导致归类里的「催化」全部为空（12-02 云端实测 0/33 命中）。这里自己兜一次：
+    有缓存直接用，没有就用子进程抓，硬超时 100 秒，抓不到就返回空、不阻断。
+    """
+    p = os.path.join(CACHE, 'cls_%s.json' % date)
+    if os.path.exists(p) and os.path.getsize(p) > 200:
+        return load(p, {}) or {}
+    tmp = p + '.tmp'
+    ds = '%s-%s-%s' % (date[:4], date[4:6], date[6:])
+    try:
+        r = subprocess.run([sys.executable, os.path.join(BASE, 'cls_news.py'),
+                            '--out', tmp, ds],
+                           timeout=100, capture_output=True, cwd=BASE)
+        if r.returncode == 0 and os.path.exists(tmp) and os.path.getsize(tmp) > 200:
+            os.replace(tmp, p)
+            print('[cls] 快讯已抓取并缓存')
+        else:
+            print('[cls] 快讯抓取失败（退出码 %s），催化将为空' % r.returncode)
+    except Exception as e:
+        print('[cls] 快讯抓取出错：%s' % e)
+    return load(p, {}) or {}
+
+
 def main(date):
     pk = load(os.path.join(CACHE, 'pool_%s.json' % date), {})
     pool = ((pk or {}).get('zt') or {}).get('pool') or []
@@ -231,7 +258,7 @@ def main(date):
         return 2
     metrics = load(os.path.join(OUT, date, 'metrics.json'), {}) or {}
     concept = load(os.path.join(CACHE, 'concept_%s.json' % date), {}) or {}
-    cls = load(os.path.join(CACHE, 'cls_%s.json' % date), {}) or {}
+    cls = ensure_cls(date)
 
     rows = []
     for x in pool:
