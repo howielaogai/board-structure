@@ -228,12 +228,12 @@ def nav_html(rows, cur, kind, is_index=False):
             % (''.join(opts), ''.join(dict.fromkeys(links)), rf, wait, stamp))
 
 
-def inject(src, nav, brief=''):
+def inject(src, nav, brief='', extra_css=''):
     if not os.path.exists(src):
         return None
     html = open(src, encoding='utf-8').read()
     if '</head>' in html:
-        html = html.replace('</head>', NAV_CSS + '</head>', 1)
+        html = html.replace('</head>', NAV_CSS + (extra_css or '') + '</head>', 1)
     m = re.search(r'<body[^>]*>', html)
     if m:
         i = m.end()
@@ -377,6 +377,21 @@ def sixstep_for(d):
         return ''
 
 
+def lead_for(d):
+    """日内带队分析三张卡（step9_lead.py 产出）。缺文件返回空串。"""
+    f = os.path.join(OUT, d, 'lead.json')
+    if not os.path.exists(f):
+        return ('', '')
+    try:
+        sys.path.insert(0, BASE)
+        from render_lead import lead_html, css as lead_css
+        data = json.load(open(f, encoding='utf-8'))
+        return (lead_html(data), lead_css())
+    except Exception as e:
+        print('[lead] %s 渲染失败：%s' % (d, e))
+        return ('', '')
+
+
 def brief_for(d, cls=None, board_day=None):
     """读取 data/sanping/<YYYY-MM-DD>.json 并渲染；没有就返回空串
 
@@ -425,9 +440,11 @@ def main():
     written = []
     for d, hb, ha, summ in rows:
         if hb:
+            lead_h, lead_c = lead_for(d)
             h = inject(os.path.join(OUT, d, 'board.html'), nav_html(rows, d, 'b'),
                        brief_for(d, cls_data if d == latest else None,
-                                 board_day=d) + sixstep_for(d))
+                                 board_day=d) + sixstep_for(d) + lead_h,
+                       lead_c)
             if h:
                 p = os.path.join(SITE, 'b_%s.html' % d)
                 open(p, 'w', encoding='utf-8').write(h)
@@ -437,7 +454,8 @@ def main():
                     hi = inject(os.path.join(OUT, d, 'board.html'),
                                 nav_html(rows, d, 'b', is_index=True),
                                 brief_for(brief_day, cls_data, board_day=d)
-                                + sixstep_for(d))
+                                + sixstep_for(d) + lead_h,
+                                lead_c)
                     open(os.path.join(SITE, 'index.html'), 'w',
                          encoding='utf-8').write(hi or h)
                     written.append('index.html')

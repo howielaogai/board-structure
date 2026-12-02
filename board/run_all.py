@@ -111,6 +111,10 @@ def main():
     if run('step8_sixstep.py', date) != 0:
         print('!! step8_sixstep.py 失败（不阻断，页面少一块）')
 
+    # 日内带队分析：要读涨停池/炸板池/metrics/pred，必须在 step7 之后
+    if run('step9_lead.py', date) != 0:
+        print('!! step9_lead.py 失败（不阻断，页面少一块）')
+
     # 最后渲染，这样复盘卡与竞价卡都会进页面
     if run('step4_render.py', date) != 0:
         print('!! step4_render.py 失败')
