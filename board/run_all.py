@@ -107,6 +107,10 @@ def main():
     if run('step7_predict.py', date, '--eval') != 0:
         print('!! step7_predict.py 失败')
 
+    # 六步盘面检查：要读 metrics，必须在 step3 之后；页面由 build_site 注入
+    if run('step8_sixstep.py', date) != 0:
+        print('!! step8_sixstep.py 失败（不阻断，页面少一块）')
+
     # 最后渲染，这样复盘卡与竞价卡都会进页面
     if run('step4_render.py', date) != 0:
         print('!! step4_render.py 失败')

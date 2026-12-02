@@ -363,6 +363,20 @@ def latest_brief():
     return os.path.basename(fs[-1])[:10].replace('-', '')
 
 
+def sixstep_for(d):
+    """六步盘面检查卡片（step8_sixstep.py 产出）。整天缺文件就返回空串。"""
+    f = os.path.join(OUT, d, 'sixstep.json')
+    if not os.path.exists(f):
+        return ''
+    try:
+        sys.path.insert(0, BASE)
+        from render_sixstep import sixstep_html
+        return sixstep_html(json.load(open(f, encoding='utf-8')))
+    except Exception as e:
+        print('[sixstep] %s 渲染失败：%s' % (d, e))
+        return ''
+
+
 def brief_for(d, cls=None, board_day=None):
     """读取 data/sanping/<YYYY-MM-DD>.json 并渲染；没有就返回空串
 
@@ -413,7 +427,7 @@ def main():
         if hb:
             h = inject(os.path.join(OUT, d, 'board.html'), nav_html(rows, d, 'b'),
                        brief_for(d, cls_data if d == latest else None,
-                                 board_day=d))
+                                 board_day=d) + sixstep_for(d))
             if h:
                 p = os.path.join(SITE, 'b_%s.html' % d)
                 open(p, 'w', encoding='utf-8').write(h)
@@ -422,7 +436,8 @@ def main():
                     # 首页单独生成一次：竞价入口要指向最新竞价日（今天可能只有竞价页）
                     hi = inject(os.path.join(OUT, d, 'board.html'),
                                 nav_html(rows, d, 'b', is_index=True),
-                                brief_for(brief_day, cls_data, board_day=d))
+                                brief_for(brief_day, cls_data, board_day=d)
+                                + sixstep_for(d))
                     open(os.path.join(SITE, 'index.html'), 'w',
                          encoding='utf-8').write(hi or h)
                     written.append('index.html')
