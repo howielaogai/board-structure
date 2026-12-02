@@ -233,7 +233,10 @@ def inject(src, nav, brief='', extra_css=''):
         return None
     html = open(src, encoding='utf-8').read()
     if '</head>' in html:
-        html = html.replace('</head>', NAV_CSS + (extra_css or '') + '</head>', 1)
+        # 🚨 NAV_CSS 自带 <style>…</style>，额外 CSS 必须自己包一层 <style>，
+        # 否则裸 CSS 落在 head 里会被浏览器整段忽略（12-02 线上无样式事故）
+        block = ('<style>%s</style>' % extra_css) if extra_css else ''
+        html = html.replace('</head>', block + NAV_CSS + '</head>', 1)
     m = re.search(r'<body[^>]*>', html)
     if m:
         i = m.end()
