@@ -183,7 +183,7 @@ def classify_one(lb, ct, days_n, t_first, peer_n, peer_first, peer_maxlb, peers_
         if peer_n >= 3 and peer_maxlb >= 2:
             why.append('首板，同题材有 %d 家一起涨，方向在扩散' % peer_n)
             why.append('同题材已有 %d 板打头，它属于跟风位' % peer_maxlb)
-            return 'new', 'mid', why, '首板跟风位，不是本轮核心'
+            return 'seed', 'mid', why, '首板跟风位，不是本轮核心'
         if peer_n >= 3:
             why.append('首板，同题材有 %d 家一起涨，但还没有 2 板打头' % peer_n)
             return 'seed', 'mid', why, ''
@@ -195,13 +195,15 @@ def classify_one(lb, ct, days_n, t_first, peer_n, peer_first, peer_maxlb, peers_
         why.append('已经连续 %d 个涨停，位置在高位' % lb)
         if days_n and ct and days_n >= 5:
             why.append('%d 天 %d 板，是反复涨停的老面孔' % (days_n, ct))
+        # 先看新面孔：高位 + 大量首板跟进 = 主升中继，不能一句「抱团」带过
+        if peer_first >= 3 and peer_n and peer_first / peer_n >= 0.5:
+            why.append('同题材 %d 家里有 %d 家是首板，新面孔还在大量涌入' % (peer_n, peer_first))
+            return 'old', 'mid', why, \
+                '高位仍有 %d 家首板跟进，抱团与主升中继难区分' % peer_first
         if peers_at_max <= 1:
             why.append('同题材没有第二只同高的票，高度只剩它自己')
             return 'old', ('high' if lb >= 5 else 'mid'), why, ''
         why.append('同题材还有 %d 只同为 %d 板，是并列高度' % (peers_at_max - 1, lb))
-        if peer_first >= 3:
-            return 'old', 'mid', why, \
-                '高位仍有 %d 家首板跟进，抱团与主升中继难区分' % peer_first
         return 'old', ('high' if lb >= 5 else 'mid'), why, ''
 
     # 3 中位连板：新周期核心，但要排除老周期内部的中位跟风
@@ -240,6 +242,17 @@ def main(date):
         ct = zt.get('ct')
         theme = main_theme(x, concept)
         peers = peers_of(theme, pool, concept)
+        # 🚨 泛概念（成员 >15 家）会把「同题材首板数」吹到十几家，让高位股看起来像主升中继。
+        # 这时改用东财行业口径度量梯队——同一行业才是真正抢同一批资金的钱。
+        if len(peers) > 15:
+            ind = x.get('hybk') or ''
+            if ind:
+                peers = [p for p in pool if (p.get('hybk') or '') == ind]
+                theme_used = ind + '（行业口径）'
+            else:
+                theme_used = theme or ''
+        else:
+            theme_used = theme or ''
         peer_n = len(peers)
         peer_first = sum(1 for p in peers if int(p.get('lbc') or 1) <= 1)
         peer_maxlb = max([int(p.get('lbc') or 1) for p in peers] or [lb])
@@ -305,7 +318,7 @@ def main(date):
 
         rows.append({
             'n': x.get('n'), 'c': x.get('c'), 'lb': lb, 't': hhmm(t_first),
-            'ind': x.get('hybk') or '', 'theme': theme or '',
+            'ind': x.get('hybk') or '', 'theme': theme_used,
             'zbc': zbc, 'ct': ct, 'days_n': days_n,
             'peer_n': peer_n, 'peer_first': peer_first, 'peer_maxlb': peer_maxlb,
             'peers_at_max': peers_at_max,
