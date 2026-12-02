@@ -134,6 +134,17 @@ jobs:
 
       - name: 发布
         if: env.SKIP != '1'
+        id: deploy
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
+
+      # 短时间内连点两次按钮会撞上上一次的 Pages 部署锁，这里等一下再补一次
+      - name: 发布（等 25 秒）
+        if: env.SKIP != '1' && steps.deploy.outcome == 'failure'
+        run: sleep 25
+
+      - name: 发布重试
+        if: env.SKIP != '1' && steps.deploy.outcome == 'failure'
         uses: actions/deploy-pages@v4
 
       - name: 关闭触发用的 issue
