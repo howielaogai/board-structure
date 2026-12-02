@@ -381,15 +381,24 @@ def sixstep_for(d):
 
 
 def lead_for(d):
-    """日内带队分析三张卡（step9_lead.py 产出）。缺文件返回空串。"""
+    """日内带队三卡 + 三路归类卡。任一缺文件都不影响其余。"""
     f = os.path.join(OUT, d, 'lead.json')
-    if not os.path.exists(f):
+    fs = os.path.join(OUT, d, 'sides.json')
+    if not os.path.exists(f) and not os.path.exists(fs):
         return ('', '')
     try:
         sys.path.insert(0, BASE)
         from render_lead import lead_html, css as lead_css
-        data = json.load(open(f, encoding='utf-8'))
-        return (lead_html(data), lead_css())
+        mid, mid_css = '', ''
+        if os.path.exists(fs):
+            try:
+                from render_sides import sides_html, css as sides_css
+                mid = sides_html(json.load(open(fs, encoding='utf-8')))
+                mid_css = sides_css()
+            except Exception as e2:
+                print('[sides] %s 渲染失败：%s' % (d, e2))
+        data = json.load(open(f, encoding='utf-8')) if os.path.exists(f) else None
+        return (lead_html(data, mid), lead_css() + mid_css)
     except Exception as e:
         print('[lead] %s 渲染失败：%s' % (d, e))
         return ('', '')

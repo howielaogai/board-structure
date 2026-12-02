@@ -115,6 +115,10 @@ def main():
     if run('step9_lead.py', date) != 0:
         print('!! step9_lead.py 失败（不阻断，页面少一块）')
 
+    # 个股三路归类（老周期/新周期/超跌）：要读涨停池+概念+快讯，需联网取 20 日跌幅
+    if run('step10_sides.py', date) != 0:
+        print('!! step10_sides.py 失败（不阻断，页面少一块）')
+
     # 最后渲染，这样复盘卡与竞价卡都会进页面
     if run('step4_render.py', date) != 0:
         print('!! step4_render.py 失败')

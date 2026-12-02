@@ -237,10 +237,11 @@ def tomorrow_html(data):
     )
 
 
-def lead_html(data):
+def lead_html(data, mid=''):
+    """mid：插在「日内谁在带队」之后的额外一块（三路归类卡）"""
     if not data or not data.get('timeline'):
-        return ''
-    return timeline_html(data) + lines_html(data) + tomorrow_html(data)
+        return mid or ''
+    return timeline_html(data) + (mid or '') + lines_html(data) + tomorrow_html(data)
 
 
 def css():
