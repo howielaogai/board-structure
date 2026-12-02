@@ -43,9 +43,14 @@ def auto_dates():
                                  ' '.join(os.listdir(cache)))))
     earlier = [x for x in have if x < today]
     prev = earlier[-1] if earlier else ''
-    has_today = today in have
-    if now.hour < 9 or (now.hour == 9 and now.minute < 15):
-        has_today = False
+    # 今天该不该抓数据，只能按「时段」判断，不能按「cache 里有没有文件」判断：
+    # 15:10 收盘那次是当天第一次跑，cache 里当然还没有 pool_<今天>.json，
+    # 若用「有没有文件」当判据，会把收盘任务误判成非交易时段而跳过抓取。
+    has_today = True
+    if now.weekday() >= 5:
+        has_today = False                    # 周六日
+    elif now.hour < 9 or (now.hour == 9 and now.minute < 15):
+        has_today = False                    # 开盘前，集合竞价都没开始
     return today, prev, has_today
 
 
