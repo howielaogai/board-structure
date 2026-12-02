@@ -246,6 +246,17 @@ def ensure_cls(d, fresh=False):
             pass
 
     def _save(data):
+        # 抓空绝不能覆盖已有数据：财联社偶尔抽风返回 0 条，一旦写下去，
+        # 昨天辛苦攒的 651 条消息就全没了（2026-12-02 08:13 真实踩过一次）
+        try:
+            if not (data.get('items')) and os.path.exists(f):
+                old = json.load(open(f, encoding='utf-8'))
+                if old.get('items'):
+                    print('[cls] 本次抓到 0 条，保留已有 %d 条不覆盖'
+                          % len(old['items']))
+                    return old
+        except Exception:
+            pass
         try:
             json.dump(data, open(f, 'w', encoding='utf-8'), ensure_ascii=False)
         except Exception:
