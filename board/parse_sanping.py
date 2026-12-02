@@ -434,24 +434,32 @@ def main():
     mid = [b for b in blocks if b['type'] == 'mid']
     pre = [b for b in blocks if b['type'] == 'pre']
 
-    if not post:
-        print('未找到盘后块')
+    if not (post or pre or mid):
+        print('未找到任何三屏块')
         return 1
-    main_post = max(post, key=lambda b: b['date'])
+
+    # 日期取「三块里最新的一天」，不再强制要求盘后块先落地。
+    # 否则盘前/盘中时段（盘后尚未生成）整个看板会没有三屏内容。
+    allb = post + pre + mid
+    target = max(b['date'] for b in allb)
+    pick = lambda arr: ([b for b in arr if b['date'] == target] or [None])[0]
+
+    main_post = pick(post)
+    m_mid = pick(mid)
+    m_pre = pick(pre)
+
+    head = main_post or m_mid or m_pre
     data = {
-        'date': main_post['date'],
-        'md': main_post['md'],
-        'weekday': main_post['weekday'],
-        'post': parse_post(main_post),
+        'date': target,
+        'md': head['md'],
+        'weekday': head['weekday'],
     }
-    if mid:
-        m = max(mid, key=lambda b: b['date'])
-        if m['date'] == main_post['date']:
-            data['mid'] = parse_mid(m)
-    if pre:
-        p = max(pre, key=lambda b: b['date'])
-        if p['date'] == main_post['date']:
-            data['pre'] = parse_pre(p)
+    if main_post:
+        data['post'] = parse_post(main_post)
+    if m_mid:
+        data['mid'] = parse_mid(m_mid)
+    if m_pre:
+        data['pre'] = parse_pre(m_pre)
     data['blocks'] = [{'type': b['type'], 'date': b['date'], 'title': b['title']} for b in blocks]
 
     dst = sys.argv[2] if len(sys.argv) > 2 else None

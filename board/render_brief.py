@@ -85,6 +85,31 @@ CSS = """
 .brief details summary .cnt{color:var(--mu);font-size:11.5px;margin-left:auto}
 .brief details .dbody{padding:0 15px 13px}
 .brief .sub{font-size:11.5px;color:var(--mu);margin:10px 0 5px;letter-spacing:.4px}
+/* 三时段状态条：已产出＝橙边实心，未产出＝灰边空心 */
+.brief .hbs{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 11px}
+.brief .hb{font-size:11.5px;padding:3px 10px;border-radius:11px;border:1px solid var(--bd);
+ color:#6c7688;background:#10141c;white-space:nowrap}
+.brief .hb.on{color:#f3d3bf;border-color:rgba(240,122,60,.5);background:rgba(240,122,60,.12)}
+/* 键值行（市场快照等），窄屏也不会挤成两行 */
+.brief .kvr{display:flex;gap:9px;padding:5px 0;border-bottom:1px solid #1c212b;
+ align-items:flex-start;font-size:12.8px}
+.brief .kvr:last-child{border-bottom:0}
+.brief .kvr .k{flex:0 0 78px;color:var(--mu);font-size:12px;white-space:nowrap}
+.brief .kvr .v{flex:1;min-width:0;overflow-wrap:anywhere}
+.brief .bnote{font-size:11.8px;color:#d8c19a;background:rgba(224,163,62,.1);
+ border:1px solid rgba(224,163,62,.35);border-radius:7px;padding:7px 11px;margin:0 0 10px;
+ line-height:1.55}
+.brief .bnote b{color:#f0c987}
+/* 长文本项：两行布局，手机不横滑也不会被裁 */
+.brief .elist{margin:2px 0 0}
+.brief .eitem{padding:7px 0;border-bottom:1px solid #1c212b}
+.brief .eitem:last-child{border-bottom:0}
+.brief .e1{display:flex;gap:8px;flex-wrap:wrap;align-items:baseline;font-size:12.8px}
+.brief .e1 b{color:#fff;font-weight:600}
+.brief .e2{color:#b9c2cf;font-size:12px;margin-top:3px;line-height:1.62;
+ overflow-wrap:anywhere}
+.brief .p12{margin-left:auto;font-variant-numeric:tabular-nums;color:#dfe4ea;
+ font-size:12.5px;white-space:nowrap}
 .brief .tw{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0}
 .brief .tw::-webkit-scrollbar{height:4px}
 .brief .tw::-webkit-scrollbar-thumb{background:#2b3140;border-radius:2px}
@@ -146,6 +171,8 @@ CSS = """
 @media(max-width:640px){
  .brief{font-size:13px}
  .brief .card{padding:10px 11px}
+ .brief .ct{flex-wrap:wrap;align-items:flex-start;line-height:1.5}
+ .brief .ct .sm{flex:1 1 100%;margin-left:10px;font-size:11px}
  .brief .tone .big{font-size:15.5px;padding:4px 9px;line-height:1.45}
  .brief table{font-size:12px;min-width:440px;
   /* 主看板那条全局规则（table{display:block} + thead/tbody 各自 display:table）
@@ -456,11 +483,121 @@ def cls_block(c, n=16):
             % (esc(name), len(c.get('important') or []), total, esc(at), row_cls(imp)))
 
 
-def brief_html(d, cls=None):
-    """d = parse_sanping 输出"""
-    if not d or 'post' not in d:
+def hour_bar(d):
+    """三时段状态条：哪个时段的内容已经进页面，一眼可见。"""
+    have = {'pre': 'pre' in d, 'mid': 'mid' in d, 'post': 'post' in d}
+    items = [('盘前', '05:30 晨报', 'pre'),
+             ('盘中', '11:15 提示', 'mid'),
+             ('盘后', '18:00 复盘', 'post')]
+    out = []
+    for name, t, k in items:
+        on = have[k]
+        out.append('<span class="hb%s">%s · %s</span>'
+                   % (' on' if on else '', esc(name), esc(t if on else '待生成')))
+    return '<div class="hbs">%s</div>' % ''.join(out)
+
+
+def row_picks_lines(picks):
+    """候选卡两行版：手机上不横滑、不裁列。盘前卡用这个，盘后仍用表格。"""
+    if not picks:
+        return '<div class="note">今日无候选</div>'
+    out = ['<div class="elist">']
+    for p in picks:
+        out.append(
+            '<div class="eitem"><div class="e1"><b>%s %s</b>'
+            '<span class="p12">%s</span></div>'
+            '<div class="e2">%s<span class="cf">　%s</span></div></div>'
+            % (esc(p.get('code')), esc(p.get('name')), esc(p.get('p1p2')),
+               esc(p.get('sectorCat')), esc(p.get('level'))))
+    out.append('</div>')
+    return ''.join(out)
+
+
+def card_pre(pre):
+    """盘前卡（晨报 05:30）：今日基调、双勾选、昨日复核、候选卡、隔夜发现"""
+    if not pre:
         return ''
-    p = d['post']
+    o = pre.get('outlook') or {}
+    chips = []
+    if o.get('range'):
+        chips.append('<span class="chip">创指区间 <b>%s</b></span>' % esc(o['range']))
+    if o.get('confidence'):
+        chips.append('<span class="chip">置信度 <b>%s</b></span>' % esc(o['confidence']))
+
+    body = ('<div class="tone"><span class="big">%s</span></div><div class="chips">%s</div>'
+            % (esc(o.get('tone') or '未取到'), ''.join(chips)))
+
+    fl = pre.get('flags') or []
+    if fl:
+        body += '<div class="sub">置顶双勾选 · 见底锚是否成立</div>'
+        body += ''.join('<div class="kvr"><span class="k">%s</span>'
+                        '<span class="v" style="text-align:right;font-size:15px">%s</span></div>'
+                        % (esc(f.get('item')), esc(f.get('state'))) for f in fl)
+
+    rv = pre.get('reviewPrev') or []
+    if rv:
+        body += '<div class="sub">昨日预测复核 · 维持／下修／作废</div><div class="elist">'
+        for r in rv:
+            body += ('<div class="eitem"><div class="e1"><b>%s</b>'
+                     '<span class="evd %s">%s</span></div>'
+                     '<div class="e2">%s</div></div>'
+                     % (esc(r.get('forecast')), cls_verdict(r.get('verdict')),
+                        esc(r.get('verdict')), esc(r.get('actual'))))
+        body += '</div>'
+
+    pks = pre.get('picks') or []
+    if pks:
+        body += ('<div class="sub">今日候选卡 · %d 只</div>%s'
+                 % (len(pks), row_picks_lines(pks)))
+
+    ov = pre.get('overnight') or []
+    if ov:
+        body += ('<div class="sub">隔夜发现</div>'
+                 + ''.join('<div class="note">%s</div>' % esc(x) for x in ov))
+
+    return ('<div class="card"><div class="ct">盘前 · 晨报 05:30'
+            '<span class="sm">开盘前定的规矩，全天不因盘中拉抬而改</span></div>%s</div>' % body)
+
+
+def card_mid(mid):
+    """盘中卡（11:15）：市场快照、下午动作推演、盘中新发"""
+    if not mid:
+        return ''
+    body = ''
+    sn = mid.get('snapshot') or []
+    if sn:
+        body += '<div class="sub">市场快照 · 11:15 现核</div>'
+        body += ''.join('<div class="kvr"><span class="k">%s</span><span class="v">%s</span></div>'
+                        % (esc(i.get('k')), esc(i.get('v'))) for i in sn)
+
+    nm = mid.get('newMid') or []
+    if nm:
+        body += '<div class="sub">盘中新发 · 只登记不参与</div>'
+        body += ''.join('<div class="kvr"><span class="k">%s</span><span class="v">%s</span></div>'
+                        % (esc(i.get('kind')), esc(i.get('content'))) for i in nm)
+
+    ac = mid.get('actions') or []
+    if ac:
+        body += '<div class="sub">下午可触发 · 全部未授权，只列不执行</div><div class="elist">'
+        for a in ac:
+            body += ('<div class="eitem"><div class="e1"><b>%s</b>'
+                     '<span class="cf">%s</span></div>'
+                     '<div class="e2">%s</div></div>'
+                     % (esc(a.get('name')), esc(a.get('event')), esc(a.get('action'))))
+        body += '</div>'
+
+    if mid.get('notes'):
+        body += ''.join('<div class="note">%s</div>' % esc(x) for x in mid['notes'][:3])
+
+    return ('<div class="card"><div class="ct">盘中 · 11:15 提示'
+            '<span class="sm">只监控前两环兑现，不重新推荐、不开新票</span></div>%s</div>' % body)
+
+
+def brief_html(d, cls=None, board_day=None):
+    """d = parse_sanping 输出；board_day = 下方盘面结构所属交易日（YYYYMMDD）"""
+    if not d:
+        return ''
+    p = d.get('post') or {}
     o = p.get('outlook') or {}
     m = p.get('mood') or {}
     tail = p.get('tail') or {}
@@ -473,9 +610,22 @@ def brief_html(d, cls=None):
 
     parts.append(
         '<div class="bh"><h2>今日结论 · %s %s</h2>'
-        '<span class="bt">盘后 18:00</span>'
-        '<span class="bs">数据来自云端三屏，与下方盘面结构同源核对</span></div>'
+        '<span class="bt">云端三屏</span>'
+        '<span class="bs">盘前／盘中／盘后分区，与下方盘面结构同源核对</span></div>'
         % (esc(d.get('md')), esc(d.get('weekday'))))
+
+    # 三时段状态条 + 盘前卡 + 盘中卡（有什么显示什么，不等盘后）
+    parts.append(hour_bar(d))
+    if board_day and board_day != (d.get('date') or '').replace('-', ''):
+        parts.append(
+            '<div class="bnote">上面是 <b>%s</b> 的盘前三屏与盘中提示；'
+            '下方盘面结构仍是 <b>%s-%s</b> 收盘数据，今日收盘看板 15:10 更新。</div>'
+            % (esc(d.get('date')), esc(board_day[4:6]), esc(board_day[6:])))
+    parts.append(card_pre(d.get('pre')))
+    parts.append(card_mid(d.get('mid')))
+    if p:
+        parts.append('<div class="bh" style="margin:4px 0 9px"><h2 style="font-size:15px">'
+                     '盘后复盘 · 18:00</h2><span class="bs">今日结算＋明日候选</span></div>')
 
     # 1. 明日基调 + 三档剧本
     tone = esc(o.get('tone')) or '未取到'
@@ -488,23 +638,25 @@ def brief_html(d, cls=None):
         chips.append('<span class="chip">下分水岭 <b>%s</b></span>' % esc(o['down']))
     if o.get('confidence'):
         chips.append('<span class="chip">置信度 <b>%s</b></span>' % esc(o['confidence']))
-    parts.append('<div class="card"><div class="ct">明日基调与三档剧本<span class="sm">'
-                 '三条触发明日收盘逐条可验</span></div>'
-                 '<div class="tone"><span class="big">%s</span></div>'
-                 '<div class="chips">%s</div>%s</div>'
-                 % (tone, ''.join(chips), row_scenarios(p.get('scenarios'))))
+    if p:
+        parts.append('<div class="card"><div class="ct">明日基调与三档剧本<span class="sm">'
+                     '三条触发明日收盘逐条可验</span></div>'
+                     '<div class="tone"><span class="big">%s</span></div>'
+                     '<div class="chips">%s</div>%s</div>'
+                     % (tone, ''.join(chips), row_scenarios(p.get('scenarios'))))
 
     # 2. 持仓（顺带挂出当日与持仓相关的消息，消息源＝财联社）
     news_html = row_news(hits, p.get('holdings') or [])
-    if cls and not news_html:
+    if cls and not news_html and p:
         news_html = ('<div class="note" style="margin-top:6px">消息面：当日快讯中'
                      '没有与持仓直接相关的条目。</div>')
-    parts.append('<div class="card"><div class="ct">我的持仓 · 右侧启动'
-                 '<span class="sm">只判右侧，不给买卖动作</span></div>%s%s%s</div>'
-                 % (row_holdings(p.get('holdings')),
-                    ''.join('<div class="note">%s</div>' % esc(n)
-                            for n in (p.get('holdingNotes') or [])[:3]),
-                    news_html))
+    if p:
+        parts.append('<div class="card"><div class="ct">我的持仓 · 右侧启动'
+                     '<span class="sm">只判右侧，不给买卖动作</span></div>%s%s%s</div>'
+                     % (row_holdings(p.get('holdings')),
+                        ''.join('<div class="note">%s</div>' % esc(n)
+                                for n in (p.get('holdingNotes') or [])[:3]),
+                        news_html))
 
     # 3. 明日预测卡
     if card.get('picks') or card.get('headline'):
@@ -606,21 +758,7 @@ def brief_html(d, cls=None):
                      '<div class="dbody">%s</div></details>'
                      % (len(p['watch']), row_watch(p['watch'])))
 
-    # 8. 盘中速记（折叠）
-    mid = d.get('mid') or {}
-    if mid.get('snapshot') or mid.get('newMid'):
-        body = ''
-        if mid.get('newMid'):
-            body += '<div class="sub">盘中新发（11:15 前新出现且已异动，只登记不参与）</div>'
-            body += row_kv(mid['newMid'])
-        if mid.get('actions'):
-            body += '<div class="sub">下午可触发动作（未授权，仅价位提示）</div>'
-            body += row_kv(mid['actions'])
-        if mid.get('notes'):
-            body += ''.join('<div class="note">%s</div>' % esc(x) for x in mid['notes'][:3])
-        parts.append('<details><summary>盘中速记 · 11:15 那次提示'
-                     '<span class="cnt">盘后结论文里已含</span></summary>'
-                     '<div class="dbody">%s</div></details>' % body)
+    # 8. 盘中速记已在「盘中 · 11:15 提示」卡里分区展示，此处不再重复
 
     # 9. 口径变更（折叠）
     if p.get('caliber'):

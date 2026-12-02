@@ -161,8 +161,11 @@ def refresh_btn(kind):
             'onclick="rfWait()">⟳ 立即更新</a>' % url)
 
 
-def nav_html(rows, cur, kind):
-    """kind: 'b' 看板 / 'a' 竞价"""
+def nav_html(rows, cur, kind, is_index=False):
+    """kind: 'b' 看板 / 'a' 竞价
+    is_index: 首页（index.html）复用最新看板日的正文，但「竞价确认线」入口
+    必须指向**最新竞价日**，否则今天已生成 a_<今日>.html 却仍跳昨天的竞价页。
+    """
     hb_map = dict((r[0], r[1]) for r in rows)
     ha_map = dict((r[0], r[2]) for r in rows)
     b_dates = [r[0] for r in rows if r[1]]
@@ -182,7 +185,11 @@ def nav_html(rows, cur, kind):
     links = []
     if kind == 'b':
         links.append('<a class="on" href="index.html">复盘看板</a>')
-        a_target = cur if ha_map.get(cur) else (a_dates[-1] if a_dates else None)
+        if is_index:
+            # 首页优先连最新竞价页（可能是今天，晚于最新看板日）
+            a_target = a_dates[-1] if a_dates else None
+        else:
+            a_target = cur if ha_map.get(cur) else (a_dates[-1] if a_dates else None)
         if a_target:
             links.append('<a href="a_%s.html">竞价确认线</a>' % a_target)
     else:
@@ -233,12 +240,17 @@ def inject(src, nav, brief=''):
         html = html[:i] + nav + html[i:]
     else:
         html = NAV_CSS + nav + html
-    # 今日结论区块插在标题指标之后、详细结构之前
+    # 今日结论区块插在导航条之后、盘面标题之前：
+    # 用户打开就要先看到盘前/盘中/盘后，而不是先翻完昨天的盘面结构
     if brief:
-        if '<div class="wrap">' in html:
+        if nav and nav in html:
+            html = html.replace(nav, nav + brief, 1)
+        elif '<div class="wrap">' in html:
             html = html.replace('<div class="wrap">', brief + '<div class="wrap">', 1)
         else:
-            html = html.replace(nav, nav + brief, 1)
+            m2 = re.search(r'<body[^>]*>', html)
+            k = m2.end() if m2 else 0
+            html = html[:k] + brief + html[k:]
     return html
 
 
@@ -338,7 +350,17 @@ def ensure_cls(d, fresh=False):
         return None
 
 
-def brief_for(d, cls=None):
+def latest_brief():
+    """data/sanping 里最新一天的三屏日期。
+    盘中时段今天还没有收盘看板，但晨报/盘中已经产出，首页必须能显示，
+    所以三屏的日期不再跟着「收盘看板」走。"""
+    fs = sorted(glob.glob(os.path.join(BRIEF_DIR, '*.json')))
+    if not fs:
+        return ''
+    return os.path.basename(fs[-1])[:10].replace('-', '')
+
+
+def brief_for(d, cls=None, board_day=None):
     """读取 data/sanping/<YYYY-MM-DD>.json 并渲染；没有就返回空串"""
     f = os.path.join(BRIEF_DIR, '%s-%s-%s.json' % (d[:4], d[4:6], d[6:]))
     if not os.path.exists(f):
@@ -349,7 +371,7 @@ def brief_for(d, cls=None):
         data = json.load(open(f, encoding='utf-8'))
         if data.get('date') != '%s-%s-%s' % (d[:4], d[4:6], d[6:]):
             return ''
-        return brief_html(data, cls)
+        return brief_html(data, cls, board_day=board_day)
     except Exception as e:
         print('[brief] %s 渲染失败：%s' % (d, e))
         return ''
@@ -374,18 +396,26 @@ def main():
     # index.html 应指向「最近一个真正有看板的日子」；今天可能只有竞价页
     b_dates = [r[0] for r in rows if r[1]]
     latest = b_dates[-1] if b_dates else rows[-1][0]
-    cls_data = ensure_cls(latest, fresh)
+    # 三屏单独取最新一天：盘中今天已有晨报/盘中提示，但收盘看板还没生成
+    brief_day = latest_brief() or latest
+    cls_data = ensure_cls(max(latest, brief_day), fresh)
     written = []
     for d, hb, ha, summ in rows:
         if hb:
             h = inject(os.path.join(OUT, d, 'board.html'), nav_html(rows, d, 'b'),
-                       brief_for(d, cls_data if d == latest else None))
+                       brief_for(d, cls_data if d == latest else None,
+                                 board_day=d))
             if h:
                 p = os.path.join(SITE, 'b_%s.html' % d)
                 open(p, 'w', encoding='utf-8').write(h)
                 written.append(os.path.basename(p))
                 if d == latest:
-                    open(os.path.join(SITE, 'index.html'), 'w', encoding='utf-8').write(h)
+                    # 首页单独生成一次：竞价入口要指向最新竞价日（今天可能只有竞价页）
+                    hi = inject(os.path.join(OUT, d, 'board.html'),
+                                nav_html(rows, d, 'b', is_index=True),
+                                brief_for(brief_day, cls_data, board_day=d))
+                    open(os.path.join(SITE, 'index.html'), 'w',
+                         encoding='utf-8').write(hi or h)
                     written.append('index.html')
         if ha:
             h = inject(os.path.join(OUT, d, 'auction.html'), nav_html(rows, d, 'a'))

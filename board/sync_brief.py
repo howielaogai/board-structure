@@ -52,12 +52,26 @@ def main():
         json.dumps(d, ensure_ascii=False, indent=1))
     print('已写入 %s' % dst)
 
-    p = d['post']
-    print('  明日基调：%s' % (p.get('outlook') or {}).get('tone', '未取到'))
-    print('  持仓：%s' % '、'.join('%s %s' % (h['name'], h['verdict'])
-                                 for h in (p.get('holdings') or [])))
-    print('  预测卡：%d 只 | 事件跟踪：%d 只'
-          % (len((p.get('pickCard') or {}).get('picks') or []), len(p.get('events') or [])))
+    p = d.get('post') or {}
+    pre = d.get('pre') or {}
+    mid = d.get('mid') or {}
+    print('  盘前基调：%s' % ((pre.get('outlook') or {}).get('tone')
+                           or (p.get('outlook') or {}).get('tone') or '未取到'))
+    if p:
+        print('  持仓：%s' % '、'.join('%s %s' % (h['name'], h['verdict'])
+                                     for h in (p.get('holdings') or [])))
+        print('  盘后预测卡：%d 只 | 事件跟踪：%d 只'
+              % (len((p.get('pickCard') or {}).get('picks') or []),
+                 len(p.get('events') or [])))
+    if pre:
+        print('  盘前候选：%d 只 | 双勾选：%d 项 | 昨日复核：%d 条'
+              % (len(pre.get('picks') or []), len(pre.get('flags') or []),
+                 len(pre.get('reviewPrev') or [])))
+    if mid:
+        print('  盘中快照：%d 项 | 下午触发：%d 条'
+              % (len(mid.get('snapshot') or []), len(mid.get('actions') or [])))
+    print('  本日已含时段：%s' % ' / '.join(
+        [k for k in ('pre', 'mid', 'post') if d.get(k)]))
 
     r = subprocess.run([sys.executable, os.path.join(BASE, 'build_site.py')], cwd=BASE)
     if r.returncode != 0:

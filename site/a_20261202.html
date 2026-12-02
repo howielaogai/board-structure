@@ -57,12 +57,12 @@ padding:4px 8px;font-size:12.5px;outline:none;max-width:60vw}
 .snav-rf:hover{background:#3a80cc;color:#fff}
 .snav-rf-w{display:none;align-items:center;color:#f0b429;font-size:11.5px;white-space:nowrap}
 @media(max-width:640px){
- .snav{gap:6px;padding:7px 10px;margin:-14px -12px 12px;flex-wrap:wrap;max-width:100vw}
+ .snav{gap:8px;padding:8px 10px;margin:-14px -12px 12px}
  .snav-t{display:none}
- .snav select{flex:1 1 96px;min-width:0;max-width:100%;padding:4px 6px;font-size:12px}
- .snav-a{margin-left:0;width:auto;flex:0 0 auto;flex-wrap:nowrap;justify-content:flex-end}
- .snav-a a{padding:3px 7px;font-size:11.5px}
- .snav-at{flex:1 1 100%;width:auto;text-align:right;margin-left:0;font-size:11px}
+ .snav select{max-width:56vw}
+ .snav-a{margin-left:auto;width:auto;flex-wrap:wrap;justify-content:flex-end}
+ .snav-a a{padding:4px 9px;font-size:12px}
+ .snav-at{width:100%;text-align:right;margin-left:0}
 }
 </style>
 <script>
@@ -84,29 +84,8 @@ function rfWait(){
   }
   loop();
 }
-/* 财联社正文默认折三行，点一下展全文（手机上也够用） */
-document.addEventListener('click',function(e){
-  var t=e.target;
-  while(t && t!==document.body){
-    if(t.className && (' '+t.className+' ').indexOf(' clx ')>=0 &&
-       (' '+t.className+' ').indexOf(' more ')>=0){
-      t.classList.toggle('open'); return;
-    }
-    t=t.parentNode;
-  }
-});
-/* 只有真的横向溢出才提示滑动，没溢出就不占地方 */
-document.addEventListener('DOMContentLoaded',function(){
-  document.querySelectorAll('.tw').forEach(function(t){
-    if(t.scrollWidth>t.clientWidth+4){
-      var d=document.createElement('div');
-      d.className='swhint'; d.textContent='← 左右滑动看全部 →';
-      t.parentNode.insertBefore(d,t.nextSibling);
-    }
-  });
-});
 </script>
-</head><body><div class="snav"><span class="snav-t">盘面结构看板</span><select onchange="if(this.value)location.href=this.value"><option value="a_20261202.html" selected>12-02 周三</option><option value="a_20261201.html">12-01 周二</option></select><span class="snav-a"><a href="b_20261202.html">复盘看板</a><a class="on" href="javascript:;">竞价确认线</a><a class="snav-rf" href="https://github.com/howielaogai/board-structure/issues/new?title=refresh-auction&body=%E7%82%B9%E4%B8%8B%E6%96%B9%E7%BB%BF%E8%89%B2%20Submit%20%E6%8F%90%E4%BA%A4%E5%90%8E%EF%BC%8CGitHub%20%E4%BC%9A%E8%87%AA%E5%8A%A8%E9%87%8D%E5%BB%BA%E7%AB%9E%E4%BB%B7%E7%A1%AE%E8%AE%A4%E7%BA%BF%EF%BC%8C%E7%BA%A6%201%20%E5%88%86%E9%92%9F%E5%90%8E%E5%9B%9E%E5%88%B0%E9%A1%B5%E9%9D%A2%E5%8D%B3%E5%8F%AF%E7%9C%8B%E5%88%B0%E6%9C%80%E6%96%B0%E6%95%B0%E6%8D%AE%E3%80%82%EF%BC%88%E6%9C%AC%E6%8C%89%E9%92%AE%E5%8F%AA%E5%9C%A8%E4%BD%A0%E4%B8%BB%E5%8A%A8%E7%82%B9%E5%87%BB%E6%97%B6%E6%B6%88%E8%80%97%E4%B8%80%E6%AC%A1%E8%BF%90%E8%A1%8C%EF%BC%8C%E4%B8%8D%E4%BE%9D%E8%B5%96%E4%BB%BB%E4%BD%95%E5%AE%9A%E6%97%B6%E5%99%A8%EF%BC%89" target="_blank" rel="noopener" onclick="rfWait()">⟳ 立即更新</a></span><span class="snav-rf-w" id="rfw">已打开 GitHub，点绿色 Submit 提交后<span id="rfws"> 等待更新… 80 秒后自动刷新</span></span><span class="snav-at">数据 12-02 · 11:58 刷新</span></div>
+</head><body><div class="snav"><span class="snav-t">盘面结构看板</span><select onchange="if(this.value)location.href=this.value"><option value="a_20261202.html" selected>12-02 周三</option><option value="a_20261201.html">12-01 周二</option></select><span class="snav-a"><a href="b_20261201.html">复盘看板</a><a class="on" href="javascript:;">竞价确认线</a><a class="snav-rf" href="https://github.com/howielaogai/board-structure/issues/new?title=refresh-auction&body=%E7%82%B9%E4%B8%8B%E6%96%B9%E7%BB%BF%E8%89%B2%20Submit%20%E6%8F%90%E4%BA%A4%E5%90%8E%EF%BC%8CGitHub%20%E4%BC%9A%E8%87%AA%E5%8A%A8%E9%87%8D%E5%BB%BA%E7%AB%9E%E4%BB%B7%E7%A1%AE%E8%AE%A4%E7%BA%BF%EF%BC%8C%E7%BA%A6%201%20%E5%88%86%E9%92%9F%E5%90%8E%E5%9B%9E%E5%88%B0%E9%A1%B5%E9%9D%A2%E5%8D%B3%E5%8F%AF%E7%9C%8B%E5%88%B0%E6%9C%80%E6%96%B0%E6%95%B0%E6%8D%AE%E3%80%82%EF%BC%88%E6%9C%AC%E6%8C%89%E9%92%AE%E5%8F%AA%E5%9C%A8%E4%BD%A0%E4%B8%BB%E5%8A%A8%E7%82%B9%E5%87%BB%E6%97%B6%E6%B6%88%E8%80%97%E4%B8%80%E6%AC%A1%E8%BF%90%E8%A1%8C%EF%BC%8C%E4%B8%8D%E4%BE%9D%E8%B5%96%E4%BB%BB%E4%BD%95%E5%AE%9A%E6%97%B6%E5%99%A8%EF%BC%89" target="_blank" rel="noopener" onclick="rfWait()">⟳ 立即更新</a></span><span class="snav-rf-w" id="rfw">已打开 GitHub，点绿色 Submit 提交后<span id="rfws"> 等待更新… 80 秒后自动刷新</span></span><span class="snav-at">数据 12-02 · 09:26 刷新</span></div>
 <div class="top">
   <h1>20261202 竞价确认线</h1>
   <span class="kv">针对 <b>20261201</b> 的 <b>65</b> 只涨停股</span>
