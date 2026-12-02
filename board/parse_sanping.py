@@ -163,6 +163,40 @@ def split_stock(cell):
 
 # ---------- 各块提取 ----------
 
+def parse_windows(notes):
+    """拆「事件日＋T−N（自明日 12-02 起算）：航展 12-07（T−3·A 型·布局已过 T−8 → 只卖不买）｜…」
+    成 [{event, date, tn, etype, window, action}]。拆不出来就返回空，不编。"""
+    txt = ''
+    for s in (notes or []):
+        if 'T−N' in s or 'T-N' in s:
+            txt = s
+            break
+    if not txt:
+        return []
+    body = txt.split('：', 1)[1] if '：' in txt else txt
+    res = []
+    for seg in re.split(r'[｜|]', body):
+        seg = seg.strip().rstrip('。').strip()
+        if not seg:
+            continue
+        m = re.match(r'(.+?)\s*(\d{2}-\d{2})\s*（(.+)）\s*$', seg)
+        if not m:
+            continue
+        ev = m.group(1).strip()
+        day = m.group(2)
+        bits = [x.strip() for x in m.group(3).split('·') if x.strip()]
+        tn = bits[0] if bits else ''
+        etype = bits[1] if len(bits) > 1 else ''
+        rest = '·'.join(bits[2:]).strip()
+        if '→' in rest:
+            win, act = [x.strip() for x in rest.split('→', 1)]
+        else:
+            win, act = rest, ''
+        res.append({'event': ev, 'date': day, 'tn': tn,
+                    'etype': etype, 'window': win, 'action': act})
+    return res
+
+
 def parse_post(b):
     secs, _ = split_sections(b['lines'])
     out = {}
@@ -267,6 +301,9 @@ def parse_post(b):
 
     out['events'] = stock_table(rows_of(find_sec(secs, '3-A 事件回测'))[1:])
     out['eventNotes'] = bullets(find_sec(secs, '3-A 事件回测'))
+    # 把「事件日＋T−N：航展 12-07（T−3·A 型·布局已过 T−8 → 只卖不买）｜…」
+    # 拆成结构化窗口，供页面单独出一张「事件埋伏布局窗口」表
+    out['eventWindows'] = parse_windows(out['eventNotes'])
 
     # ⑫-2 窗口新增
     out['newEvents'] = [{'kind': strip_md(r[0]), 'content': strip_md(r[1]),

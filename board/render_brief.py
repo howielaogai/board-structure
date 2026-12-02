@@ -4,6 +4,7 @@
 用法：from render_brief import brief_html; html = brief_html(json_dict)
 """
 import html as H
+import re
 
 
 def esc(s):
@@ -56,7 +57,8 @@ CSS = """
 .brief .tone .kv b{color:var(--tx);font-weight:600;font-variant-numeric:tabular-nums}
 .brief table{width:100%;border-collapse:collapse;font-size:12.8px}
 .brief table th{text-align:left;color:var(--mu);font-weight:600;font-size:11.5px;letter-spacing:.4px;
- padding:5px 8px;border-bottom:1px solid var(--bd);white-space:nowrap}
+ padding:5px 8px;border-bottom:1px solid var(--bd);white-space:nowrap;
+ background:rgba(255,255,255,.035)}
 .brief table td{padding:6px 8px;border-bottom:1px solid #1c212b;vertical-align:top}
 .brief table tr:last-child td{border-bottom:0}
 .brief .num{font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -87,6 +89,7 @@ CSS = """
 .brief .tw::-webkit-scrollbar{height:4px}
 .brief .tw::-webkit-scrollbar-thumb{background:#2b3140;border-radius:2px}
 .brief .swipe{display:none}
+.brief .swhint{font-size:10.5px;color:#6b7787;padding:3px 0 0;text-align:right}
 .brief .foot{margin:10px 0 0;font-size:11.5px;color:#6c7688;line-height:1.7}
 .brief .cllist{display:flex;flex-direction:column;gap:7px;margin:2px 0 0}
 .brief .cli{display:flex;gap:7px;align-items:flex-start;font-size:12.5px;line-height:1.6;
@@ -100,14 +103,63 @@ CSS = """
 .brief .lvC{background:rgba(255,255,255,.05);color:#7d879a;border:1px solid rgba(255,255,255,.1)}
 .brief .clsec{flex:0 0 auto;font-size:10.5px;color:#5f9ee0;background:rgba(95,158,224,.1);
  border-radius:4px;padding:1px 5px;margin-top:1px;white-space:nowrap}
-.brief .clx{flex:1;min-width:0;color:#c9d1dd;word-break:break-word}
+.brief .clx{flex:1;min-width:0;color:#c9d1dd;word-break:break-word;
+ white-space:normal;overflow-wrap:anywhere}
+.brief .cf{color:#6c7688;font-size:11px;margin-left:6px;font-weight:400;letter-spacing:0}
+/* 块一：事件埋伏布局窗口（弹性行，不依赖表格宽度计算，窄屏不会错位/被裁） */
+.brief .wlist{margin:2px 0 0}
+.brief .wrow{display:flex;gap:10px;align-items:flex-start;position:relative;
+ padding:7px 0 7px 10px;border-bottom:1px solid #1c212b}
+.brief .wrow:last-child{border-bottom:0}
+.brief .wrow::before{content:"";position:absolute;left:0;top:9px;bottom:9px;
+ width:2.5px;border-radius:2px;background:#3d4553}
+.brief .w-over::before{background:#6c7688}
+.brief .w-due::before{background:#e0a33e}
+.brief .w-open::before{background:#5f9ee0}
+.brief .wl{flex:1 1 auto;min-width:0}
+.brief .wh{font-size:12.8px;color:#e8edf5;line-height:1.5;overflow-wrap:anywhere}
+.brief .wh b{color:#fff;font-weight:600}
+.brief .ww{font-size:11.5px;color:#8b95a7;margin-top:2px;line-height:1.5;overflow-wrap:anywhere}
+.brief .wr{flex:0 0 92px;text-align:right}
+.brief .wd{font-size:12px;color:#c8d0dc;font-variant-numeric:tabular-nums;white-space:nowrap}
+.brief .wa{font-size:11.5px;margin-top:2px;line-height:1.4}
+/* 块二：事件催化相关情绪个股 */
+.brief .elist{margin:2px 0 0}
+.brief .erow{padding:6px 0;border-bottom:1px solid #1c212b}
+.brief .erow:last-child{border-bottom:0}
+.brief .etop{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.brief .enm{flex:1 1 auto;min-width:0;font-size:12.8px;overflow-wrap:anywhere}
+.brief .enm b{color:#fff;font-weight:600}
+.brief .epct{flex:0 0 auto;white-space:nowrap;font-variant-numeric:tabular-nums;
+ font-size:12.5px}
+.brief .evd{font-size:11.5px;margin-top:2px;line-height:1.45;overflow-wrap:anywhere}
+.brief .grp{margin:0 0 9px}
+.brief .grp:last-child{margin-bottom:0}
+.brief .gh{font-size:12px;color:#c8d0dc;margin:0 0 4px;padding-left:2px}
+.brief .gh b{color:#fff}
+.brief .note.nh{border-left:2px solid #f07a3c;padding-left:7px;margin-top:6px;
+ display:block;color:#c9d1dd}
+.brief .note.nh b{color:#fff}
+.brief tr.w-over td:first-child{box-shadow:inset 3px 0 0 #6c7688}
+.brief tr.w-due td:first-child{box-shadow:inset 3px 0 0 #e0a33e}
+.brief tr.w-open td:first-child{box-shadow:inset 3px 0 0 #5f9ee0}
 @media(max-width:640px){
  .brief{font-size:13px}
  .brief .card{padding:10px 11px}
  .brief .tone .big{font-size:15.5px;padding:4px 9px;line-height:1.45}
- .brief table{font-size:12px;min-width:520px}
+ .brief table{font-size:12px;min-width:440px;
+  /* 主看板那条全局规则（table{display:block} + thead/tbody 各自 display:table）
+     会让表头和表体各算一套列宽，表头就此错位；这里按整表单列宽改回来 */
+  display:table;overflow:visible;max-width:100%}
+ .brief table>thead{display:table-header-group;min-width:0}
+ .brief table>tbody{display:table-row-group;min-width:0}
+ .brief table::before{content:none;display:none}
+ .brief table th,.brief table td{white-space:normal;word-break:break-word}
+ .brief table .num{white-space:nowrap}
+ .brief table.fx{table-layout:fixed}
  .brief table th,.brief table td{padding:5px 6px}
- .brief .swipe{display:block;font-size:11px;color:#6c7688;margin:5px 0 0;text-align:right}
+ .brief .swipe{display:none}
+.brief .swhint{font-size:10.5px;color:#6b7787;padding:3px 0 0;text-align:right}
  .brief details summary{padding:10px 12px;font-size:12.5px}
  .brief details .dbody{padding:0 12px 11px}
 }
@@ -152,6 +204,104 @@ def row_picks(picks):
                     esc(p.get('p1p2')), cls_verdict(p.get('level')), esc(p.get('level'))))
     return ('<table><thead><tr><th>标的</th><th>板块｜催化</th><th>P1／P2</th>'
             '<th>档位·能不能做</th></tr></thead><tbody>%s</tbody></table>' % rows)
+
+
+def tbl(head, rows, cols=None):
+    """统一表格出口。cols 给列宽（如 ['36%','72px']），表头带底色，
+    列宽显式声明后表头与数据不会再各走一套宽度。"""
+    cg = ''
+    if cols:
+        cg = '<colgroup>%s</colgroup>' % ''.join('<col style="width:%s">' % c for c in cols)
+    return ('<table class="fx">%s<thead><tr>%s</tr></thead><tbody>%s</tbody></table>'
+            % (cg, ''.join('<th>%s</th>' % h for h in head), ''.join(rows)))
+
+
+def _split_cat(sc):
+    """'航空装备｜12-07 航展' → ('航空装备', '12-07', '航展')
+    没有日期的那种（'自动化设备｜无直接催化'）日期返回空串，不硬编。"""
+    m = re.match(r'^(.*?)｜\s*(\d{2}-\d{2})?\s*(.*)$', sc or '')
+    if not m:
+        return ((sc or '').strip(), '', '')
+    return (m.group(1).strip(), m.group(2) or '', m.group(3).strip())
+
+
+def block_windows(wins, ev):
+    """块一：事件埋伏布局窗口 —— 回答「什么时候下手、现在还能不能下手」"""
+    if not wins:
+        return ''
+    # 每个事件关联几只票：优先按事件日对，其次按事件名出现在板块串里
+    cnt = {}
+    names = {}
+    for e in (ev or []):
+        sec, day, evname = _split_cat(e.get('sectorCat'))
+        cnt[day] = cnt.get(day, 0) + 1
+        if day:
+            names.setdefault(day, sec)
+    rows = []
+    for w in wins:
+        day = w.get('date') or ''
+        tn = esc(w.get('tn') or '')
+        # T−N 上色：已过窗/兑现 → 灰或绿，窗内 → 可埋伏
+        win_txt = esc(w.get('window') or '')
+        act = esc(w.get('action') or '')
+        if '已过' in (w.get('window') or ''):
+            act_html = '<span class="v-flat">%s</span>' % (act or '只卖不买')
+            state = 'over'
+        elif '兑现' in (w.get('window') or '') or w.get('tn') == 'T−0':
+            act_html = '<span class="v-mid">%s</span>' % (act or '只登记')
+            state = 'due'
+        else:
+            act_html = '<span class="v-ok">%s</span>' % (act or '窗内可埋伏')
+            state = 'open'
+        n = cnt.get(day, 0)
+        rel = ('<span class="cf">%d 只</span>' % n) if n else ''
+        sec = names.get(day, '')
+        ev_txt = '<b>%s</b>%s%s' % (esc(w.get('event')),
+                                    ('<span class="cf">%s</span>' % esc(sec)) if sec else '',
+                                    rel)
+        rows.append('<div class="wrow w-%s"><div class="wl">'
+                    '<div class="wh">%s</div><div class="ww">%s</div></div>'
+                    '<div class="wr"><div class="wd">%s<span class="cf">%s</span></div>'
+                    '<div class="wa">%s</div></div></div>'
+                    % (state, ev_txt, win_txt, esc(day), tn, act_html))
+    return '<div class="wlist">%s</div>' % ''.join(rows)
+
+
+def block_event_groups(ev):
+    """块二：事件催化相关情绪个股 —— 按事件分组，每只票跟在自己的事件下面"""
+    if not ev:
+        return ''
+    groups = []
+    idx = {}
+    for e in ev:
+        cat = e.get('sectorCat') or ''
+        key = cat
+        if key not in idx:
+            idx[key] = len(groups)
+            groups.append((cat, []))
+        groups[idx[key]][1].append(e)
+    out = []
+    for cat, items in groups:
+        sec, day, evname = _split_cat(cat)
+        head = '<b>%s</b>' % esc(evname or cat)
+        tail = ' '.join(x for x in [
+            ('<span class="cf">%s</span>' % esc(sec)) if sec else '',
+            ('<span class="cf">%s</span>' % esc(day)) if day else '',
+            '<span class="cf">%d 只</span>' % len(items),
+        ] if x)
+        rows = []
+        for e in items:
+            rows.append('<div class="erow">'
+                        '<div class="etop"><span class="enm"><b>%s</b> %s</span>'
+                        '<span class="epct %s">%s</span></div>'
+                        '<div class="evd %s">%s</div></div>'
+                        % (esc(e['code']), esc(e['name']),
+                           pct_color(e.get('close')), esc(e.get('close')),
+                           cls_verdict(e.get('verdict')), esc(e.get('verdict'))))
+        out.append('<div class="grp"><div class="gh">%s %s</div>'
+                   '<div class="elist">%s</div></div>'
+                   % (head, tail, ''.join(rows)))
+    return ''.join(out)
 
 
 def row_events(ev):
@@ -205,8 +355,9 @@ def _cut(s, n=92):
 LV_STYLE = {'A': ('lvA', 'A'), 'B': ('lvB', 'B'), 'C': ('lvC', 'C')}
 
 
-def row_cls(items, n=110):
-    """财联社电报列表"""
+def row_cls(items, n=None):
+    """财联社电报列表。正文一律全文输出（n 仅作兼容保留），
+    超长由 CSS 折三行、点一下展全，避免「…」把关键处截掉。"""
     if not items:
         return ''
     out = []
@@ -214,13 +365,17 @@ def row_cls(items, n=110):
         lv = it.get('level') or 'C'
         cls, tag = LV_STYLE.get(lv, ('lvC', 'C'))
         sec = (it.get('sectors') or [''])[0]
+        txt = (it.get('text') or '').replace('\n', ' ').strip()
+        long = len(txt) > 60
         out.append(
             '<div class="cli"><span class="clt">%s</span>'
             '<span class="cllv %s">%s</span>'
-            '%s<span class="clx">%s</span></div>'
+            '%s<span class="clx%s"%s>%s</span></div>'
             % (esc(it.get('time')), cls, tag,
                '<span class="clsec">%s</span>' % esc(sec) if sec else '',
-               esc(_cut(it.get('text'), n))))
+               ' more' if long else '',
+               ' title="全文"',
+               esc(txt)))
     return '<div class="cllist">%s</div>' % ''.join(out)
 
 
@@ -273,11 +428,11 @@ def row_news(hits, targets, sub='消息面 · 相关快讯（原文照录，未�
         for it in (hits.get(nm) or [])[:1]:
             lv = it.get('level') or 'C'
             lvc, lvt = LV_STYLE.get(lv, ('lvC', 'C'))
-            out += ('<div class="note" style="border-left:2px solid #f07a3c;'
-                    'padding-left:7px;margin-top:6px"><b>%s</b> '
-                    '<span class="clt">%s</span><span class="cllv %s">%s</span>%s</div>'
-                    % (esc(nm), esc(it.get('time')), lvc, lvt,
-                       esc(_cut(it.get('text'), 74))))
+            txt = (it.get('text') or '').replace('\n', ' ').strip()
+            out += ('<div class="note nh"><b>%s</b> '
+                    '<span class="clt">%s</span><span class="cllv %s">%s</span>'
+                    '<span class="clx more" title="点一下展开全文">%s</span></div>'
+                    % (esc(nm), esc(it.get('time')), lvc, lvt, esc(txt)))
     if not out:
         return ''
     return '<div class="sub" style="margin-top:9px">%s</div>%s' % (esc(sub), out)
@@ -296,8 +451,9 @@ def cls_block(c, n=16):
         return ('<div class="sub">消息面 · %s（抓取 %s）</div>'
                 '<div class="note">当日 %d 条电报中无 A/B 级重要消息。</div>'
                 % (esc(name), esc(at), total))
-    return ('<div class="sub">消息面 · %s A/B 级 %d 条 / 当日 %d 条 · 抓取 %s</div>%s'
-            % (esc(name), len(c.get('important') or []), total, esc(at), row_cls(imp, n=120)))
+    return ('<div class="sub">消息面 · %s A/B 级 %d 条 / 当日 %d 条 · 抓取 %s'
+            '<span class="cf">　正文原文照录，未做改写</span></div>%s'
+            % (esc(name), len(c.get('important') or []), total, esc(at), row_cls(imp)))
 
 
 def brief_html(d, cls=None):
@@ -397,18 +553,44 @@ def brief_html(d, cls=None):
         parts.append('<div class="card"><div class="ct">昨日预测结算</div>%s</div>'
                      % ''.join('<div class="note">%s</div>' % esc(x) for x in tail['hit']))
 
-    # 6. 消息面 · 事件跟踪（折叠）：晨报点名个股核对 ＋ 财联社重要快讯
-    #    财联社在这里只作为消息来源出现，不单独占一个板块
+    # 6. 消息面 · 事件跟踪（折叠）
+    #    ① 事件埋伏布局窗口（什么时候下手）  ② 事件催化相关情绪个股（谁在里面）
+    #    ③ 消息面＝财联社，只作为消息来源出现，不单独占板块
     cls_html = cls_block(cls) if cls else ''
-    if p.get('events') or cls_html:
+    wins = p.get('eventWindows') or []
+    if not wins:
+        # 兜底：老数据里没有结构化窗口，就从那段「事件日＋T−N」文字现场拆
+        try:
+            from parse_sanping import parse_windows
+            wins = parse_windows(p.get('eventNotes') or [])
+        except Exception:
+            wins = []
+    evs = p.get('events') or []
+    if evs or wins or cls_html:
         inner = ''
         cnt = []
-        if p.get('events'):
-            inner += ('<div class="sub">晨报点名个股 · 今日逐只核对（%d 只）</div>%s'
-                      % (len(p['events']), row_events(p['events'])))
-            inner += ''.join('<div class="note">%s</div>' % esc(n)
-                             for n in (p.get('eventNotes') or [])[:3])
-            cnt.append('点名 %d 只' % len(p['events']))
+        if wins:
+            inner += ('<div class="sub">① 事件埋伏布局窗口 · 何时下手、现在还能不能下手</div>%s'
+                      % block_windows(wins, evs))
+            nxt = [w for w in wins if '已过' not in (w.get('window') or '')
+                   and w.get('tn') != 'T−0']
+            if nxt:
+                w0 = nxt[0]
+                inner += ('<div class="note">最近一个可埋伏窗口：<b>%s</b>　%s　%s'
+                          '<span class="cf">（%s · %s）</span></div>'
+                          % (esc(w0.get('event')), esc(w0.get('date')),
+                             esc(w0.get('window')), esc(w0.get('tn')),
+                             esc(w0.get('etype'))))
+            cnt.append('窗口 %d 个' % len(wins))
+        if evs:
+            inner += ('<div class="sub">② 事件催化相关情绪个股 · 按事件分组逐只核对（%d 只）</div>%s'
+                      % (len(evs), block_event_groups(evs)))
+            cnt.append('点名 %d 只' % len(evs))
+        if evs:
+            rest = [n for n in (p.get('eventNotes') or [])[1:]]
+            if rest:
+                inner += ''.join('<div class="note">%s</div>' % esc(n)
+                                 for n in rest[:3])
         if cls_html:
             inner += cls_html
             cnt.append('重要快讯 %d 条' % len(cls.get('important') or []))
@@ -465,6 +647,7 @@ def brief_html(d, cls=None):
     parts.append('</section>')
     out = ''.join(parts)
     # 所有表格套一层可横向滑动的容器（窄屏不挤压列宽）
-    out = out.replace('<table>', '<div class="tw"><table>').replace(
-        '</table>', '</table></div><div class="swipe">← 左右滑动看全部 →</div>')
+    out = out.replace('<table class="fx">', '<div class="tw"><table class="fx">').replace(
+        '<table>', '<div class="tw"><table>')
+    out = out.replace('</table>', '</table></div>')
     return out

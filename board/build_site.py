@@ -50,12 +50,12 @@ padding:4px 8px;font-size:12.5px;outline:none;max-width:60vw}
 .snav-rf:hover{background:#3a80cc;color:#fff}
 .snav-rf-w{display:none;align-items:center;color:#f0b429;font-size:11.5px;white-space:nowrap}
 @media(max-width:640px){
- .snav{gap:8px;padding:8px 10px;margin:-14px -12px 12px}
+ .snav{gap:6px;padding:7px 10px;margin:-14px -12px 12px;flex-wrap:wrap;max-width:100vw}
  .snav-t{display:none}
- .snav select{max-width:56vw}
- .snav-a{margin-left:auto;width:auto;flex-wrap:wrap;justify-content:flex-end}
- .snav-a a{padding:4px 9px;font-size:12px}
- .snav-at{width:100%;text-align:right;margin-left:0}
+ .snav select{flex:1 1 96px;min-width:0;max-width:100%;padding:4px 6px;font-size:12px}
+ .snav-a{margin-left:0;width:auto;flex:0 0 auto;flex-wrap:nowrap;justify-content:flex-end}
+ .snav-a a{padding:3px 7px;font-size:11.5px}
+ .snav-at{flex:1 1 100%;width:auto;text-align:right;margin-left:0;font-size:11px}
 }
 </style>
 <script>
@@ -77,6 +77,27 @@ function rfWait(){
   }
   loop();
 }
+/* 财联社正文默认折三行，点一下展全文（手机上也够用） */
+document.addEventListener('click',function(e){
+  var t=e.target;
+  while(t && t!==document.body){
+    if(t.className && (' '+t.className+' ').indexOf(' clx ')>=0 &&
+       (' '+t.className+' ').indexOf(' more ')>=0){
+      t.classList.toggle('open'); return;
+    }
+    t=t.parentNode;
+  }
+});
+/* 只有真的横向溢出才提示滑动，没溢出就不占地方 */
+document.addEventListener('DOMContentLoaded',function(){
+  document.querySelectorAll('.tw').forEach(function(t){
+    if(t.scrollWidth>t.clientWidth+4){
+      var d=document.createElement('div');
+      d.className='swhint'; d.textContent='← 左右滑动看全部 →';
+      t.parentNode.insertBefore(d,t.nextSibling);
+    }
+  });
+});
 </script>
 """
 
