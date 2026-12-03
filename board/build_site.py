@@ -214,11 +214,15 @@ def nav_html(rows, cur, kind, is_index=False):
     if not at:
         # 兜底用构建时刻：checkout 会刷新 mtime，本机重建也一样，都不可靠
         at = datetime.datetime.now().strftime('%m-%d %H:%M')
-    # 显示成「数据 12-01 · 08:10 刷新」：
-    # 数据日＝这份盘面属于哪个交易日；刷新时刻＝页面什么时候重建的（点按钮后能一眼确认生效）
+    # 显示成「数据 12-01 · 抓取于 12-02 08:10」：
+    # 数据日＝这份盘面属于哪个交易日；抓取时刻＝页面什么时候重建的（点按钮后能一眼确认生效）
+    # 🚨 原来写「数据 12-01 · 08:10 刷新」，容易被读成「12-01 08:10」，跨日时会误判新旧
     day = '%s-%s' % (cur[4:6], cur[6:])
-    now_hm = datetime.datetime.now().strftime('%H:%M')
-    stamp = '<span class="snav-at">数据 %s · %s 刷新</span>' % (day, now_hm)
+    _now = datetime.datetime.now()
+    _today = _now.strftime('%m-%d')
+    at_txt = (_now.strftime('%H:%M') if day == _today
+              else _now.strftime('%m-%d %H:%M'))
+    stamp = '<span class="snav-at">数据 %s · 抓取于 %s</span>' % (day, at_txt)
     rf = refresh_btn(kind)
     wait = ('<span class="snav-rf-w" id="rfw">已打开 GitHub，点绿色 Submit 提交后'
             '<span id="rfws"> 等待更新… 80 秒后自动刷新</span></span>')
