@@ -119,6 +119,10 @@ def main():
     if run('step10_sides.py', date) != 0:
         print('!! step10_sides.py 失败（不阻断，页面少一块）')
 
+    # 持仓两只的右侧信号与加仓位：只依赖日 K，跟当日盘面无关，单独兜一层
+    if run('step11_mine.py', date) != 0:
+        print('!! step11_mine.py 失败（不阻断，页面少一块）')
+
     # 最后渲染，这样复盘卡与竞价卡都会进页面
     if run('step4_render.py', date) != 0:
         print('!! step4_render.py 失败')

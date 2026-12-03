@@ -137,9 +137,9 @@ def collect():
         m = read_metrics(d)
         t = (m.get('temp') or {}).get('score')
         n = (m.get('market') or {}).get('n_zt')
+        # 导航条上的日期标签只放「涨停家数」：温度和涨停细则放到页面顶部状态条，
+        # 两边都写一遍会被手机宽度截断，还容易因为取整出现 18 / 18.5 两个数
         bits = []
-        if t is not None:
-            bits.append('温度%s' % ('%.0f' % t if isinstance(t, (int, float)) else t))
         if n is not None:
             bits.append('涨停%s' % n)
         rows.append((d, hb, ha, ' · '.join(bits)))
@@ -366,18 +366,60 @@ def latest_brief():
     return os.path.basename(fs[-1])[:10].replace('-', '')
 
 
-def sixstep_for(d):
-    """六步盘面检查卡片（step8_sixstep.py 产出）。整天缺文件就返回空串。"""
+def sixstep_data(d):
     f = os.path.join(OUT, d, 'sixstep.json')
     if not os.path.exists(f):
+        return None
+    try:
+        return json.load(open(f, encoding='utf-8'))
+    except Exception:
+        return None
+
+
+def sixstep_for(d):
+    """六步盘面检查卡片（step8_sixstep.py 产出）。整天缺文件就返回空串。"""
+    data = sixstep_data(d)
+    if not data:
         return ''
     try:
         sys.path.insert(0, BASE)
         from render_sixstep import sixstep_html
-        return sixstep_html(json.load(open(f, encoding='utf-8')))
+        return sixstep_html(data)
     except Exception as e:
         print('[sixstep] %s 渲染失败：%s' % (d, e))
         return ''
+
+
+def mine_for(d, latest=False):
+    """我的两只：右侧信号与加仓位（step11_mine.py 产出）。
+    首页要显示「当下」的信号，而首页的盘面可能还停在上一交易日，
+    所以首页取 out/ 下最新一份 mine.json，历史页只取当天那份。"""
+    f = None
+    if latest:
+        fs = sorted(glob.glob(os.path.join(OUT, '*', 'mine.json')))
+        f = fs[-1] if fs else None
+    else:
+        p = os.path.join(OUT, d, 'mine.json')
+        f = p if os.path.exists(p) else None
+    if not f:
+        return ('', '')
+    try:
+        sys.path.insert(0, BASE)
+        from render_mine import mine_html, css as mine_css
+        return (mine_html(json.load(open(f, encoding='utf-8'))), mine_css())
+    except Exception as e:
+        print('[mine] %s 渲染失败：%s' % (f, e))
+        return ('', '')
+
+
+def head_for(d, six, met, prev_n=None):
+    try:
+        sys.path.insert(0, BASE)
+        from render_head import head_html, css as head_css
+        return (head_html(d, six, met, prev_n), head_css())
+    except Exception as e:
+        print('[head] %s 渲染失败：%s' % (d, e))
+        return ('', '')
 
 
 def lead_for(d):
@@ -450,13 +492,19 @@ def main():
     brief_day = (latest_brief() or latest) if WITH_BRIEF else latest
     cls_data = ensure_cls(max(latest, brief_day), fresh)
     written = []
-    for d, hb, ha, summ in rows:
+    for i, (d, hb, ha, summ) in enumerate(rows):
         if hb:
             lead_h, lead_c = lead_for(d)
+            mine_h, mine_c = mine_for(d, latest=(d == latest))
+            met = read_metrics(d) or {}
+            prev_n = None
+            if i > 0:
+                prev_n = ((read_metrics(rows[i - 1][0]) or {}).get('market') or {}).get('n_zt')
+            head_h, head_c = head_for(d, sixstep_data(d), met, prev_n)
             h = inject(os.path.join(OUT, d, 'board.html'), nav_html(rows, d, 'b'),
                        brief_for(d, cls_data if d == latest else None,
-                                 board_day=d) + sixstep_for(d) + lead_h,
-                       lead_c)
+                                 board_day=d) + head_h + mine_h + sixstep_for(d) + lead_h,
+                       lead_c + mine_c + head_c)
             if h:
                 p = os.path.join(SITE, 'b_%s.html' % d)
                 open(p, 'w', encoding='utf-8').write(h)
@@ -466,8 +514,8 @@ def main():
                     hi = inject(os.path.join(OUT, d, 'board.html'),
                                 nav_html(rows, d, 'b', is_index=True),
                                 brief_for(brief_day, cls_data, board_day=d)
-                                + sixstep_for(d) + lead_h,
-                                lead_c)
+                                + head_h + mine_h + sixstep_for(d) + lead_h,
+                                lead_c + mine_c + head_c)
                     open(os.path.join(SITE, 'index.html'), 'w',
                          encoding='utf-8').write(hi or h)
                     written.append('index.html')

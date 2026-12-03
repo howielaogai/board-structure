@@ -1,0 +1,174 @@
+# -*- coding: utf-8 -*-
+"""render_head.py — 页面最上面的「今日状态条」和分段锚点条。
+
+状态条只摆事实（温度、涨停、晋级、炸板、最高板、成交、主线、明日推演），
+判断留给六步卡；锚点条负责让手机上能一键跳到关心的那一段。
+"""
+import html
+import os
+import sys
+
+BASE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, BASE)
+
+WD = ['一', '二', '三', '四', '五', '六', '日']
+
+CSS = """
+.hd{margin:0 -22px 0;padding:13px 18px 15px;background:#11141a;border-bottom:1px solid #232833;
+color:#dfe4ea;font:13px/1.5 "Microsoft YaHei",system-ui,-apple-system,sans-serif}
+.hd-t{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.hd-d{font-size:13px;font-weight:600;color:#f07a3c;letter-spacing:.5px}
+.hd-k{flex:0 0 auto;font-size:11px;font-weight:600;color:#11141a;background:#f07a3c;
+padding:2px 7px;border-radius:4px;letter-spacing:.5px}
+.hd-read{flex:1 1 240px;font-size:13px;color:#eef1f5;line-height:1.55}
+.hd-n{margin-left:auto;font-size:11px;color:#5f6b7d;font-variant-numeric:tabular-nums}
+.hd-g{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.hd-g div{background:#1a1f27;border:1px solid #232833;border-radius:6px;padding:4px 9px;
+display:flex;align-items:baseline;gap:5px}
+.hd-g b{font-size:13px;font-weight:600;color:#fff;font-variant-numeric:tabular-nums}
+.hd-g span{font-size:10.5px;color:#7b8595}
+.hd-r{margin-top:8px;font-size:12px;color:#c3cad4}
+.hd-r b{color:#f07a3c;font-weight:600}
+.hd-x{margin-top:3px;font-size:11.5px;color:#8a95a6}
+.hd-x b{color:#dfe4ea;font-weight:600}
+
+.anc{position:sticky;top:0;z-index:9998;display:flex;gap:6px;overflow-x:auto;
+margin:0 -22px 14px;padding:8px 14px;background:#fff;border-bottom:1px solid #E3E5EA;
+-webkit-overflow-scrolling:touch;scrollbar-width:none;
+font:12px/1 "Microsoft YaHei",system-ui,sans-serif}
+.anc::-webkit-scrollbar{display:none}
+.anc a{flex:0 0 auto;color:#5A6270;text-decoration:none;padding:5px 11px;border-radius:14px;
+background:#F1F3F6;white-space:nowrap}
+.anc a:active{background:#f07a3c;color:#fff}
+@media(max-width:640px){
+.hd{margin:0 -12px 0;padding:11px 12px 13px}
+ 
+.hd-n{flex:1 1 100%;margin-left:0;text-align:right}
+.hd-g div{padding:3px 7px}
+.hd-g b{font-size:12px}
+.hd-r{font-size:11.5px}
+.anc{margin:0 -12px 12px;padding:7px 10px}
+.anc a{padding:5px 10px;font-size:11.5px}
+}
+.anc a.on{background:#f07a3c;color:#fff}
+"""
+
+ANCHORS = [('my', '我的两只'), ('six', '六步盘面'), ('sides', '资金段'),
+           ('lead', '谁在带队'), ('review', '复盘与数据')]
+
+JS = """
+<script>
+document.addEventListener('DOMContentLoaded',function(){
+  var map={'我的两只':'my','六步':'six','资金在哪一段':'sides','带队':'lead'};
+  var hs=document.querySelectorAll('h2');
+  for(var i=0;i<hs.length;i++){
+    var t=hs[i].textContent||'';
+    for(var k in map){
+      if(t.indexOf(k)>=0 && !document.getElementById(map[k])){ hs[i].id=map[k]; break; }
+    }
+  }
+  if(!document.getElementById('review')){
+    var tp=document.querySelector('.top'); if(tp) tp.id='review';
+  }
+  document.querySelectorAll('.anc a').forEach(function(a){
+    a.addEventListener('click',function(e){
+      var tgt=document.querySelector(this.getAttribute('href'));
+      if(!tgt){ e.preventDefault(); return; }
+      e.preventDefault();
+      tgt.scrollIntoView({behavior:'smooth',block:'start'});
+    });
+  });
+});
+</script>
+"""
+
+
+def esc(s):
+    return html.escape(str(s if s is not None else ''), quote=False)
+
+
+def _band(t):
+    if t is None:
+        return '未生成', '#5f6b7d'
+    if t >= 85:
+        return '过热', '#f0483c'
+    if t >= 70:
+        return '偏强', '#f07a3c'
+    if t >= 50:
+        return '中性', '#c9a227'
+    if t >= 30:
+        return '偏弱', '#21b26b'
+    return '冰点', '#21b26b'
+
+
+def head_html(d, six=None, met=None, prev_n=None):
+    """d=20261202；six=sixstep.json 内容；met=metrics.json 内容。任一缺失就少一行，不报错。"""
+    try:
+        import datetime
+        dt = datetime.date(int(d[:4]), int(d[4:6]), int(d[6:]))
+        dl = '%s-%s 周%s' % (d[4:6], d[6:], WD[dt.weekday()])
+    except Exception:
+        dl = d
+
+    t = ((met or {}).get('temp') or {}).get('score')
+    band, bcol = _band(t)
+    mk = (met or {}).get('market') or {}
+
+    pills = []
+    pills.append('<div><b>%s</b><span>温度</span></div>'
+                 % (('%.1f' % t) if t is not None else '—'))
+    if mk.get('n_zt') is not None:
+        pills.append('<div><b>%d</b><span>涨停</span></div>' % mk['n_zt'])
+    if mk.get('promote') is not None:
+        pills.append('<div><b>%s%%</b><span>晋级</span></div>' % mk['promote'])
+    if mk.get('zb_rate') is not None:
+        pills.append('<div><b>%s%%</b><span>炸板</span></div>' % mk['zb_rate'])
+    if mk.get('max_lb') is not None:
+        pills.append('<div><b>%d板</b><span>最高</span></div>' % mk['max_lb'])
+    if mk.get('up') is not None:
+        pills.append('<div><b>%s%%</b><span>上涨占比</span></div>' % mk.get('adv_ratio'))
+    if mk.get('amt_yi'):
+        pills.append('<div><b>%s万亿</b><span>成交</span></div>'
+                     % round(mk['amt_yi'] / 10000.0, 2))
+
+    # 主线取题材强度第一
+    main = ''
+    tt = (met or {}).get('themes_raw_top') or []
+    if tt:
+        x = tt[0]
+        main = ('<div class="hd-r">主线 <b>%s</b> · 涨停 %d 家 · 最高 %s 板</div>'
+                % (esc(x.get('name')), x.get('n') or 0, x.get('max_lb') or '—'))
+
+    nxt = ''
+    if six:
+        for st in six.get('steps') or []:
+            if st.get('k') == '次日推演':
+                nxt = ('<div class="hd-r">明日推演 <b>%s</b> · %s · %s</div>'
+                       % (esc(st.get('j')), esc(st.get('v')), esc(st.get('note'))))
+                break
+
+    delta = ''
+    if prev_n and mk.get('n_zt'):
+        try:
+            r = (mk['n_zt'] / float(prev_n) - 1) * 100
+            delta = '<span class="hd-n">涨停较前日 %+.1f%%（%d → %d）</span>' % (
+                r, prev_n, mk['n_zt'])
+        except Exception:
+            delta = ''
+
+    read = (six or {}).get('read') or ''
+    head = (
+        '<div class="hd">'
+        '<div class="hd-t"><span class="hd-k">今日读盘</span>'
+        '<span class="hd-read">%s</span>%s</div>'
+        '<div class="hd-g">%s</div>%s%s</div>'
+        % (esc(read) if read else '六步规则未生成', delta, ''.join(pills), main, nxt)
+    )
+
+    anc = ('<div class="anc">%s</div>'
+           % ''.join('<a href="#%s">%s</a>' % (k, v) for k, v in ANCHORS))
+    return head + anc + JS
+
+
+def css():
+    return CSS + '\n.anc a{scroll-margin-top:0}\nh2,.top{scroll-margin-top:96px}\n'
