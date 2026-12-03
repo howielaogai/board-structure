@@ -416,7 +416,14 @@ def head_for(d, six, met, prev_n=None):
     try:
         sys.path.insert(0, BASE)
         from render_head import head_html, css as head_css
-        return (head_html(d, six, met, prev_n), head_css())
+        vf = os.path.join(OUT, d, 'verify.json')
+        verify = None
+        if os.path.exists(vf):
+            try:
+                verify = json.load(open(vf, encoding='utf-8'))
+            except Exception:
+                verify = None
+        return (head_html(d, six, met, prev_n, verify), head_css())
     except Exception as e:
         print('[head] %s 渲染失败：%s' % (d, e))
         return ('', '')

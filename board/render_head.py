@@ -25,6 +25,9 @@ padding:2px 7px;border-radius:4px;letter-spacing:.5px}
 .hd-g{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
 .hd-g div{background:#1a1f27;border:1px solid #232833;border-radius:6px;padding:4px 9px;
 display:flex;align-items:baseline;gap:5px}
+.hd-a{text-decoration:none;display:block}
+.hd-a div{border-color:#f07a3c;background:#221a14}
+.hd-a b{color:#f07a3c}
 .hd-g b{font-size:13px;font-weight:600;color:#fff;font-variant-numeric:tabular-nums}
 .hd-g span{font-size:10.5px;color:#7b8595}
 .hd-r{margin-top:8px;font-size:12px;color:#c3cad4}
@@ -102,7 +105,7 @@ def _band(t):
     return '冰点', '#21b26b'
 
 
-def head_html(d, six=None, met=None, prev_n=None):
+def head_html(d, six=None, met=None, prev_n=None, verify=None):
     """d=20261202；six=sixstep.json 内容；met=metrics.json 内容。任一缺失就少一行，不报错。"""
     try:
         import datetime
@@ -148,6 +151,14 @@ def head_html(d, six=None, met=None, prev_n=None):
                        % (esc(st.get('j')), esc(st.get('v')), esc(st.get('note'))))
                 break
 
+    # 昨日预判对了几条：把复盘结果前置成胶囊，点一下跳到复盘表
+    hit = ''
+    if verify and verify.get('items'):
+        its = verify['items']
+        k = sum(1 for x in its if x.get('hit'))
+        hit = ('<a class="hd-g hd-a" href="#review"><div><b>%d/%d</b>'
+               '<span>昨日预判命中</span></div></a>' % (k, len(its)))
+
     delta = ''
     if prev_n and mk.get('n_zt'):
         try:
@@ -162,8 +173,9 @@ def head_html(d, six=None, met=None, prev_n=None):
         '<div class="hd">'
         '<div class="hd-t"><span class="hd-k">今日读盘</span>'
         '<span class="hd-read">%s</span>%s</div>'
-        '<div class="hd-g">%s</div>%s%s</div>'
-        % (esc(read) if read else '六步规则未生成', delta, ''.join(pills), main, nxt)
+        '<div class="hd-g">%s%s</div>%s%s</div>'
+        % (esc(read) if read else '六步规则未生成', delta,
+           ''.join(pills), hit, main, nxt)
     )
 
     anc = ('<div class="anc">%s</div>'
