@@ -1,17 +1,21 @@
 name: 盘面结构看板
 
 # 北京时间 09:26 竞价确认线 / 15:10 收盘看板
-# GitHub 的 cron 用 UTC：01:26 UTC = 09:26 北京，07:10 UTC = 15:10 北京
 #
-# 两种触发方式（互为备份，重复触发无害，concurrency 会排队）：
-#   1) 本文件内置 schedule（GitHub 服务器执行，与本地电脑是否开机无关）
-#   2) 外部定时器 POST /actions/workflows/board.yml/dispatches（用于 schedule 失效时兜底）
-# 手动：workflow_dispatch 三档 close / auction / deploy
-# workflow id = 436230311，cron 注册刷新 2026-12-01
+# 触发方式（四条，互为备份，幂等不重跑）：
+#   1) 定时 09:26 / 15:10（GitHub 的 cron 用 UTC：01:26 / 07:10）
+#      🚨 实测这条会被 GitHub 节流：2026-12-01 至 12-03 应跑 4 次只落地 2 次，
+#         且两次都晚了 10 至 16 小时。只能当第一层，不能当唯一。
+#   2) 心跳 每 10 分钟（工作日）：只在 09:25-09:40 与 15:10-17:30 两个窗口内干活，
+#      其余时间 checkout 完就退出（约 20 秒）。这是兜底层，解决定时被节流的问题。
+#      🚨 窗口内先看 board/out/<今天>/ 有没有产物，已有就跳过，所以重复触发无害。
+#   3) 网页「⟳ 立即更新」按钮：打开预填好的 issue，提交即跑。无需 token。
+#   4) 手动 workflow_dispatch：close / auction / deploy / heartbeat（心跳分支自测）
 on:
   schedule:
     - cron: '26 1 * * 1-5'
     - cron: '10 7 * * 1-5'
+    - cron: '*/10 * * 1-5'
   workflow_dispatch:
     inputs:
       mode:
@@ -23,8 +27,7 @@ on:
           - close
           - auction
           - deploy
-  # 网页上的「立即更新」按钮：打开预填好的 issue（title=refresh-close / refresh-auction），
-  # 提交即触发本次运行。无需 token、无需第三方服务，跑在 GitHub 服务器上。
+          - heartbeat
   issues:
     types: [opened]
 
@@ -50,18 +53,21 @@ jobs:
       - name: 检出仓库
         uses: actions/checkout@v4
 
-      - name: 安装 Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
-
+      # 判断放在装 Python 之前：心跳空转时只花 checkout 的时间就能退出
       - name: 判断档位
         env:
           ISSUE_TITLE: ${{ github.event.issue.title }}
           ISSUE_USER: ${{ github.event.issue.user.login }}
         run: |
+          set +e
+          HB=0
+          MODE=""
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            MODE="${{ github.event.inputs.mode }}"
+            if [ "${{ github.event.inputs.mode }}" = "heartbeat" ]; then
+              HB=1
+            else
+              MODE="${{ github.event.inputs.mode }}"
+            fi
           elif [ "${{ github.event_name }}" = "issues" ]; then
             if [ "$ISSUE_USER" != "howielaogai" ]; then
               echo "SKIP=1" >> $GITHUB_ENV
@@ -77,14 +83,52 @@ jobs:
             esac
           elif [ "${{ github.event.schedule }}" = "26 1 * * 1-5" ]; then
             MODE="auction"
-          else
+          elif [ "${{ github.event.schedule }}" = "10 7 * * 1-5" ]; then
             MODE="close"
+          else
+            HB=1
           fi
+
+          if [ "$HB" = "1" ]; then
+            # 🚨 不能直接拿 date +%H%M 比大小：bash 会把它当八进制，09 不是合法八进制会报错
+            HH=$(TZ=Asia/Shanghai date +%H); HH=$((10#$HH))
+            MI=$(TZ=Asia/Shanghai date +%M); MI=$((10#$MI))
+            MINS=$((HH * 60 + MI))
+            TODAY=$(TZ=Asia/Shanghai date +%Y%m%d)
+            echo "心跳时间 $(printf '%02d:%02d' $HH $MI)（第 $MINS 分钟），今日 $TODAY"
+            # 09:25 = 565，09:40 = 580，15:10 = 910，17:30 = 1050
+            if [ "$MINS" -ge 565 ] && [ "$MINS" -le 580 ]; then
+              if [ -f "board/out/$TODAY/auction.json" ]; then
+                echo "::notice::今日竞价档已生成，心跳跳过"
+                echo "SKIP=1" >> $GITHUB_ENV
+                exit 0
+              fi
+              MODE="auction"
+            elif [ "$MINS" -ge 910 ] && [ "$MINS" -le 1050 ]; then
+              if [ -f "board/out/$TODAY/metrics.json" ]; then
+                echo "::notice::今日收盘档已生成，心跳跳过"
+                echo "SKIP=1" >> $GITHUB_ENV
+                exit 0
+              fi
+              MODE="close"
+            else
+              echo "::notice::心跳 $(printf '%02d:%02d' $HH $MI) 不在窗口内（09:25-09:40 / 15:10-17:30），直接退出"
+              echo "SKIP=1" >> $GITHUB_ENV
+              exit 0
+            fi
+          fi
+
           echo "MODE=$MODE" >> $GITHUB_ENV
           echo "本次任务：$MODE"
 
+      - name: 安装 Python
+        if: env.SKIP != '1'
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
       - name: 竞价确认线（09:26）
-        if: env.MODE == 'auction'
+        if: env.SKIP != '1' && env.MODE == 'auction'
         run: |
           set +e
           python board/step5_auction.py --auto
@@ -96,7 +140,7 @@ jobs:
           exit 0
 
       - name: 收盘看板（15:10）
-        if: env.MODE == 'close'
+        if: env.SKIP != '1' && env.MODE == 'close'
         run: |
           set +e
           python board/run_all.py --auto
@@ -109,7 +153,7 @@ jobs:
           exit $rc
 
       - name: 仅发布现有页面（手动）
-        if: env.MODE == 'deploy'
+        if: env.SKIP != '1' && env.MODE == 'deploy'
         run: echo "只发布目录内现有 site/，不跑抓取脚本"
 
       - name: 回写数据
