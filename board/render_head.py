@@ -53,8 +53,9 @@ background:#F1F3F6;white-space:nowrap}
 .anc a.on{background:#f07a3c;color:#fff}
 """
 
-ANCHORS = [('my', '我的两只'), ('six', '六步盘面'), ('sides', '资金段'),
-           ('lead', '谁在带队'), ('review', '复盘与数据')]
+# 顺序必须跟页面真实顺序一致：资金段卡是插在带队卡内部的，所以带队在前
+ANCHORS = [('my', '我的两只'), ('six', '六步盘面'), ('lead', '谁在带队'),
+           ('sides', '资金段'), ('review', '复盘与数据')]
 
 JS = """
 <script>
