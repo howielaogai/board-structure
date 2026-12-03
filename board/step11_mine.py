@@ -24,9 +24,12 @@ OUT = os.path.join(BASE, 'out')
 UA = {'User-Agent': 'Mozilla/5.0'}
 TZ = datetime.timezone(datetime.timedelta(hours=8))
 
+# 第四项是这个标的自己的纪律，照抄 MEMORY，不在页面里另立规则
 HOLD = [
-    ('东山精密', '002384', 'sz002384'),
-    ('伊戈尔', '002922', 'sz002922'),
+    ('东山精密', '002384', 'sz002384',
+     '只剩 1 手，没有「减仓」这个动作：要么清、要么持有；加仓只在右侧成立后做'),
+    ('伊戈尔', '002922', 'sz002922',
+     '禁摊平：下跌途中不加，只在上穿 MA10 且放量确认后加；补的是逻辑，不是成本'),
 ]
 
 COND_KEYS = ['站上 MA5 与 MA10', 'MA5 上穿 MA10 且 MA10 不走低', '放量站上 MA20',
@@ -262,7 +265,7 @@ def run(date=None):
     out = {'date': d, 'asof': now.strftime('%Y-%m-%d %H:%M'), 'intraday': intraday,
            'stocks': [], 'notes': []}
 
-    for name, code, sym in HOLD:
+    for name, code, sym, rule in HOLD:
         rows, src = fetch(sym)
         if not rows:
             out['stocks'].append({'n': name, 'c': code, 'err': '日 K 取不到，不做判断'})
@@ -283,6 +286,7 @@ def run(date=None):
             out['stocks'].append({'n': name, 'c': code, 'err': 'K 线不足 65 根，均线不完整'})
             continue
         r['n'] = name
+        r['rule'] = rule
         r['src'] = src
         r['bars'] = len(rows)
         r['px'] = round(live['c'], 2)

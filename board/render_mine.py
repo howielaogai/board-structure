@@ -49,6 +49,7 @@ border-radius:3px;margin-right:6px;text-indent:0;line-height:1.5;vertical-align:
 font-size:11.5px;line-height:1.6;color:#3A4150}
 .mn-adv b{color:#B42318}
 .mn-w{margin-top:6px;font-size:11px;line-height:1.55;color:#B45309}
+.mn-rl{margin-top:7px;padding-top:6px;border-top:1px dashed #EDEFF3;font-size:10.5px;line-height:1.55;color:#A0A6B2}
 .mn-f{margin:0;padding:9px 15px 11px;font-size:11px;line-height:1.65;color:#A0A6B2;background:#FCFCFD;border-top:1px solid #F0F2F5}
 @media(max-width:640px){
 .mn-h h2{font-size:14px}
@@ -135,7 +136,7 @@ def stock(s):
         '<div class="mn-rs">%s</div>'
         '%s'
         '<div class="mn-adv">▶ %s</div>'
-        '%s</div>'
+        '%s%s</div>'
         % (esc(s.get('n')), esc(s.get('c')), ccol, cbg,
            esc(s.get('state')), s.get('score') or 0,
            esc(px), chg_html,
@@ -148,7 +149,9 @@ def stock(s):
            ''.join(rows), ''.join(lv_rows), ''.join(rs),
            warn,
            esc(adv) if adv else '—',
-           ('<div class="mn-w">· %s</div>' % esc(big)) if big else '')
+           ('<div class="mn-w">· %s</div>' % esc(big)) if big else '',
+           ('<div class="mn-rl">纪律 · %s</div>' % esc(s.get('rule')))
+           if s.get('rule') else '')
     )
 
 
