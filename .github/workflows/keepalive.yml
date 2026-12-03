@@ -1,0 +1,104 @@
+name: 心跳链
+
+# 🚨 为什么要有这个文件
+# 本仓库的 GitHub schedule 实测不落地：12-03 加了 */10 心跳后，12:30 / 12:40 / 12:50
+# 三次全部没有触发（不只是延迟，是根本没跑）。历史统计也一样：两天应跑 4 次只落 2 次。
+# 所以「谁来叫醒它」不能靠 GitHub 的 cron。
+#
+# 🚨 做法：链式自续
+# 只需要被外部触发一次，之后每次运行结束前把自己再排一次，形成永续的节拍。
+# 不依赖 cron、不依赖任何第三方服务、不依赖用户电脑。
+# 断链的唯一风险是某次 dispatch 全部失败，所以续链带 3 次重试。
+#
+# 节拍密度：收盘窗口（14:50-17:30）每 10 分钟、竞价窗口（09:05-09:45）每 5 分钟、
+# 其余时段每 30 分钟。只在窗口内才去触发主任务，其他时间纯粹续命。
+on:
+  workflow_dispatch:
+    inputs:
+      wait:
+        description: '首拍等待秒数（仅测试用，留空即按常规节拍）'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+# 防止重复 dispatch 导致链分叉成多条（并行会指数增长）
+concurrency:
+  group: keepalive-chain
+  cancel-in-progress: false
+
+jobs:
+  beat:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: 睡到下一拍
+        run: |
+          set +e
+          MI=$(TZ=Asia/Shanghai date +%M); MI=$((10#$MI))
+          HH=$(TZ=Asia/Shanghai date +%H); HH=$((10#$HH))
+          MINS=$((HH * 60 + MI))
+          if [ "$MINS" -ge 890 ] && [ "$MINS" -le 1050 ]; then
+            WAIT=600          # 14:50 至 17:30：每 10 分钟，收盘后尽快出数据
+          elif [ "$MINS" -ge 545 ] && [ "$MINS" -le 585 ]; then
+            WAIT=300          # 09:05 至 09:45：每 5 分钟，卡住竞价快照
+          else
+            WAIT=1800         # 其余时段：每 30 分钟，纯粹续命
+          fi
+          # 测试用：允许手动指定首拍等待秒数，验证完再按常规节拍跑
+          if [ -n "${{ github.event.inputs.wait }}" ]; then
+            WAIT="${{ github.event.inputs.wait }}"
+            echo "测试模式：首拍等待 ${WAIT} 秒"
+          fi
+          echo "现在 $(printf '%02d:%02d' $HH $MI)，睡 ${WAIT} 秒"
+          sleep $WAIT
+
+      - name: 到点判断并触发主任务
+        env:
+          TOKEN: ${{ secrets.CHAIN_TOKEN }}
+        run: |
+          set +e
+          HH=$(TZ=Asia/Shanghai date +%H); HH=$((10#$HH))
+          MI=$(TZ=Asia/Shanghai date +%M); MI=$((10#$MI))
+          MINS=$((HH * 60 + MI))
+          DOW=$(TZ=Asia/Shanghai date +%u)
+          echo "节拍 $(printf '%02d:%02d' $HH $MI)，第 $MINS 分钟，星期 $DOW"
+          if [ "$DOW" -ge 6 ]; then
+            echo "周末，只续链不跑数据"
+            exit 0
+          fi
+          # 与 board.yml 的窗口保持完全一致：09:25-09:40 = 565-580，15:10-17:30 = 910-1050
+          if { [ "$MINS" -ge 565 ] && [ "$MINS" -le 580 ]; } || \
+             { [ "$MINS" -ge 910 ] && [ "$MINS" -le 1050 ]; }; then
+            code=$(curl -s -o /dev/null -w "%{http_code}" -X POST \
+              -H "Authorization: Bearer $TOKEN" \
+              -H "Accept: application/vnd.github+json" \
+              https://api.github.com/repos/howielaogai/board-structure/actions/workflows/board.yml/dispatches \
+              -d '{"ref":"main","inputs":{"mode":"heartbeat"}}')
+            echo "触发主任务 -> $code"
+          else
+            echo "不在窗口内，只续链"
+          fi
+
+      - name: 续下一拍
+        if: always()
+        env:
+          TOKEN: ${{ secrets.CHAIN_TOKEN }}
+        run: |
+          set +e
+          ok=0
+          for i in 1 2 3; do
+            code=$(curl -s -o /dev/null -w "%{http_code}" -X POST \
+              -H "Authorization: Bearer $TOKEN" \
+              -H "Accept: application/vnd.github+json" \
+              https://api.github.com/repos/howielaogai/board-structure/actions/workflows/keepalive.yml/dispatches \
+              -d '{"ref":"main"}')
+            echo "续链第 $i 次 -> $code"
+            if [ "$code" = "204" ]; then ok=1; break; fi
+            sleep 15
+          done
+          if [ "$ok" != "1" ]; then
+            echo "::error::续链失败，链可能已断，需要手动重新触发"
+            exit 1
+          fi
