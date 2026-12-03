@@ -15,9 +15,10 @@ on:
   schedule:
     - cron: '26 1 * * 1-5'
     - cron: '10 7 * * 1-5'
-    # 🚨 `*/10 * * 1-5` 这种写法 GitHub 会判为 invalid cron attribute，
-    #    导致整个 workflow 校验失败（连按钮都点不动）。只能用显式分钟列表。
-    - cron: '0,10,20,30,40,50 * * 1-5'
+    # 🚨 分钟字段用 `*/10` 再叠 day-of-week 限制（`*/10 * * 1-5`）会被 GitHub 判为
+    #    invalid cron attribute，导致整个 workflow 校验失败（连按钮都点不动）。
+    #    只能用全通配 `*/10 * * * *`，星期几的判断放到脚本里做。
+    - cron: '*/10 * * * *'
   workflow_dispatch:
     inputs:
       mode:
@@ -97,7 +98,13 @@ jobs:
             MI=$(TZ=Asia/Shanghai date +%M); MI=$((10#$MI))
             MINS=$((HH * 60 + MI))
             TODAY=$(TZ=Asia/Shanghai date +%Y%m%d)
-            echo "心跳时间 $(printf '%02d:%02d' $HH $MI)（第 $MINS 分钟），今日 $TODAY"
+            DOW=$(TZ=Asia/Shanghai date +%u)   # 1=周一 7=周日
+            echo "心跳时间 $(printf '%02d:%02d' $HH $MI)（第 $MINS 分钟），今日 $TODAY，星期 $DOW"
+            if [ "$DOW" -ge 6 ]; then
+              echo "::notice::周末不跑，心跳退出"
+              echo "SKIP=1" >> $GITHUB_ENV
+              exit 0
+            fi
             # 09:25 = 565，09:40 = 580，15:10 = 910，17:30 = 1050
             if [ "$MINS" -ge 565 ] && [ "$MINS" -le 580 ]; then
               if [ -f "board/out/$TODAY/auction.json" ]; then
