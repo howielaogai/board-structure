@@ -226,15 +226,19 @@ def judge(hist, code):
 
     miss = [x[3] for x in cond if not x[1]]
     t1 = levels[0] if levels else None
+    # 🚨 缺失条数必须按 len(miss) 算，不能写死「只差一条」：
+    #    5 条里 3 条过＝缺 2 条，写「只差一条」会让人以为只差一个条件就成立。
     if score >= 4:
-        adv = ('右侧成立（%d/5），第一档 %s 至 %s 分批，止损 %.2f'
-               % (score, t1['lo'], t1['hi'], stop))
+        adv = ('右侧成立（%d/5）%s，第一档 %s 至 %s 分批，止损 %.2f'
+               % (score, ('，仍缺 ' + miss[0]) if miss else '',
+                  t1['lo'], t1['hi'], stop))
     elif score == 3:
-        adv = ('只差一条（%s），位置没到；回踩 %s 至 %s 再看承接，不追高'
-               % (miss[0], t1['lo'], t1['hi']))
+        adv = ('还差 %d 条：%s；位置没到，回踩 %s 至 %s 再看承接，不追高'
+               % (len(miss), '、'.join(miss[:2]), t1['lo'], t1['hi']))
     else:
-        adv = ('右侧未成，缺 %s；只看不动，等这些条件转过来再谈加仓'
-               % '、'.join(miss[:2]))
+        # 说几条就列几条：只列前两条会和「还差 N 条」自相矛盾
+        adv = ('右侧未成，还差 %d 条：%s%s；只看不动，等条件转过来再谈加仓'
+               % (len(miss), '、'.join(miss[:3]), ' 等' if len(miss) > 3 else ''))
     if bias5 >= 8:
         adv += '。现价已偏离 MA5 %+.1f%%，这个位置追进去不划算' % bias5
 
@@ -244,8 +248,9 @@ def judge(hist, code):
                '30': round(m30, 2), '60': round(m60, 2)},
         'atr': round(a, 2), 'atrpct': round(a / c * 100, 2),
         'vol_r': vol_r,
-        'cond': [{'k': x[0], 'ok': bool(x[1]), 'v': x[2], 'short': x[3]}
-                 for x in cond],
+        # short 只对「缺」的条件有意义，过了就置空，避免数据里出现「过了却写着失败原因」
+        'cond': [{'k': x[0], 'ok': bool(x[1]), 'v': x[2],
+                  'short': ('' if x[1] else x[3])} for x in cond],
         'score': score, 'state': state, 'tone': tone,
         'levels': levels, 'res': res,
         'buy': buy, 'stop': stop, 'risk': risk, 'gap_now': gap_now,
