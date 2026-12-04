@@ -3,54 +3,54 @@
 import html
 
 TONE = {
-    'hot': ('#B42318', '#FEF0EC'),
-    'warm': ('#B45309', '#FEF4E6'),
-    'cold': ('#5A6270', '#F1F3F6'),
+    'hot': ('#F0564F', '#2E1A1C'),
+    'warm': ('#E8B44A', '#2B2216'),
+    'cold': ('#A9B3C1', '#1D222B'),
 }
 
 CSS = """
-.mn{margin:0 0 16px;border:1px solid #E3E5EA;border-radius:12px;background:#fff;overflow:hidden}
-.mn-h{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;padding:13px 15px 10px;border-bottom:1px solid #EEF0F4}
-.mn-h h2{margin:0;font-size:15px;font-weight:600;color:#1A1D24}
-.mn-h span{font-size:12px;color:#8A909C}
-.mn-b{display:flex;flex-wrap:wrap;gap:6px;padding:9px 15px;background:#FAFBFC;border-bottom:1px solid #EEF0F4}
-.mn-b .p{font-size:11.5px;padding:2px 8px;border-radius:20px;background:#fff;border:1px solid #E3E5EA;color:#5A6270}
-.mn-b .p b{color:#1A1D24}
+.mn{margin:0 0 16px;border:1px solid #232833;border-radius:12px;background:#141821;overflow:hidden}
+.mn-h{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;padding:13px 15px 10px;border-bottom:1px solid #232833}
+.mn-h h2{margin:0;font-size:15px;font-weight:600;color:#E6EAEF}
+.mn-h span{font-size:12px;color:#7C8798}
+.mn-b{display:flex;flex-wrap:wrap;gap:6px;padding:9px 15px;background:#151A22;border-bottom:1px solid #232833}
+.mn-b .p{font-size:11.5px;padding:2px 8px;border-radius:20px;background:#141821;border:1px solid #232833;color:#A9B3C1}
+.mn-b .p b{color:#E6EAEF}
 .mn-s{padding:12px 15px 13px}
-.mn-s+.mn-s{border-top:1px solid #F0F2F5}
+.mn-s+.mn-s{border-top:1px solid #1C222C}
 .mn-t{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap}
-.mn-nm{font-size:14px;font-weight:600;color:#1A1D24}
-.mn-cd{font-size:11px;color:#A0A6B2;font-variant-numeric:tabular-nums}
+.mn-nm{font-size:14px;font-weight:600;color:#E6EAEF}
+.mn-cd{font-size:11px;color:#78839A;font-variant-numeric:tabular-nums}
 .mn-st{font-size:11px;font-weight:600;padding:1px 7px;border-radius:4px;white-space:nowrap}
-.mn-px{margin-left:auto;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;color:#1A1D24}
+.mn-px{margin-left:auto;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;color:#E6EAEF}
 .mn-px i{font-style:normal;font-size:11px;margin-left:4px}
-.mn-bs{margin-top:4px;font-size:11px;color:#A0A6B2}
-.mn-cl{margin-top:9px;border-top:1px dashed #EDEFF3;padding-top:7px}
+.mn-bs{margin-top:4px;font-size:11px;color:#78839A}
+.mn-cl{margin-top:9px;border-top:1px dashed #242B36;padding-top:7px}
 .mn-r{display:block;padding:2px 0 2px 24px;text-indent:-24px;font-size:11.5px;line-height:1.65}
 .mn-r .m{display:inline-block;width:18px;text-align:center;font-size:10px;font-weight:600;
 border-radius:3px;margin-right:6px;text-indent:0;line-height:1.5;vertical-align:1px}
-.mn-r.ok .m{background:#FEF0EC;color:#B42318}
-.mn-r.no .m{background:#F1F3F6;color:#8A909C}
-.mn-r .k{font-weight:600;color:#5A6270}
-.mn-r.no .k{color:#1A1D24}
-.mn-r .v{color:#8A909C;font-size:11px;word-break:break-word}
-.mn-lv{margin-top:10px;background:#FAFBFC;border:1px solid #EDEFF3;border-radius:8px;padding:8px 10px}
-.mn-lv .h{font-size:11px;font-weight:600;color:#5A6270;margin-bottom:5px}
+.mn-r.ok .m{background:#2E1A1C;color:#F0564F}
+.mn-r.no .m{background:#1D222B;color:#7C8798}
+.mn-r .k{font-weight:600;color:#A9B3C1}
+.mn-r.no .k{color:#E6EAEF}
+.mn-r .v{color:#7C8798;font-size:11px;word-break:break-word}
+.mn-lv{margin-top:10px;background:#151A22;border:1px solid #242B36;border-radius:8px;padding:8px 10px}
+.mn-lv .h{font-size:11px;font-weight:600;color:#A9B3C1;margin-bottom:5px}
 .mn-lr{display:flex;align-items:baseline;gap:7px;padding:3px 0;font-size:11.5px}
-.mn-lr b{font-weight:600;color:#1A1D24;font-variant-numeric:tabular-nums}
-.mn-lr .kk{color:#5A6270;flex:0 0 auto}
-.mn-lr .src{color:#A0A6B2;font-size:10.5px}
-.mn-lr.cur{background:#E9F2FB;border:1px solid #CFE0F3;border-radius:5px;margin:0 -5px;padding:3px 5px}
-.mn-lr.cur .kk{color:#185FA5;font-weight:600}
-.mn-rs{margin-top:8px;display:flex;flex-wrap:wrap;gap:8px;font-size:11px;color:#5A6270}
-.mn-rs div{background:#F1F3F6;border-radius:5px;padding:3px 7px}
-.mn-rs b{color:#1A1D24;font-weight:600;font-variant-numeric:tabular-nums}
-.mn-adv{margin-top:9px;padding:7px 9px;border-left:3px solid #B42318;background:#FFFCFB;
-font-size:11.5px;line-height:1.6;color:#3A4150}
-.mn-adv b{color:#B42318}
-.mn-w{margin-top:6px;font-size:11px;line-height:1.55;color:#B45309}
-.mn-rl{margin-top:7px;padding-top:6px;border-top:1px dashed #EDEFF3;font-size:10.5px;line-height:1.55;color:#A0A6B2}
-.mn-f{margin:0;padding:9px 15px 11px;font-size:11px;line-height:1.65;color:#A0A6B2;background:#FCFCFD;border-top:1px solid #F0F2F5}
+.mn-lr b{font-weight:600;color:#E6EAEF;font-variant-numeric:tabular-nums}
+.mn-lr .kk{color:#A9B3C1;flex:0 0 auto}
+.mn-lr .src{color:#78839A;font-size:10.5px}
+.mn-lr.cur{background:#182635;border:1px solid #26364A;border-radius:5px;margin:0 -5px;padding:3px 5px}
+.mn-lr.cur .kk{color:#6FA8DC;font-weight:600}
+.mn-rs{margin-top:8px;display:flex;flex-wrap:wrap;gap:8px;font-size:11px;color:#A9B3C1}
+.mn-rs div{background:#1D222B;border-radius:5px;padding:3px 7px}
+.mn-rs b{color:#E6EAEF;font-weight:600;font-variant-numeric:tabular-nums}
+.mn-adv{margin-top:9px;padding:7px 9px;border-left:3px solid #F0564F;background:#1A1414;
+font-size:11.5px;line-height:1.6;color:#C3CBD7}
+.mn-adv b{color:#F0564F}
+.mn-w{margin-top:6px;font-size:11px;line-height:1.55;color:#E8B44A}
+.mn-rl{margin-top:7px;padding-top:6px;border-top:1px dashed #242B36;font-size:10.5px;line-height:1.55;color:#78839A}
+.mn-f{margin:0;padding:9px 15px 11px;font-size:11px;line-height:1.65;color:#78839A;background:#0F1219;border-top:1px solid #1C222C}
 @media(max-width:640px){
 .mn-h h2{font-size:14px}
 .mn-s{padding:11px 12px 12px}
@@ -78,7 +78,7 @@ def stock(s):
     chg_html = ''
     if chg is not None:
         chg_html = ('<i style="color:%s">%+.2f%%</i>'
-                    % ('#B42318' if chg > 0 else ('#0F7B3F' if chg < 0 else '#5A6270'), chg))
+                    % ('#F0564F' if chg > 0 else ('#3FD18B' if chg < 0 else '#A9B3C1'), chg))
 
     rows = []
     for c in s.get('cond') or []:
