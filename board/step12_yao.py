@@ -31,6 +31,7 @@
 """
 import datetime
 import json
+import math
 import os
 import sys
 import time
@@ -125,7 +126,8 @@ def _k_em(code, n, tries=3):
             for s in ks:
                 a = s.split(',')
                 out.append({'d': a[0], 'o': float(a[1]), 'c': float(a[2]),
-                            'h': float(a[3]), 'l': float(a[4]), 'v': float(a[5])})
+                            'h': float(a[3]), 'l': float(a[4]), 'v': float(a[5]),
+                            'a': float(a[6]) if len(a) > 6 else 0.0})
             return out
         except Exception as e:
             last = e
@@ -160,13 +162,196 @@ def _k_tx(code, n, tries=3):
                 if not rows:
                     raise ValueError('空数据')
                 return [{'d': r[0], 'o': float(r[1]), 'c': float(r[2]),
-                         'h': float(r[3]), 'l': float(r[4]), 'v': float(r[5])}
+                         'h': float(r[3]), 'l': float(r[4]), 'v': float(r[5]),
+                         'a': float(r[8]) * 1e4 if len(r) > 8 and r[8] else 0.0}
                         for r in rows]
             except Exception as e:
                 last = e
                 time.sleep(0.6 + i * 0.9)
     print('   [yao] %s 腾讯 K 线失败：%s' % (code, last))
     return None
+
+
+# ---- 第三源：同花顺 ----------------------------------------------------------
+# 🚨 2026-12-04 加。腾讯 501、东财 RemoteDisconnected 之后，两个源是同一天倒的，
+#    说明「只有两个源」本身不够——它们都是 push2/fqkline 这一类接口，限流策略趋同。
+#    同花顺走的是 d.10jqka.com.cn 的静态 JS 文件，另一条链路，实测 20 只连发 4.4s
+#    全过、5 次重试无 502 以外的错误。
+#    但同花顺有个硬伤：01 线（不复权日线）当日数据入库慢，21:00 时部分票还停在
+#    昨天（600519、002384 都停在 12-03）。抓妖所有判据都落在当日这根 K 上，
+#    所以缺当日时用腾讯快照批量补一根，不能让滞后 K 冒充今日。
+THS_UA = {
+    'User-Agent': ('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 '
+                   '(KHTML, like Gecko) Chrome/120.0 Safari/537.36'),
+    'Referer': 'https://stockpage.10jqka.com.cn/',
+}
+THS_CACHE = os.path.join(CACHE, 'ths')
+SRC_STAT = {}
+TODAY_FIX = 0
+
+
+def _limit_pct(code):
+    """涨跌停幅度：创业板/科创板 20cm，其余 10cm（ST 5cm，这里不区分，只用于认除权）"""
+    return 0.20 if code[:2] in ('30', '68') else 0.10
+
+
+def _fix_gap(rows, code):
+    """把不复权的 01 线修成近似前复权。
+
+    同花顺 01 线是不复权：10 送 10 那天价格直接腰斩，K 线上凭空一个 -50% 的断崖。
+    对抓妖是实打实的伤害——_maxup 会把这个断崖当成「一年低点」，后面随便涨一点
+    就凑出「主升浪基因」，凭空多出几只假妖。
+    做法：逐日比，跌幅超过跌停限制 1 个点以上的判为除权，按当日比例把之前所有
+    价格等比缩放。真跌停（-10%）不会触发；20cm 票按 -21% 判。
+    """
+    lim = _limit_pct(code) + 0.01
+    rws = [dict(r) for r in rows]
+    for i in range(1, len(rws)):
+        c0, c1 = rws[i - 1]['c'], rws[i]['c']
+        if not c0 or not c1:
+            continue
+        if c1 / c0 - 1 < -lim:
+            ratio = c1 / c0
+            for j in range(i):
+                for f in ('o', 'c', 'h', 'l'):
+                    rws[j][f] = round(rws[j][f] * ratio, 4)
+    return rws
+
+
+def _ths_year(code, y):
+    """取同花顺某个自然年的日 K。非当年文件永久缓存（历史不会变），当年每次拉。"""
+    cur = datetime.datetime.now(TZ).year
+    cp = os.path.join(THS_CACHE, '%s_%d.json' % (code, y))
+    if y != cur and os.path.exists(cp):
+        try:
+            c = json.load(open(cp, encoding='utf-8'))
+            if c:
+                return c
+        except Exception:
+            pass
+    url = 'https://d.10jqka.com.cn/v6/line/hs_%s/01/%d.js' % (code, y)
+    for i in range(2):
+        try:
+            s = urllib.request.urlopen(
+                urllib.request.Request(url, headers=THS_UA), timeout=15
+            ).read().decode('utf-8', 'replace')
+            p = s.strip()
+            l, r = p.find('('), p.rfind(')')
+            if l < 0 or r < 0:
+                raise ValueError('非 JSONP 返回')
+            d = json.loads(p[l + 1:r])
+            out = []
+            for line in (d.get('data') or '').split(';'):
+                a = line.split(',')
+                if len(a) < 6:
+                    continue
+                out.append({'d': a[0], 'o': float(a[1]), 'h': float(a[2]),
+                            'l': float(a[3]), 'c': float(a[4]), 'v': float(a[5]),
+                            'a': float(a[6]) if len(a) > 6 else 0.0})
+            if not out:
+                raise ValueError('空数据')
+            if y != cur:
+                try:
+                    os.makedirs(THS_CACHE, exist_ok=True)
+                    json.dump(out, open(cp, 'w', encoding='utf-8'), ensure_ascii=False)
+                except Exception:
+                    pass
+            return out
+        except Exception:
+            time.sleep(0.5 + i * 0.8)
+    return []
+
+
+def _k_ths(code, n=KN):
+    """同花顺日 K。当年 + 上一年拼起来才够 n 根（单年只有 220 至 245 根）。"""
+    now = datetime.datetime.now(TZ)
+    rows = []
+    for y in (now.year - 1, now.year):
+        rows.extend(_ths_year(code, y))
+    if not rows:
+        print('   [yao] %s 同花顺 K 线失败' % code)
+        return None
+    seen = {}
+    for r in rows:
+        seen[r['d']] = r
+    out = [seen[k] for k in sorted(seen)][-n:]
+    return _fix_gap(out, code) if len(out) >= 21 else out
+
+
+def _unit(x):
+    """把「成交量 ÷ 成交额反算的股数」这个比值归到 10 的整数次幂。
+
+    🚨 不能直接用估算均价算股数再相乘：均价用 (最高+最低+收盘)/3 只是个近似，
+       振幅大的票能偏 20%，乘回去量比就跟着偏 20%（000545 实测 2.55 对 2.09）。
+       这里只要知道它是「股」还是「手」，归到 1e0 或 1e-2 就够，精度不参与。
+    """
+    if x <= 0:
+        return 1.0
+    return 10.0 ** round(math.log10(x))
+
+
+def _fill_today(pairs, date):
+    """给「末根不是今天」的 K 补一根当日 K（腾讯快照，批量一次请求）。
+
+    pairs = [(code, klist), ...]，补进去是原地 append，调用方手里的引用直接生效。
+    快照走 qt.gtimg.cn，跟 K 线接口不是同一条链路——K 线被限流时它通常还活着。
+    """
+    need = [(c, k) for c, k in pairs if k and k[-1]['d'].replace('-', '') != date]
+    if not need:
+        return 0
+    syms = ','.join(_sym(c) for c, _ in need)
+    url = 'https://qt.gtimg.cn/q=%s' % syms
+    try:
+        txt = urllib.request.urlopen(
+            urllib.request.Request(url, headers=UA), timeout=15
+        ).read().decode('gbk', 'replace')
+    except Exception as e:
+        print('   [yao] 快照补当日失败：%s' % e)
+        return 0
+    got = 0
+    for line in txt.split(';'):
+        if '="' not in line:
+            continue
+        v = line.split('="', 1)[1].rstrip('"').split('~')
+        if len(v) < 35:
+            continue
+        code = v[2]
+        try:
+            c, o = float(v[3]), float(v[5])
+            hi, lo, raw = float(v[33]), float(v[34]), float(v[6])
+            amt = float(v[37])          # 成交额（万元）
+        except Exception:
+            continue
+        if c <= 0:
+            continue
+        # 🚨 成交量单位不统一：腾讯对主板返回「手」、对科创板（688）返回「股」，
+        #    同花顺统一「股」。2026-12-04 三次踩坑：
+        #    ① 一律 ×100 → 688 量比放大 100 倍（浩欧博 4.06 变 405.96）；
+        #    ② 用「与前一日量比」判量纲 → 北化股份当日是前日 43 倍（炸板天量），
+        #       正好抵掉 100 倍单位差，判成同级，量比算成 0.06（应为 5.6）；
+        #    ③ 修好换算但没对齐历史口径 → 混源时分子是股、分母是手，还是错。
+        #    定论：两边都用「成交额 ÷ 均价 = 股数」定标，先把快照换成股，
+        #    再按历史那一根的口径折回去——分子分母必须是同一个单位。
+        avg = (hi + lo + c) / 3.0 if (hi and lo) else c
+        for cc, k in need:
+            if cc != code:
+                continue
+            vol = raw
+            if amt > 0 and avg > 0:
+                shares = amt * 1e4 / avg              # 快照这根大约多少股
+                u_s = _unit(raw / shares) if shares else 1.0   # 快照口径
+                pa, pc = k[-1].get('a') or 0, k[-1]['c']
+                u_k = 1.0                                      # 历史那一根的口径
+                if pa > 0 and pc > 0:
+                    ps = pa / ((k[-1]['h'] + k[-1]['l'] + pc) / 3.0)
+                    if ps > 0:
+                        u_k = _unit(k[-1]['v'] / ps)
+                if u_s > 0:
+                    vol = raw / u_s * u_k
+            k.append({'d': date, 'o': o or c, 'h': hi or c,
+                      'l': lo or c, 'c': c, 'v': vol})
+            got += 1
+    return got
 
 
 def kline(code, n=KN):
@@ -187,9 +372,22 @@ def kline(code, n=KN):
                 return c['k']
         except Exception:
             pass
-    k = _k_tx(code, n)
-    if not (k and len(k) >= 21):
-        k = _k_em(code, n)
+    k = None
+    src = '腾讯'
+    if os.environ.get('YAO_SRC') == 'ths':
+        # 对照用：强制只走同花顺，验证「换源结论是否一致」
+        k = _k_ths(code, n)
+        src = '同花顺'
+    else:
+        k = _k_tx(code, n)
+        if not (k and len(k) >= 21):
+            k = _k_em(code, n)
+            src = '东财'
+        if not (k and len(k) >= 21):
+            k = _k_ths(code, n)
+            src = '同花顺'
+    if k and len(k) >= 21:
+        SRC_STAT[src] = SRC_STAT.get(src, 0) + 1
     if k and len(k) >= 21 and os.environ.get('YAO_CACHE'):
         try:
             os.makedirs(KCACHE, exist_ok=True)
@@ -442,6 +640,7 @@ def run(date=None):
 
     rows = []
     kfail = []
+    tasks = []
     for src, lst in (('zt', zt), ('zb', zb)):
         for x in lst:
             code = x.get('c') or ''
@@ -450,6 +649,16 @@ def run(date=None):
             tags = [t.get('name') for t in ((concept.get(code) or {}).get('tags') or [])][:6]
             k = kline(code)
             time.sleep(0.4)      # 腾讯/东财都对连续请求敏感，慢一点更稳
+            tasks.append((src, x, tags, k, code))
+
+    # 🚨 当日 K 必须在 judge 之前补齐：judge 的每一条判据都取 k[-1]，
+    #    末根停在昨天就等于拿昨天的量能去判今天的板（量比、炸板、放量假信号全错）。
+    #    同花顺兜底时这是常态，所以补根不能省。
+    fixed = _fill_today([(c, k) for _, _, _, k, c in tasks], d)
+    if fixed:
+        print('[yao] 快照补当日 K：%d 只' % fixed)
+
+    for src, x, tags, k, code in tasks:
             j = judge(x, tags, k, d, src)
             base = {
                 'c': code, 'n': x.get('n') or '', 'ind': x.get('hybk') or '',
@@ -512,6 +721,8 @@ def run(date=None):
         'window': {'days': W, 'gene_up': GENE_UP, 'gene_zt': GENE_ZT,
                    'kn': KN, 'skip': SKIP},
         'kfail': kfail,
+        'ksrc': SRC_STAT,          # 各数据源各喂了多少只（诊断用，页面也显示）
+        'kfixed': fixed,           # 靠快照补当日 K 的只数
         'stat': {
             'zt': len(zt), 'zb': len(zb), 'rows': len(rows),
             'scored': cnt(lambda r: r.get('score') is not None),
@@ -532,12 +743,15 @@ def run(date=None):
         'rows': rows,
     }
     os.makedirs(os.path.join(OUT, d), exist_ok=True)
-    p = os.path.join(OUT, d, 'yao.json')
+    tag = os.environ.get('YAO_TAG')
+    p = os.path.join(OUT, d, 'yao%s.json' % (('_' + tag) if tag else ''))
     json.dump(out, open(p, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     s = out['stat']
     print('[yao] %s 写入 yao.json：涨停 %d／炸板 %d' % (d, len(zt), len(zb)))
     print('   妖相足 %d／观察 %d／已在主升 %d／只是涨停 %d／不合格 %d'
           % (s['hot'], s['watch'], s['rising'], s['plain'], s['bad']))
+    print('   K 线来源 %s；快照补当日 %d 只'
+          % ('、'.join('%s %d' % (k, v) for k, v in SRC_STAT.items()) or '—', fixed))
     print('   炸板：分歧 %d／天量换手 %d／弱分歧 %d／出货 %d'
           % (s['z_div'], s['z_mid'], s['z_weak'], s['z_out']))
     return p
