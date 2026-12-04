@@ -133,8 +133,10 @@ def build_timeline(zt):
         sub = [r for r in rows_all if lo < r['_fbt'] <= hi] if lo else \
               [r for r in rows_all if r['_fbt'] <= hi]
         sub.sort(key=lambda r: (-r['lb'], -r['fund']))
-        # 每段最多 4 条，但最高板必留
-        top = sub[:4]
+        # 🚨 2026-12-04 用户定：说几只就列几只。
+        #    原来只留前 4 只（最高板必留），结果「本段 12 只」下面挂 4 个名字，
+        #    另外 8 只看不见——复盘时想知道「这一段到底谁在带队」就没法查。
+        top = sub
         segs.append({
             'seg': name, 'hint': hint, 'n': len(sub),
             'maxlb': max([r['lb'] for r in sub]) if sub else 0,
