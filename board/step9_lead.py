@@ -90,8 +90,9 @@ def seg_read(seg_name, rows, all_rows):
                        '这是尾盘另起一个新方向，不是老方向的修复回封'
                        % (n, len(clean), top_ind))
         elif reopen:
-            out.append('收盘前 %d 只里 %d 只是炸过再回封，属于分歧之后的修复'
-                       % (n, len(reopen)))
+            # 🚨 说几只就列几只：原来只给「6 只里 4 只」两个数字，看不到是哪 6 只
+            out.append('收盘前封板 %d 只（%s），其中 %d 只是炸过再回封，属于分歧之后的修复'
+                       % (n, '、'.join(r['n'] for r in rows), len(reopen)))
         else:
             out.append('收盘前只补了 %d 只，尾盘没有新方向' % n)
     return '；'.join(out)
