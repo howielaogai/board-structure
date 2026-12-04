@@ -2,43 +2,46 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>竞价确认线 20261202</title><style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:#0c0e12;color:#dfe4ea;font:14px/1.6 "Microsoft YaHei",system-ui,sans-serif;padding:18px 22px 34px}
-.top{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;padding-bottom:11px;border-bottom:1px solid #232833}
-.top h1{font-size:17px;font-weight:600}
-.top .kv{font-size:12.5px;color:#6b7787}
-.top .kv b{color:#dfe4ea}
-.card{background:#12151b;border:1px solid #202530;border-radius:8px;padding:12px 14px;margin-top:12px}
-.card h2{font-size:13px;font-weight:600;color:#aab4c3;letter-spacing:.6px;margin-bottom:10px}
-.card h2 em{font-style:normal;margin-left:8px;font-size:12.5px;color:#e8a33d}
+/* 🚨 2026-12-04 与看板页统一浅色：两页共用同一条导航条，
+   一个浅底一个深底，来回切换像两个站。规格照抄 .mn/.ya/.ld/.sd：
+   白卡 + 1px #E3E5EA + 12px 圆角 + 15px 标题 + 标题下细线。 */
+body{background:#F1F3F6;color:#1A1D24;font:14px/1.6 "Microsoft YaHei",system-ui,sans-serif;padding:18px 22px 34px}
+.top{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;padding:0 0 11px 11px;margin-bottom:14px;border-bottom:1px solid #DFE3EA;border-left:3px solid #F07A3C}
+.top h1{font-size:16px;font-weight:600;color:#1A1D24}
+.top .kv{font-size:12.5px;color:#7C8494}
+.top .kv b{color:#1A1D24}
+.card{background:#fff;border:1px solid #E3E5EA;border-radius:12px;padding:13px 15px 14px;margin-top:16px}
+.card h2{font-size:15px;font-weight:600;color:#1A1D24;letter-spacing:0;margin:0 0 11px;padding-bottom:9px;border-bottom:1px solid #EEF0F4}
+.card h2 em{font-style:normal;margin-left:8px;font-size:12px;color:#e8a33d}
 .hero{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
 @media(max-width:820px){.hero{grid-template-columns:repeat(2,1fr)}}
-.h{background:#0e1116;border:1px solid #1c212b;border-radius:7px;padding:10px 12px}
-.h .k{font-size:11.5px;color:#6b7787}
-.h .v{font-size:22px;font-weight:700;margin-top:1px;font-variant-numeric:tabular-nums}
-.h .s{font-size:11px;color:#6b7787;margin-top:1px}
+.h{background:#F7F8FA;border:1px solid #EEF0F4;border-radius:8px;padding:10px 12px}
+.h .k{font-size:11.5px;color:#8A909C}
+.h .v{font-size:22px;font-weight:700;margin-top:1px;font-variant-numeric:tabular-nums;color:#1A1D24}
+.h .s{font-size:11px;color:#8A909C;margin-top:1px}
 .bars{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;align-items:end;padding:2px 4px 0}
 .bwrap{text-align:center}
-.bnum{font-size:12px;color:#9aa5b4;height:17px;line-height:17px}
-.bbar{height:104px;display:flex;align-items:flex-end;justify-content:center;border-bottom:1px solid #1c212b}
+.bnum{font-size:12px;color:#3A4150;height:17px;line-height:17px}
+.bbar{height:104px;display:flex;align-items:flex-end;justify-content:center;border-bottom:1px solid #E3E5EA}
 .bbar i{display:block;width:58%;border-radius:3px 3px 0 0}
-.blab{font-size:11px;color:#6b7787;margin-top:4px}
+.blab{font-size:11px;color:#8A909C;margin-top:4px}
 .pt{width:100%;border-collapse:collapse;font-size:12.5px;table-layout:fixed}
-.pt th{text-align:left;font-size:11px;color:#6b7787;font-weight:400;padding:0 0 6px;border:0}
-.pt td{padding:5px 10px 5px 0;border-bottom:1px dashed #1c212b;white-space:nowrap;width:50%}
+.pt th{text-align:left;font-size:11px;color:#8A909C;font-weight:400;padding:0 0 6px;border:0}
+.pt td{padding:5px 10px 5px 0;border-bottom:1px dashed #EEF0F4;white-space:nowrap;width:50%}
 .pt tr:last-child td{border:0}
 @media(max-width:820px){.two{grid-template-columns:1fr}}
-.r{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px dashed #1c212b;font-size:12.5px;min-height:27px;line-height:17px}
+.r{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px dashed #EEF0F4;font-size:12.5px;min-height:27px;line-height:17px}
 .r:last-child{border:0}
-.rn{font-weight:600;min-width:70px}
-.rc{color:#6b7787;font-size:11.5px}
+.rn{font-weight:600;min-width:70px;color:#1A1D24}
+.rc{color:#8A909C;font-size:11.5px}
 .rp{min-width:58px;font-variant-numeric:tabular-nums;font-weight:600}
-.rl{color:#e8b64d;font-size:11.5px;margin-left:auto}
+.rl{color:#B45309;font-size:11.5px;margin-left:auto}
 .pg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.p{background:#0e1116;border:1px solid #1c212b;border-radius:6px;padding:8px 10px}
-.pk{font-size:11px;color:#6b7787}
-.pv{font-size:15px;font-weight:600;margin-top:2px}
-.pn{font-size:11.5px;color:#4e5867;margin-top:8px}
-.foot{margin-top:16px;font-size:11px;color:#4e5867;border-top:1px solid #1e2430;padding-top:9px;line-height:1.8}
+.p{background:#F7F8FA;border:1px solid #EEF0F4;border-radius:8px;padding:8px 10px}
+.pk{font-size:11px;color:#8A909C}
+.pv{font-size:15px;font-weight:600;margin-top:2px;color:#1A1D24}
+.pn{font-size:11.5px;color:#B0B6C0;margin-top:8px}
+.foot{margin-top:16px;font-size:11px;color:#8A909C;border-top:1px solid #E3E5EA;padding-top:9px;line-height:1.8}
 </style><style>
 .snav{position:sticky;top:0;z-index:9999;display:flex;align-items:center;gap:12px;flex-wrap:wrap;
 margin:-18px -22px 14px;padding:9px 18px;background:#11141a;border-bottom:1px solid #232833;
@@ -106,7 +109,7 @@ document.addEventListener('DOMContentLoaded',function(){
   });
 });
 </script>
-</head><body><div class="snav"><span class="snav-t">盘面结构看板</span><select onchange="if(this.value)location.href=this.value"><option value="a_20261204.html">12-04 周五</option><option value="a_20261203.html">12-03 周四</option><option value="a_20261202.html" selected>12-02 周三</option><option value="a_20261201.html">12-01 周二</option></select><span class="snav-a"><a href="b_20261202.html">复盘看板</a><a class="on" href="javascript:;">竞价确认线</a><a class="snav-rf" href="https://github.com/howielaogai/board-structure/issues/new?title=refresh-auction&body=%E7%82%B9%E4%B8%8B%E6%96%B9%E7%BB%BF%E8%89%B2%20Submit%20%E6%8F%90%E4%BA%A4%E5%90%8E%EF%BC%8CGitHub%20%E4%BC%9A%E8%87%AA%E5%8A%A8%E9%87%8D%E5%BB%BA%E7%AB%9E%E4%BB%B7%E7%A1%AE%E8%AE%A4%E7%BA%BF%EF%BC%8C%E7%BA%A6%201%20%E5%88%86%E9%92%9F%E5%90%8E%E5%9B%9E%E5%88%B0%E9%A1%B5%E9%9D%A2%E5%8D%B3%E5%8F%AF%E7%9C%8B%E5%88%B0%E6%9C%80%E6%96%B0%E6%95%B0%E6%8D%AE%E3%80%82%EF%BC%88%E6%9C%AC%E6%8C%89%E9%92%AE%E5%8F%AA%E5%9C%A8%E4%BD%A0%E4%B8%BB%E5%8A%A8%E7%82%B9%E5%87%BB%E6%97%B6%E6%B6%88%E8%80%97%E4%B8%80%E6%AC%A1%E8%BF%90%E8%A1%8C%EF%BC%8C%E4%B8%8D%E4%BE%9D%E8%B5%96%E4%BB%BB%E4%BD%95%E5%AE%9A%E6%97%B6%E5%99%A8%EF%BC%89" target="_blank" rel="noopener" onclick="rfWait()">⟳ 立即更新</a></span><span class="snav-rf-w" id="rfw">已打开 GitHub，点绿色 Submit 提交后<span id="rfws"> 等待更新… 80 秒后自动刷新</span></span><span class="snav-at">数据 12-02 · 抓取于 12-04 21:35</span></div>
+</head><body><div class="snav"><span class="snav-t">盘面结构看板</span><select onchange="if(this.value)location.href=this.value"><option value="a_20261204.html">12-04 周五</option><option value="a_20261203.html">12-03 周四</option><option value="a_20261202.html" selected>12-02 周三</option><option value="a_20261201.html">12-01 周二</option></select><span class="snav-a"><a href="b_20261202.html">复盘看板</a><a class="on" href="javascript:;">竞价确认线</a><a class="snav-rf" href="https://github.com/howielaogai/board-structure/issues/new?title=refresh-auction&body=%E7%82%B9%E4%B8%8B%E6%96%B9%E7%BB%BF%E8%89%B2%20Submit%20%E6%8F%90%E4%BA%A4%E5%90%8E%EF%BC%8CGitHub%20%E4%BC%9A%E8%87%AA%E5%8A%A8%E9%87%8D%E5%BB%BA%E7%AB%9E%E4%BB%B7%E7%A1%AE%E8%AE%A4%E7%BA%BF%EF%BC%8C%E7%BA%A6%201%20%E5%88%86%E9%92%9F%E5%90%8E%E5%9B%9E%E5%88%B0%E9%A1%B5%E9%9D%A2%E5%8D%B3%E5%8F%AF%E7%9C%8B%E5%88%B0%E6%9C%80%E6%96%B0%E6%95%B0%E6%8D%AE%E3%80%82%EF%BC%88%E6%9C%AC%E6%8C%89%E9%92%AE%E5%8F%AA%E5%9C%A8%E4%BD%A0%E4%B8%BB%E5%8A%A8%E7%82%B9%E5%87%BB%E6%97%B6%E6%B6%88%E8%80%97%E4%B8%80%E6%AC%A1%E8%BF%90%E8%A1%8C%EF%BC%8C%E4%B8%8D%E4%BE%9D%E8%B5%96%E4%BB%BB%E4%BD%95%E5%AE%9A%E6%97%B6%E5%99%A8%EF%BC%89" target="_blank" rel="noopener" onclick="rfWait()">⟳ 立即更新</a></span><span class="snav-rf-w" id="rfw">已打开 GitHub，点绿色 Submit 提交后<span id="rfws"> 等待更新… 80 秒后自动刷新</span></span><span class="snav-at">数据 12-02 · 抓取于 12-04 21:43</span></div>
 <div class="top">
   <h1>20261202 竞价确认线</h1>
   <span class="kv">针对 <b>20261201</b> 的 <b>65</b> 只涨停股</span>
@@ -129,7 +132,7 @@ document.addEventListener('DOMContentLoaded',function(){
 
 <div class="card"><h2>个股两极<em>竞价最强与最弱</em></h2>
   <table class="pt"><thead><tr><th>最强 5 只</th><th>最弱 5 只</th></tr></thead>
-    <tbody><tr><td><b style="min-width:64px;display:inline-block">黑芝麻</b><span style="color:#6b7787;font-size:11.5px;margin-left:2px">000716</span><span style="color:#e04a52;font-weight:600;margin-left:8px">+10.08%</span><span style="color:#e8b64d;font-size:11.5px;margin-left:8px">2板</span></td><td><b style="min-width:64px;display:inline-block">星光股份</b><span style="color:#6b7787;font-size:11.5px;margin-left:2px">002076</span><span style="color:#21b26b;font-weight:600;margin-left:8px">-5.43%</span><span style="color:#e8b64d;font-size:11.5px;margin-left:8px">1板</span></td></tr><tr><td><b style="min-width:64px;display:inline-block">常山北明</b><span style="color:#6b7787;font-size:11.5px;margin-left:2px">000158</span><span style="color:#e04a52;font-weight:600;margin-left:8px">+10.01%</span><span style="color:#e8b64d;font-size:11.5px;margin-left:8px">4板</span></td><td><b style="min-width:64px;display:inline-block">皇台酒业</b><span style="color:#6b7787;font-size:11.5px;margin-left:2px">000995</span><span style="color:#21b26b;font-weight:600;margin-left:8px">-5.38%</span><span style="color:#e8b64d;font-size:11.5px;margin-left:8px">1板</span></td></tr><tr><td><b style="min-width:64px;display:inline-block">安邦护卫</b><span style="color:#6b7787;font-size:11.5px;margin-left:2px">603373</span><span style="color:#e04a52;font-weight:600;margin-left:8px">+10.01%</span><span style="color:#e8b64d;font-size:11.5px;margin-left:8px">4板</span></td><td><b style="min-width:64px;display:inline-block">飞亚达</b><span style="color:#6b7787;font-size:11.5px;margin-left:2px">000026</span><span style="color:#21b26b;font-weight:600;margin-left:8px">-5.18%</span><span style="color:#e8b64d;font-size:11.5px;margin-left:8px">3板</span></td></tr><tr><td><b style="min-width:64px;display:inline-block">天创股份</b><span style="color:#6b7787;font-size:11.5px;margin-left:2px">603608</span><span style="color:#e04a52;font-weight:600;margin-left:8px">+9.99%</span><span style="color:#e8b64d;font-size:11.5px;margin-left:8px">3板</span></td><td><b style="min-width:64px;display:inline-block">莱茵生物</b><span style="color:#6b7787;font-size:11.5px;margin-left:2px">002166</span><span style="color:#21b26b;font-weight:600;margin-left:8px">-4.98%</span><span style="color:#e8b64d;font-size:11.5px;margin-left:8px">1板</span></td></tr><tr><td><b style="min-width:64px;display:inline-block">信隆健康</b><span style="color:#6b7787;font-size:11.5px;margin-left:2px">002105</span><span style="color:#e04a52;font-weight:600;margin-left:8px">+9.94%</span><span style="color:#e8b64d;font-size:11.5px;margin-left:8px">1板</span></td><td><b style="min-width:64px;display:inline-block">蔚蓝生物</b><span style="color:#6b7787;font-size:11.5px;margin-left:2px">603739</span><span style="color:#21b26b;font-weight:600;margin-left:8px">-4.73%</span><span style="color:#e8b64d;font-size:11.5px;margin-left:8px">3板</span></td></tr></tbody></table>
+    <tbody><tr><td><b style="min-width:64px;display:inline-block">黑芝麻</b><span style="color:#8A909C;font-size:11.5px;margin-left:2px">000716</span><span style="color:#e04a52;font-weight:600;margin-left:8px">+10.08%</span><span style="color:#B45309;font-size:11.5px;margin-left:8px">2板</span></td><td><b style="min-width:64px;display:inline-block">星光股份</b><span style="color:#8A909C;font-size:11.5px;margin-left:2px">002076</span><span style="color:#21b26b;font-weight:600;margin-left:8px">-5.43%</span><span style="color:#B45309;font-size:11.5px;margin-left:8px">1板</span></td></tr><tr><td><b style="min-width:64px;display:inline-block">常山北明</b><span style="color:#8A909C;font-size:11.5px;margin-left:2px">000158</span><span style="color:#e04a52;font-weight:600;margin-left:8px">+10.01%</span><span style="color:#B45309;font-size:11.5px;margin-left:8px">4板</span></td><td><b style="min-width:64px;display:inline-block">皇台酒业</b><span style="color:#8A909C;font-size:11.5px;margin-left:2px">000995</span><span style="color:#21b26b;font-weight:600;margin-left:8px">-5.38%</span><span style="color:#B45309;font-size:11.5px;margin-left:8px">1板</span></td></tr><tr><td><b style="min-width:64px;display:inline-block">安邦护卫</b><span style="color:#8A909C;font-size:11.5px;margin-left:2px">603373</span><span style="color:#e04a52;font-weight:600;margin-left:8px">+10.01%</span><span style="color:#B45309;font-size:11.5px;margin-left:8px">4板</span></td><td><b style="min-width:64px;display:inline-block">飞亚达</b><span style="color:#8A909C;font-size:11.5px;margin-left:2px">000026</span><span style="color:#21b26b;font-weight:600;margin-left:8px">-5.18%</span><span style="color:#B45309;font-size:11.5px;margin-left:8px">3板</span></td></tr><tr><td><b style="min-width:64px;display:inline-block">天创股份</b><span style="color:#8A909C;font-size:11.5px;margin-left:2px">603608</span><span style="color:#e04a52;font-weight:600;margin-left:8px">+9.99%</span><span style="color:#B45309;font-size:11.5px;margin-left:8px">3板</span></td><td><b style="min-width:64px;display:inline-block">莱茵生物</b><span style="color:#8A909C;font-size:11.5px;margin-left:2px">002166</span><span style="color:#21b26b;font-weight:600;margin-left:8px">-4.98%</span><span style="color:#B45309;font-size:11.5px;margin-left:8px">1板</span></td></tr><tr><td><b style="min-width:64px;display:inline-block">信隆健康</b><span style="color:#8A909C;font-size:11.5px;margin-left:2px">002105</span><span style="color:#e04a52;font-weight:600;margin-left:8px">+9.94%</span><span style="color:#B45309;font-size:11.5px;margin-left:8px">1板</span></td><td><b style="min-width:64px;display:inline-block">蔚蓝生物</b><span style="color:#8A909C;font-size:11.5px;margin-left:2px">603739</span><span style="color:#21b26b;font-weight:600;margin-left:8px">-4.73%</span><span style="color:#B45309;font-size:11.5px;margin-left:8px">3板</span></td></tr></tbody></table>
 </div>
 <div class="card"><h2>昨日看板给出的预测<em>收盘后验收</em></h2><div class="pg"><div class="p"><div class="pk">次日涨停家数</div><div class="pv">中位 57 家</div></div><div class="p"><div class="pk">缩水概率</div><div class="pv">55.7%</div></div><div class="p"><div class="pk">今日涨停基数</div><div class="pv">65 家</div></div></div><div class="pn">收盘后跑 step6_verify.py 即可逐条对答案。</div></div>
 
