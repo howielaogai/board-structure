@@ -11,9 +11,11 @@ import html
 
 CAT_TONE = {
     'old': ('#B45309', '#FEF4E6', '高位'),
+    # 新周期两块同族不同深浅：一个是启动、一个是扩散，同属「钱在进场」，
+    # 用两个完全不同的颜色会让人误读成两类性质。
     'new': ('#B42318', '#FEF0EC', '进攻'),
+    'seed': ('#C2410C', '#FEF3EC', '扩散'),
     'rebound': ('#185FA5', '#E9F2FB', '修复'),
-    'seed': ('#185FA5', '#E9F2FB', '起步'),
     'solo': ('#5A6270', '#F1F3F6', '孤立'),
     'unclear': ('#5A6270', '#F1F3F6', '两可'),
 }
@@ -44,6 +46,7 @@ CSS = """
 .sd-cd{font-size:11px;color:#A0A6B2;font-variant-numeric:tabular-nums}
 .sd-lb{font-size:11px;font-weight:600;padding:1px 6px;border-radius:4px;background:#FEF0EC;color:#B42318;white-space:nowrap}
 .sd-th{font-size:11px;padding:1px 6px;border-radius:4px;background:#F1F3F6;color:#5A6270}
+.sd-ind{font-size:11px;padding:1px 6px;border-radius:4px;background:#EAF0F7;color:#3D5978}
 .sd-cf{font-size:11px;padding:1px 5px;border-radius:4px;white-space:nowrap;margin-left:auto}
 .sd-s2{margin-top:3px;font-size:11.5px;line-height:1.6;color:#6B7384;word-break:break-word}
 .sd-hit{margin-top:3px;font-size:11px;line-height:1.5;color:#185FA5;word-break:break-word}
@@ -70,6 +73,31 @@ def esc(s):
     return html.escape(str(s or ''), quote=False)
 
 
+# 🚨 东财 hybk（行业）字段限 4 个字，「计算机设备」存成「计算机设」。
+#    页面直接显示会像打错字，这里在显示层补全——不改 sides.json，数据保持原样。
+#    只收已经确认会被截断的；将来出现新的截断，漏补也只是显示成简称，不至于报错。
+IND_FIX = {
+    '计算机设': '计算机设备',
+    '光学光电': '光学光电子',
+    '房地产开': '房地产开发',
+    '农产品加': '农产品加工',
+    '汽车零部': '汽车零部件',
+}
+IND_SUFFIX = ('Ⅱ', 'Ⅲ')
+
+
+def ind_name(s):
+    """行业显示名：补全 4 字截断，去掉东财的二级行业标号 Ⅱ/Ⅲ"""
+    t = (s or '').strip()
+    if not t:
+        return ''
+    t = IND_FIX.get(t, t)
+    for suf in IND_SUFFIX:
+        if t.endswith(suf) and len(t) > len(suf):
+            t = t[:-len(suf)]
+    return t
+
+
 def stock_html(r):
     tone = CAT_TONE.get(r.get('cat'), CAT_TONE['unclear'])
     mark, ccol, cbg = CONF_MARK.get(r.get('conf'), CONF_MARK['mid'])
@@ -80,6 +108,10 @@ def stock_html(r):
         '<span class="sd-nm">%s</span>' % esc(r.get('n')),
         '<span class="sd-cd">%s</span>' % esc(r.get('c')),
         '<span class="sd-lb">%d板</span>' % int(r.get('lb') or 1),
+        # 🚨 2026-12-04 用户要「个股名字和所属板块、概念」：
+        #    原来只挂了概念标签（theme），所属板块（东财行业 hybk）一直存在数据里
+        #    却没显示，看盘时还得自己去查这只票是干什么的。
+        '<span class="sd-ind">%s</span>' % esc(ind_name(r.get('ind')) or '板块未知'),
         '<span class="sd-th">%s</span>' % esc(r.get('theme') or '无概念标签'),
         '<span class="sd-cf" style="color:%s;background:%s">%s %s</span>'
         % (ccol, cbg, mark, '高置信' if r.get('conf') == 'high' else '中'),
@@ -108,14 +140,26 @@ def sides_html(data):
     if not data or not data.get('groups'):
         return ''
     st = data.get('stat') or {}
+    # 🚨 2026-12-04：按分类统计要写全四个数，包括 0 的。
+    #    空组不渲染（没内容不该占屏），但摘要里必须交代「今天是 0，不是漏了」——
+    #    否则打开页面只看到新周期，会以为老周期和超跌那两段没抓。
+    cat_n = {}
+    for g in data.get('groups') or []:
+        cat_n[g['cat']] = cat_n.get(g['cat'], 0) + (g.get('n') or 0)
+    n_old = cat_n.get('old', 0)
+    n_new = cat_n.get('new', 0) + cat_n.get('seed', 0)
+    n_reb = cat_n.get('rebound', 0)
+    n_solo = cat_n.get('solo', 0) + cat_n.get('unclear', 0)
     bar = (
         '<div class="sd-bar">'
         '<span class="sd-pill">涨停 <b>%d</b> 只</span>'
-        '<span class="sd-pill">高置信 <b>%d</b></span>'
-        '<span class="sd-pill">中等 <b>%d</b></span>'
+        '<span class="sd-pill">老周期 <b>%d</b></span>'
+        '<span class="sd-pill">新周期 <b>%d</b></span>'
+        '<span class="sd-pill">超跌 <b>%d</b></span>'
+        '<span class="sd-pill">哪个都不是 <b>%d</b></span>'
         '<span class="sd-pill">待核对 <b>%d</b></span>'
         '</div>'
-        % (st.get('zt') or 0, st.get('high') or 0, st.get('mid') or 0,
+        % (st.get('zt') or 0, n_old, n_new, n_reb, n_solo,
            len(data.get('checks') or []))
     )
 
@@ -158,17 +202,22 @@ def sides_html(data):
                % (len(checks), ''.join(rows)))
 
     foot = (
-        '<p class="sd-f">归类口径写死在 step10_sides.py：'
-        '老周期抱团＝连板≥4；新周期核心＝连板 2至3 且同题材首板≥2（同题材若有高 2 档以上的龙头，'
-        '则判为未定型的中位跟风）；超跌反弹＝首板＋无梯队＋20 日跌幅≤-15%。'
-        '梯队用东财概念标签聚合，题材只用来度量梯队、不单独下结论。'
-        '催化取自当日财联社快讯原文，泛盘面复述类（收评/午评/连板股分析）已剔除。</p>'
+        '<p class="sd-f">归类按「钱在哪」分三段：'
+        '<b>老周期</b>＝连板≥4，钱还在老方向里抱团；'
+        '<b>新周期</b>＝连板 2至3 且同题材有首板跟进（核心启动），'
+        '或首板但同题材≥3 家一起涨（首板扩散）——扩散是启动的延伸，两块挨着放；'
+        '<b>超跌</b>＝首板＋无梯队＋20 日跌幅≤-15%，是跌下来的反弹。'
+        '既不是新周期、也不是老周期、又没跌够的孤立首板，单列「哪个都不是」，'
+        '不硬塞进三类——硬分就会把一日游说成新方向。'
+        '每只票后面跟两个标签：<b>蓝底＝所属板块</b>（东财行业），<b>灰底＝概念标签</b>。'
+        '题材只用来度量梯队，不单独下结论；催化取自当日财联社快讯原文，'
+        '泛盘面复述类（收评/午评/连板股分析）已剔除。</p>'
     )
 
     return (
         '<div class="sd">'
         '<div class="sd-h"><h2>资金在哪一段：老周期／新周期／超跌</h2>'
-        '<span>逐股归类 · 机器初判 · 吃不准的已标出</span></div>'
+        '<span>逐股归类 · 名字后面是所属板块与概念 · 吃不准的已标出</span></div>'
         '%s%s%s%s</div>' % (bar, ''.join(body), chk, foot)
     )
 
