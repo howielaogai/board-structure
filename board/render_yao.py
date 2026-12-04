@@ -18,9 +18,9 @@
 import html
 
 TONE = {
-    'hot': ('#B42318', '#FEF0EC'),
-    'warm': ('#B45309', '#FEF4E6'),
-    'cold': ('#5A6270', '#F1F3F6'),
+    'hot': ('#F0564F', '#2E1A1C'),
+    'warm': ('#E8B44A', '#2B2216'),
+    'cold': ('#A9B3C1', '#1D222B'),
 }
 
 # 🚨 类名必须带 ya- 前缀。2026-12-04 踩过两次撞名：
@@ -36,86 +36,86 @@ POS_CLS = {
 }
 
 CSS = """
-.ya{margin:0 0 16px;border:1px solid #E3E5EA;border-radius:12px;background:#fff;overflow:hidden}
-.ya-h{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;padding:13px 15px 10px;border-bottom:1px solid #EEF0F4}
-.ya-h h2{margin:0;font-size:15px;font-weight:600;color:#1A1D24}
-.ya-h span{font-size:12px;color:#8A909C}
-.ya-b{display:flex;flex-wrap:wrap;gap:6px;padding:9px 15px;background:#FAFBFC;border-bottom:1px solid #EEF0F4}
-.ya-b .p{font-size:11.5px;padding:2px 8px;border-radius:20px;background:#fff;border:1px solid #E3E5EA;color:#5A6270}
-.ya-b .p b{color:#1A1D24}
-.ya-b .p.on{background:#FEF0EC;border-color:#F6D6CE}
-.ya-b .p.on b{color:#B42318}
-.ya-note{padding:9px 15px;background:#FFFBF5;border-bottom:1px solid #F2E7D5;
-font-size:11.5px;line-height:1.75;color:#7A5B2E}
-.ya-note b{color:#8A5A18}
+.ya{margin:0 0 16px;border:1px solid #232833;border-radius:12px;background:#141821;overflow:hidden}
+.ya-h{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;padding:13px 15px 10px;border-bottom:1px solid #232833}
+.ya-h h2{margin:0;font-size:15px;font-weight:600;color:#E6EAEF}
+.ya-h span{font-size:12px;color:#7C8798}
+.ya-b{display:flex;flex-wrap:wrap;gap:6px;padding:9px 15px;background:#151A22;border-bottom:1px solid #232833}
+.ya-b .p{font-size:11.5px;padding:2px 8px;border-radius:20px;background:#141821;border:1px solid #232833;color:#A9B3C1}
+.ya-b .p b{color:#E6EAEF}
+.ya-b .p.on{background:#2E1A1C;border-color:#3A2622}
+.ya-b .p.on b{color:#F0564F}
+.ya-note{padding:9px 15px;background:#191610;border-bottom:1px solid #3A3122;
+font-size:11.5px;line-height:1.75;color:#C6A574}
+.ya-note b{color:#DDAE58}
 .ya-note2{padding:0}
 .ya-note2 details{padding:9px 15px}
-.ya-note2 summary{cursor:pointer;font-size:11.5px;font-weight:600;color:#8A5A18;list-style:none;line-height:1.7}
+.ya-note2 summary{cursor:pointer;font-size:11.5px;font-weight:600;color:#DDAE58;list-style:none;line-height:1.7}
 .ya-note2 summary::-webkit-details-marker{display:none}
 .ya-note2 summary:before{content:"▸ ";color:#C08A3E}
 .ya-note2 details[open] summary:before{content:"▾ "}
-.ya-nb{margin-top:8px;font-size:11.5px;line-height:1.78;color:#7A5B2E}
-.ya-note .k{display:inline-block;font-weight:600;color:#8A5A18;margin-right:3px}
+.ya-nb{margin-top:8px;font-size:11.5px;line-height:1.78;color:#C6A574}
+.ya-note .k{display:inline-block;font-weight:600;color:#DDAE58;margin-right:3px}
 .ya-sec{padding:11px 15px 12px}
-.ya-sec+.ya-sec{border-top:1px solid #F0F2F5}
+.ya-sec+.ya-sec{border-top:1px solid #1C222C}
 .ya-sh{display:flex;align-items:baseline;gap:7px;margin-bottom:8px;flex-wrap:wrap}
-.ya-sh b{font-size:13px;font-weight:600;color:#1A1D24;white-space:nowrap}
-.ya-sh i{font-style:normal;font-size:11px;color:#8A909C;line-height:1.6}
-.ya-card{border:1px solid #F2D9CE;border-radius:9px;background:#FFFCFA;padding:10px 11px}
+.ya-sh b{font-size:13px;font-weight:600;color:#E6EAEF;white-space:nowrap}
+.ya-sh i{font-style:normal;font-size:11px;color:#7C8798;line-height:1.6}
+.ya-card{border:1px solid #3A2622;border-radius:9px;background:#1A1414;padding:10px 11px}
 .ya-card+.ya-card{margin-top:8px}
 .ya-t{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap}
-.ya-nm{font-size:14px;font-weight:600;color:#1A1D24}
-.ya-cd{font-size:11px;color:#A0A6B2;font-variant-numeric:tabular-nums}
+.ya-nm{font-size:14px;font-weight:600;color:#E6EAEF}
+.ya-cd{font-size:11px;color:#78839A;font-variant-numeric:tabular-nums}
 .ya-st{font-size:11px;font-weight:600;padding:1px 7px;border-radius:4px;white-space:nowrap;
-background:#FEF0EC;color:#B42318}
-.ya-st.warm{background:#FEF4E6;color:#B45309}
-.ya-st.cold{background:#F1F3F6;color:#5A6270}
-.ya-px{margin-left:auto;font-size:13px;font-weight:600;color:#B42318;font-variant-numeric:tabular-nums}
-.ya-meta{margin-top:4px;font-size:11px;color:#8A909C;line-height:1.6}
-.ya-meta b{color:#5A6270;font-weight:600}
-.ya-cl{margin-top:8px;border-top:1px dashed #EDEFF3;padding-top:6px}
+background:#2E1A1C;color:#F0564F}
+.ya-st.warm{background:#2B2216;color:#E8B44A}
+.ya-st.cold{background:#1D222B;color:#A9B3C1}
+.ya-px{margin-left:auto;font-size:13px;font-weight:600;color:#F0564F;font-variant-numeric:tabular-nums}
+.ya-meta{margin-top:4px;font-size:11px;color:#7C8798;line-height:1.6}
+.ya-meta b{color:#A9B3C1;font-weight:600}
+.ya-cl{margin-top:8px;border-top:1px dashed #242B36;padding-top:6px}
 .ya-r{display:block;padding:2px 0 2px 22px;text-indent:-22px;font-size:11.5px;line-height:1.65}
 .ya-mk{display:inline-block;width:17px;height:17px;text-align:center;font-size:10px;font-weight:600;
 border:0;padding:0;border-radius:3px;margin-right:5px;text-indent:0;line-height:17px;vertical-align:-2px}
-.ya-r.ok .ya-mk{background:#FEF0EC;color:#B42318}
-.ya-r.no .ya-mk{background:#F1F3F6;color:#8A909C}
-.ya-r .k{font-weight:600;color:#1A1D24}
-.ya-r.no .k{color:#5A6270}
-.ya-r .v{color:#8A909C;font-size:11px;word-break:break-word}
-.ya-buy{margin-top:8px;padding:7px 9px;background:#F7F9FC;border:1px solid #E7ECF3;border-radius:7px;
-font-size:11.5px;line-height:1.7;color:#3C5675}
-.ya-buy b{color:#1F3A5F}
-.ya-row{display:flex;align-items:baseline;gap:6px;padding:5px 0;border-top:1px dashed #F0F2F5;
+.ya-r.ok .ya-mk{background:#2E1A1C;color:#F0564F}
+.ya-r.no .ya-mk{background:#1D222B;color:#7C8798}
+.ya-r .k{font-weight:600;color:#E6EAEF}
+.ya-r.no .k{color:#A9B3C1}
+.ya-r .v{color:#7C8798;font-size:11px;word-break:break-word}
+.ya-buy{margin-top:8px;padding:7px 9px;background:#171F2B;border:1px solid #263140;border-radius:7px;
+font-size:11.5px;line-height:1.7;color:#A7BDD8}
+.ya-buy b{color:#C2D6EC}
+.ya-row{display:flex;align-items:baseline;gap:6px;padding:5px 0;border-top:1px dashed #1C222C;
 font-size:11.5px;line-height:1.6;flex-wrap:wrap}
 .ya-row:first-of-type{border-top:0}
-.ya-row .n{font-weight:600;color:#1A1D24;font-size:12px;white-space:nowrap}
-.ya-row .c{color:#A0A6B2;font-variant-numeric:tabular-nums;font-size:11px}
-.ya-row .lb{color:#5A6270;background:#F5F6F8;border-radius:3px;padding:0 4px;font-size:10.5px}
+.ya-row .n{font-weight:600;color:#E6EAEF;font-size:12px;white-space:nowrap}
+.ya-row .c{color:#78839A;font-variant-numeric:tabular-nums;font-size:11px}
+.ya-row .lb{color:#A9B3C1;background:#1B2029;border-radius:3px;padding:0 4px;font-size:10.5px}
 .ya-row .pct{font-size:11px;font-weight:600;font-variant-numeric:tabular-nums}
 .ya-pos{font-size:10px;font-weight:600;padding:0 5px;border-radius:3px;white-space:nowrap;
 line-height:16px;display:inline-block}
-.ya-pos-rise{background:#FEF4E6;color:#B45309}
-.ya-pos-foot{background:#EAF2FB;color:#1C5FA8}
-.ya-pos-mid{background:#F1F3F6;color:#5A6270}
-.ya-pos-down{background:#F7F7F8;color:#A0A6B2}
-.ya-row .s{color:#B42318;font-weight:600;font-variant-numeric:tabular-nums;font-size:11px}
-.ya-row .s.warm{color:#B45309}
-.ya-row .s.cold{color:#8A909C;font-weight:500}
-.ya-row .mt{margin-left:auto;background:transparent;border:0;color:#8A909C;font-size:10.5px;text-align:right;max-width:54%;line-height:1.5}
-.ya-det{margin-top:9px;border-top:1px solid #F0F2F5;padding-top:8px}
-.ya-det summary{cursor:pointer;font-size:11.5px;color:#5A6270;font-weight:600;list-style:none}
+.ya-pos-rise{background:#2B2216;color:#E8B44A}
+.ya-pos-foot{background:#182635;color:#6FA8DC}
+.ya-pos-mid{background:#1D222B;color:#A9B3C1}
+.ya-pos-down{background:#1A1F27;color:#78839A}
+.ya-row .s{color:#F0564F;font-weight:600;font-variant-numeric:tabular-nums;font-size:11px}
+.ya-row .s.warm{color:#E8B44A}
+.ya-row .s.cold{color:#7C8798;font-weight:500}
+.ya-row .mt{margin-left:auto;background:transparent;border:0;color:#7C8798;font-size:10.5px;text-align:right;max-width:54%;line-height:1.5}
+.ya-det{margin-top:9px;border-top:1px solid #1C222C;padding-top:8px}
+.ya-det summary{cursor:pointer;font-size:11.5px;color:#A9B3C1;font-weight:600;list-style:none}
 .ya-det summary::-webkit-details-marker{display:none}
-.ya-det summary:before{content:"▸ ";color:#A0A6B2}
+.ya-det summary:before{content:"▸ ";color:#78839A}
 .ya-det[open] summary:before{content:"▾ "}
 .ya-fold summary{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap;line-height:1.7}
 .ya-rl{margin:7px 0 0;padding:0;list-style:none;counter-reset:rl}
-.ya-rl li{counter-increment:rl;position:relative;padding:5px 0 5px 22px;font-size:11.5px;line-height:1.7;color:#5A6270}
+.ya-rl li{counter-increment:rl;position:relative;padding:5px 0 5px 22px;font-size:11.5px;line-height:1.7;color:#A9B3C1}
 .ya-rl li:before{content:counter(rl);position:absolute;left:0;top:6px;width:16px;height:16px;
-border-radius:50%;background:#F1F3F6;color:#5A6270;font-size:10px;font-weight:600;
+border-radius:50%;background:#1D222B;color:#A9B3C1;font-size:10px;font-weight:600;
 text-align:center;line-height:16px}
-.ya-rl li b{color:#1A1D24}
-.ya-ft{padding:9px 15px 11px;font-size:10.5px;line-height:1.6;color:#A0A6B2;background:#FCFCFD;
-border-top:1px solid #F0F2F5}
+.ya-rl li b{color:#E6EAEF}
+.ya-ft{padding:9px 15px 11px;font-size:10.5px;line-height:1.6;color:#78839A;background:#0F1219;
+border-top:1px solid #1C222C}
 @media(max-width:640px){
  .ya-h h2{font-size:14px}
  .ya-sec{padding:10px 12px 11px}
@@ -244,7 +244,7 @@ def row(r, show_miss=True, note=None):
         '<span class="mt">%s</span>'
         '</div>'
         % (esc(r['n']), esc(r['c']), r.get('lb') or 1,
-           '#B42318' if (r.get('pct') or 0) >= 0 else '#0F7B3F',
+           '#F0564F' if (r.get('pct') or 0) >= 0 else '#3FD18B',
            r.get('pct') or 0, _pos(r), cls,
            score if score is not None else '—', esc(tail))
     )
@@ -253,8 +253,8 @@ def row(r, show_miss=True, note=None):
 def fold(title, sub, items, open_=False, extra=''):
     return (
         '<div class="ya-sec"><details class="ya-det ya-fold"%s>'
-        '<summary><b style="color:#1A1D24;font-size:13px">%s</b>'
-        '<i style="font-style:normal;color:#8A909C;font-size:11px">%s</i></summary>'
+        '<summary><b style="color:#E6EAEF;font-size:13px">%s</b>'
+        '<i style="font-style:normal;color:#7C8798;font-size:11px">%s</i></summary>'
         '<div style="margin-top:8px">%s%s</div></details></div>'
         % (' open' if open_ else '', title, esc(sub),
            ''.join(row(r) for r in items), extra)
@@ -350,8 +350,8 @@ def yao_html(data):
 
     kfail = data.get('kfail') or []
     if kfail:
-        note += ('<div class="ya-note" style="background:#FEF4F2;border-color:#F6D6CE;'
-                 'color:#9B2C1F"><b>注意：</b>本轮有 %d 只 K 线取不到，'
+        note += ('<div class="ya-note" style="background:#2B1A18;border-color:#3A2622;'
+                 'color:#F0564F"><b>注意：</b>本轮有 %d 只 K 线取不到，'
                  '这些票标注「数据不足」，没有做判断：%s</div>'
                  % (len(kfail), esc('、'.join(kfail[:8]))))
 
