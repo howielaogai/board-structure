@@ -416,6 +416,26 @@ def mine_for(d, latest=False):
         return ('', '')
 
 
+def yao_for(d, latest=False):
+    """抓妖板块（step12_yao.py 产出）。与 mine 同理：首页取最新一份。"""
+    f = None
+    if latest:
+        fs = sorted(glob.glob(os.path.join(OUT, '*', 'yao.json')))
+        f = fs[-1] if fs else None
+    else:
+        p = os.path.join(OUT, d, 'yao.json')
+        f = p if os.path.exists(p) else None
+    if not f:
+        return ('', '')
+    try:
+        sys.path.insert(0, BASE)
+        from render_yao import yao_html, css as yao_css
+        return (yao_html(json.load(open(f, encoding='utf-8'))), yao_css())
+    except Exception as e:
+        print('[yao] %s 渲染失败：%s' % (f, e))
+        return ('', '')
+
+
 def head_for(d, six, met, prev_n=None):
     try:
         sys.path.insert(0, BASE)
@@ -507,6 +527,7 @@ def main():
         if hb:
             lead_h, lead_c = lead_for(d)
             mine_h, mine_c = mine_for(d, latest=(d == latest))
+            yao_h, yao_c = yao_for(d, latest=(d == latest))
             met = read_metrics(d) or {}
             prev_n = None
             if i > 0:
@@ -514,8 +535,9 @@ def main():
             head_h, head_c = head_for(d, sixstep_data(d), met, prev_n)
             h = inject(os.path.join(OUT, d, 'board.html'), nav_html(rows, d, 'b'),
                        brief_for(d, cls_data if d == latest else None,
-                                 board_day=d) + head_h + mine_h + sixstep_for(d) + lead_h,
-                       lead_c + mine_c + head_c)
+                                 board_day=d) + head_h + mine_h + yao_h
+                       + sixstep_for(d) + lead_h,
+                       lead_c + mine_c + yao_c + head_c)
             if h:
                 p = os.path.join(SITE, 'b_%s.html' % d)
                 open(p, 'w', encoding='utf-8').write(h)
@@ -525,8 +547,8 @@ def main():
                     hi = inject(os.path.join(OUT, d, 'board.html'),
                                 nav_html(rows, d, 'b', is_index=True),
                                 brief_for(brief_day, cls_data, board_day=d)
-                                + head_h + mine_h + sixstep_for(d) + lead_h,
-                                lead_c + mine_c + head_c)
+                                + head_h + mine_h + yao_h + sixstep_for(d) + lead_h,
+                                lead_c + mine_c + yao_c + head_c)
                     open(os.path.join(SITE, 'index.html'), 'w',
                          encoding='utf-8').write(hi or h)
                     written.append('index.html')
