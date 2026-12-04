@@ -10,50 +10,50 @@
 import html
 
 CAT_TONE = {
-    'old': ('#B45309', '#FEF4E6', '高位'),
+    'old': ('#E8B44A', '#2B2216', '高位'),
     # 新周期两块同族不同深浅：一个是启动、一个是扩散，同属「钱在进场」，
     # 用两个完全不同的颜色会让人误读成两类性质。
-    'new': ('#B42318', '#FEF0EC', '进攻'),
-    'seed': ('#C2410C', '#FEF3EC', '扩散'),
-    'rebound': ('#185FA5', '#E9F2FB', '修复'),
-    'solo': ('#5A6270', '#F1F3F6', '孤立'),
-    'unclear': ('#5A6270', '#F1F3F6', '两可'),
+    'new': ('#F0564F', '#2E1A1C', '进攻'),
+    'seed': ('#F08A4B', '#2C2117', '扩散'),
+    'rebound': ('#6FA8DC', '#182635', '修复'),
+    'solo': ('#A9B3C1', '#1D222B', '孤立'),
+    'unclear': ('#A9B3C1', '#1D222B', '两可'),
 }
 
 CSS = """
-.sd{margin:0 0 16px;border:1px solid #E3E5EA;border-radius:12px;background:#fff;overflow:hidden}
-.sd-h{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;padding:13px 15px 10px;border-bottom:1px solid #EEF0F4}
-.sd-h h2{margin:0;font-size:15px;font-weight:600;color:#1A1D24}
-.sd-h span{font-size:12px;color:#8A909C}
-.sd-bar{display:flex;flex-wrap:wrap;gap:6px;padding:9px 15px;background:#FAFBFC;border-bottom:1px solid #EEF0F4}
-.sd-pill{font-size:11.5px;padding:2px 8px;border-radius:20px;background:#fff;border:1px solid #E3E5EA;color:#5A6270}
-.sd-pill b{color:#1A1D24;font-weight:600}
+.sd{margin:0 0 16px;border:1px solid #232833;border-radius:12px;background:#141821;overflow:hidden}
+.sd-h{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;padding:13px 15px 10px;border-bottom:1px solid #232833}
+.sd-h h2{margin:0;font-size:15px;font-weight:600;color:#E6EAEF}
+.sd-h span{font-size:12px;color:#7C8798}
+.sd-bar{display:flex;flex-wrap:wrap;gap:6px;padding:9px 15px;background:#151A22;border-bottom:1px solid #232833}
+.sd-pill{font-size:11.5px;padding:2px 8px;border-radius:20px;background:#141821;border:1px solid #232833;color:#A9B3C1}
+.sd-pill b{color:#E6EAEF;font-weight:600}
 .sd-g{padding:11px 15px 12px}
-.sd-g+.sd-g{border-top:1px solid #F0F2F5}
+.sd-g+.sd-g{border-top:1px solid #1C222C}
 .sd-gh{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:8px}
 .sd-gh b{font-size:13.5px;font-weight:600}
 .sd-gh i{font-style:normal;font-size:11px;padding:1px 6px;border-radius:4px}
-.sd-gh em{font-style:normal;font-size:11.5px;color:#A0A6B2}
+.sd-gh em{font-style:normal;font-size:11.5px;color:#78839A}
 /* 🚨 2026-12-04 用户定：一行一只，只留「名字 + 代码 + 板数 + 板块 + 概念」。
    原来每只票有 2 至 4 行（归类理由 / 催化原文 / 警告），一只占三行、
    同一屏只能看六七只；而且催化那行是从财联社原文截断的，读到一半就没。
    行结构与「日内谁在带队」完全对齐（同样的 border-left 3px + 间距），
    上下两块看起来才像同一套版面。 */
 .sd-s{display:flex;flex-wrap:wrap;align-items:baseline;gap:5px 7px;
- padding:7px 0 7px 9px;border-left:3px solid #E3E5EA}
+ padding:7px 0 7px 9px;border-left:3px solid #232833}
 .sd-s+.sd-s{margin-top:3px}
-.sd-nm{font-size:13px;font-weight:600;color:#1A1D24}
-.sd-cd{font-size:11px;color:#A0A6B2;font-variant-numeric:tabular-nums}
-.sd-lb{font-size:11px;font-weight:600;padding:1px 6px;border-radius:4px;background:#FEF0EC;color:#B42318;white-space:nowrap}
-.sd-th{font-size:11px;padding:1px 6px;border-radius:4px;background:#F1F3F6;color:#5A6270}
-.sd-ind{font-size:11px;padding:1px 6px;border-radius:4px;background:#EAF0F7;color:#3D5978}
-.sd-chk{padding:11px 15px 12px;border-top:1px solid #F0F2F5;background:#FFFDF8}
-.sd-chk .k{font-size:12px;font-weight:600;color:#B45309;margin-bottom:7px}
-.sd-ci{display:flex;gap:7px;align-items:baseline;flex-wrap:wrap;padding:5px 0;font-size:11.5px;color:#5A6270}
-.sd-ci+.sd-ci{border-top:1px solid #F5EFE4}
-.sd-ci b{color:#1A1D24;font-weight:600}
-.sd-more{font-size:11px;color:#A0A6B2;padding:2px 0 0 9px}
-.sd-f{margin:0;padding:9px 15px 11px;font-size:11px;line-height:1.6;color:#A0A6B2;background:#FCFCFD;border-top:1px solid #F0F2F5}
+.sd-nm{font-size:13px;font-weight:600;color:#E6EAEF}
+.sd-cd{font-size:11px;color:#78839A;font-variant-numeric:tabular-nums}
+.sd-lb{font-size:11px;font-weight:600;padding:1px 6px;border-radius:4px;background:#2E1A1C;color:#F0564F;white-space:nowrap}
+.sd-th{font-size:11px;padding:1px 6px;border-radius:4px;background:#1D222B;color:#A9B3C1}
+.sd-ind{font-size:11px;padding:1px 6px;border-radius:4px;background:#1A2431;color:#7FA8CF}
+.sd-chk{padding:11px 15px 12px;border-top:1px solid #1C222C;background:#191610}
+.sd-chk .k{font-size:12px;font-weight:600;color:#E8B44A;margin-bottom:7px}
+.sd-ci{display:flex;gap:7px;align-items:baseline;flex-wrap:wrap;padding:5px 0;font-size:11.5px;color:#A9B3C1}
+.sd-ci+.sd-ci{border-top:1px solid #33291C}
+.sd-ci b{color:#E6EAEF;font-weight:600}
+.sd-more{font-size:11px;color:#78839A;padding:2px 0 0 9px}
+.sd-f{margin:0;padding:9px 15px 11px;font-size:11px;line-height:1.6;color:#78839A;background:#0F1219;border-top:1px solid #1C222C}
 @media(max-width:640px){
 .sd-h h2{font-size:14px}
 .sd-g{padding:10px 12px 11px}
