@@ -29,6 +29,11 @@ CSS = """
 .ld-body{padding:3px 15px 13px}
 .ld-all{flex:0 0 auto;margin-left:auto;font-family:inherit;font-size:11px;line-height:1;padding:4px 9px;border-radius:5px;background:#1D222B;color:#A9B3C1;border:1px solid #2A303C;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .ld-all:hover{background:#232833;color:#E6EAEF}
+.ld-sort{flex:1 0 100%;display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:3px}
+.ld-sort i{font-style:normal;font-size:11px;color:#6A7688}
+.ld-s{font-family:inherit;font-size:11px;line-height:1;padding:4px 9px;border-radius:999px;background:#1B2029;color:#8D97A6;border:1px solid #262C37;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:color .12s,border-color .12s}
+.ld-s:hover{color:#C3CBD7;border-color:#333A47}
+.ld-s.on{background:#2E1A1C;color:#F0564F;border-color:#4A2523}
 .ld-sh b{font-size:13px;font-weight:600;color:#E6EAEF}
 .ld-sh i{font-style:normal;font-size:11px;padding:1px 6px;border-radius:4px;background:#1D222B;color:#A9B3C1}
 .ld-sh em{font-style:normal;font-size:11.5px;color:#78839A}
@@ -96,44 +101,80 @@ def row_html(r):
     except Exception:
         strength = ''
     return (
-        '<div class="ld-row">'
+        '<div class="ld-row" data-t="%s" data-l="%d" data-a="%.2f" data-f="%.2f" data-s="%.2f">'
         '<span class="ld-nm">%s</span>'
         '<span class="ld-cd">%s</span>'
         '<span class="ld-lb">%d板</span>'
         '<span class="ld-tag%s">%s</span>'
         '<span class="ld-meta">%s 封 · 额%.1f亿 · 封单%.1f亿(%.2f%%) · %s</span>'
         '</div>'
-        % (esc(r.get('n')), esc(r.get('c')), int(r.get('lb') or 1),
+        % (esc(r.get('t')), int(r.get('lb') or 1),
+           float(r.get('amt') or 0), float(r.get('fund') or 0),
+           float(r.get('str') or 0),
+           esc(r.get('n')), esc(r.get('c')), int(r.get('lb') or 1),
            zcls, esc(r.get('tag')), esc(r.get('t')),
            float(r.get('amt') or 0), float(r.get('fund') or 0),
            float(r.get('str') or 0), esc(strength))
     )
 
 
-TOGGLE_JS = """
+CARD_JS = """
 <script>
 (function(){
   var cards=document.querySelectorAll('.ld');
   for(var n=0;n<cards.length;n++){
     (function(card){
       if(card.getAttribute('data-armed'))return;
-      var btn=card.querySelector('.ld-all');
       var ds=card.querySelectorAll('details.ld-seg');
-      if(!btn||!ds.length)return;
+      if(!ds.length)return;
       card.setAttribute('data-armed','1');
+      var btn=card.querySelector('.ld-all');
+      var chips=card.querySelectorAll('.ld-s');
       function sync(){
+        if(!btn)return;
         var open=0;
         for(var i=0;i<ds.length;i++){if(ds[i].open)open++;}
         btn.textContent=(open===ds.length?'全部收起':'全部展开');
       }
-      btn.addEventListener('click',function(){
-        var anyClosed=false;
-        for(var i=0;i<ds.length;i++){if(!ds[i].open)anyClosed=true;}
-        for(var j=0;j<ds.length;j++){ds[j].open=anyClosed;}
+      if(btn){
+        btn.addEventListener('click',function(){
+          var anyClosed=false;
+          for(var i=0;i<ds.length;i++){if(!ds[i].open)anyClosed=true;}
+          for(var j=0;j<ds.length;j++){ds[j].open=anyClosed;}
+          sync();
+        });
+        for(var k=0;k<ds.length;k++){ds[k].addEventListener('toggle',sync);}
         sync();
-      });
-      for(var k=0;k<ds.length;k++){ds[k].addEventListener('toggle',sync);}
-      sync();
+      }
+      function sortBy(key){
+        for(var i=0;i<ds.length;i++){
+          var body=ds[i].querySelector('.ld-body');
+          if(!body)continue;
+          var read=body.querySelector('.ld-read');
+          var rows=[],all=body.querySelectorAll('.ld-row');
+          for(var j=0;j<all.length;j++){if(all[j].hasAttribute('data-t'))rows.push(all[j]);}
+          if(rows.length<2)continue;
+          rows.sort(function(x,y){
+            var a=x.getAttribute('data-'+key)||'',b=y.getAttribute('data-'+key)||'';
+            var la=parseInt(x.getAttribute('data-l')||'0',10)||0;
+            var lc=parseInt(y.getAttribute('data-l')||'0',10)||0;
+            if(key==='t'){
+              if(a!==b)return a<b?-1:1;
+              return lc-la;
+            }
+            var d=(parseFloat(b)||0)-(parseFloat(a)||0);
+            if(d!==0)return d;
+            return lc-la;
+          });
+          for(var m=0;m<rows.length;m++){body.insertBefore(rows[m],read);}
+        }
+        for(var p=0;p<chips.length;p++){
+          chips[p].className=(chips[p].getAttribute('data-k')===key?'ld-s on':'ld-s');
+        }
+      }
+      for(var q=0;q<chips.length;q++){
+        chips[q].addEventListener('click',function(){sortBy(this.getAttribute('data-k'));});
+      }
     })(cards[n]);
   }
 })();
@@ -147,7 +188,12 @@ def timeline_html(data):
         return ''
     body = []
     for idx, s in enumerate(segs):
-        rows = ''.join(row_html(r) for r in (s.get('rows') or []))
+        # 🚨 12-05 用户定：段内默认按「首次封板时间」排（谁先表态谁在前），
+        #    同一时刻按连板数降序。step9 里的 (-lb,-fund) 只用来确定 JSON 的落盘顺序，
+        #    展示顺序一律在这里定，保证与排序按钮的高亮状态一致。
+        show = sorted((s.get('rows') or []),
+                      key=lambda r: (r.get('t') or '', -int(r.get('lb') or 1)))
+        rows = ''.join(row_html(r) for r in show)
         if not rows:
             rows = '<div class="ld-row"><span class="ld-meta">本段无封板</span></div>'
         body.append(
@@ -164,8 +210,13 @@ def timeline_html(data):
         '<div class="ld">'
         '<div class="ld-h"><h2>日内谁在带队</h2>'
         '<span>按首次封板时间分三段</span>'
-        '<button type="button" class="ld-all">全部展开</button></div>'
-        '%s</div>%s' % (''.join(body), TOGGLE_JS)
+        '<button type="button" class="ld-all">全部展开</button>'
+        '<div class="ld-sort"><i>段内排序</i>'
+        '<button type="button" class="ld-s on" data-k="t" title="按首次封板时间，早的在前">封板时间</button>'
+        '<button type="button" class="ld-s" data-k="f" title="按封单金额，大的在前">封单金额</button>'
+        '<button type="button" class="ld-s" data-k="s" title="按封单额占流通市值，高的在前">封单强度</button>'
+        '</div></div>'
+        '%s</div>%s' % (''.join(body), CARD_JS)
     )
 
 
