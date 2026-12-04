@@ -18,9 +18,17 @@ CSS = """
 .ld-h{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;padding:13px 15px 10px;border-bottom:1px solid #232833}
 .ld-h h2{margin:0;font-size:15px;font-weight:600;color:#E6EAEF}
 .ld-h span{font-size:12px;color:#7C8798}
-.ld-seg{padding:11px 15px 13px}
+.ld-seg{padding:0}
 .ld-seg+.ld-seg{border-top:1px solid #1C222C}
-.ld-sh{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:9px}
+.ld-seg>summary{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;padding:12px 15px;cursor:pointer;list-style:none;-webkit-tap-highlight-color:transparent;transition:background .12s}
+.ld-seg>summary::-webkit-details-marker{display:none}
+.ld-seg>summary:hover{background:#171C25}
+.ld-seg[open]>summary{border-bottom:1px solid #1C222C}
+.ld-caret{flex:0 0 auto;margin-left:auto;font-size:10px;line-height:1;color:#7C8798;transform:rotate(-90deg);transition:transform .15s}
+.ld-seg[open] .ld-caret{transform:rotate(0)}
+.ld-body{padding:3px 15px 13px}
+.ld-all{flex:0 0 auto;margin-left:auto;font-family:inherit;font-size:11px;line-height:1;padding:4px 9px;border-radius:5px;background:#1D222B;color:#A9B3C1;border:1px solid #2A303C;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ld-all:hover{background:#232833;color:#E6EAEF}
 .ld-sh b{font-size:13px;font-weight:600;color:#E6EAEF}
 .ld-sh i{font-style:normal;font-size:11px;padding:1px 6px;border-radius:4px;background:#1D222B;color:#A9B3C1}
 .ld-sh em{font-style:normal;font-size:11.5px;color:#78839A}
@@ -57,7 +65,8 @@ CSS = """
 .ld-f{margin:0;padding:9px 15px 11px;font-size:11px;line-height:1.6;color:#78839A;background:#0F1219;border-top:1px solid #1C222C}
 @media(max-width:640px){
 .ld-h h2{font-size:14px}
-.ld-seg{padding:10px 12px 12px}
+.ld-seg>summary{padding:11px 12px}
+.ld-body{padding:3px 12px 11px}
 .ld-sub{padding:11px 12px}
 .ld-nm{font-size:12.5px}
 .ld-v{font-size:12px}
@@ -101,29 +110,62 @@ def row_html(r):
     )
 
 
+TOGGLE_JS = """
+<script>
+(function(){
+  var cards=document.querySelectorAll('.ld');
+  for(var n=0;n<cards.length;n++){
+    (function(card){
+      if(card.getAttribute('data-armed'))return;
+      var btn=card.querySelector('.ld-all');
+      var ds=card.querySelectorAll('details.ld-seg');
+      if(!btn||!ds.length)return;
+      card.setAttribute('data-armed','1');
+      function sync(){
+        var open=0;
+        for(var i=0;i<ds.length;i++){if(ds[i].open)open++;}
+        btn.textContent=(open===ds.length?'全部收起':'全部展开');
+      }
+      btn.addEventListener('click',function(){
+        var anyClosed=false;
+        for(var i=0;i<ds.length;i++){if(!ds[i].open)anyClosed=true;}
+        for(var j=0;j<ds.length;j++){ds[j].open=anyClosed;}
+        sync();
+      });
+      for(var k=0;k<ds.length;k++){ds[k].addEventListener('toggle',sync);}
+      sync();
+    })(cards[n]);
+  }
+})();
+</script>
+"""
+
+
 def timeline_html(data):
     segs = data.get('timeline') or []
     if not segs:
         return ''
     body = []
-    for s in segs:
+    for idx, s in enumerate(segs):
         rows = ''.join(row_html(r) for r in (s.get('rows') or []))
         if not rows:
             rows = '<div class="ld-row"><span class="ld-meta">本段无封板</span></div>'
         body.append(
-            '<div class="ld-seg">'
-            '<div class="ld-sh"><b>%s</b><i>封板 %d 只</i><i>最高 %d 板</i>'
-            '<em>%s</em></div>'
-            '%s<p class="ld-read">%s</p>'
-            '</div>'
-            % (esc(s.get('seg')), int(s.get('n') or 0), int(s.get('maxlb') or 0),
+            '<details class="ld-seg"%s>'
+            '<summary class="ld-sh"><b>%s</b><i>封板 %d 只</i><i>最高 %d 板</i>'
+            '<em>%s</em><span class="ld-caret" aria-hidden="true">▼</span></summary>'
+            '<div class="ld-body">%s<p class="ld-read">%s</p></div>'
+            '</details>'
+            % (' open' if idx == 0 else '',
+               esc(s.get('seg')), int(s.get('n') or 0), int(s.get('maxlb') or 0),
                esc(s.get('hint')), rows, esc(s.get('read')))
         )
     return (
         '<div class="ld">'
         '<div class="ld-h"><h2>日内谁在带队</h2>'
-        '<span>按首次封板时间分三段 · 涨停池实抓</span></div>'
-        '%s</div>' % ''.join(body)
+        '<span>按首次封板时间分三段</span>'
+        '<button type="button" class="ld-all">全部展开</button></div>'
+        '%s</div>%s' % (''.join(body), TOGGLE_JS)
     )
 
 
