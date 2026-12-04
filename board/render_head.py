@@ -36,12 +36,12 @@ display:flex;align-items:baseline;gap:5px}
 .hd-x b{color:#dfe4ea;font-weight:600}
 
 .anc{position:sticky;top:0;z-index:9998;display:flex;gap:6px;overflow-x:auto;
-margin:0 -22px 14px;padding:8px 14px;background:#fff;border-bottom:1px solid #E3E5EA;
+margin:0 -22px 14px;padding:8px 14px;background:#141821;border-bottom:1px solid #232833;
 -webkit-overflow-scrolling:touch;scrollbar-width:none;
 font:12px/1 "Microsoft YaHei",system-ui,sans-serif}
 .anc::-webkit-scrollbar{display:none}
-.anc a{flex:0 0 auto;color:#5A6270;text-decoration:none;padding:5px 11px;border-radius:14px;
-background:#F1F3F6;white-space:nowrap}
+.anc a{flex:0 0 auto;color:#A9B3C1;text-decoration:none;padding:5px 11px;border-radius:14px;
+background:#1D222B;white-space:nowrap}
 .anc a:active{background:#f07a3c;color:#fff}
 @media(max-width:640px){
 .hd{margin:0 -12px 0;padding:11px 12px 13px}
