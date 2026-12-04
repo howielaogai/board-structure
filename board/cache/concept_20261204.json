@@ -240,152 +240,152 @@
    {
     "name": "汽车电子",
     "code": "1783",
-    "rank": 18
+    "rank": 20
    },
    {
     "name": "华为鲲鹏",
     "code": "1781",
-    "rank": 19
+    "rank": 21
    },
    {
     "name": "通信技术",
     "code": "1650",
-    "rank": 20
+    "rank": 22
    },
    {
     "name": "数据要素",
     "code": "1135",
-    "rank": 21
+    "rank": 23
    },
    {
     "name": "数字水印",
     "code": "1129",
-    "rank": 22
+    "rank": 24
    },
    {
     "name": "信创",
     "code": "1104",
-    "rank": 23
+    "rank": 25
    },
    {
     "name": "跨境支付",
     "code": "1071",
-    "rank": 24
+    "rank": 26
    },
    {
     "name": "数字经济",
     "code": "1061",
-    "rank": 25
+    "rank": 27
    },
    {
     "name": "数据安全",
     "code": "1047",
-    "rank": 26
+    "rank": 28
    },
    {
     "name": "汽车芯片",
     "code": "969",
-    "rank": 27
+    "rank": 29
    },
    {
     "name": "鸿蒙概念",
     "code": "953",
-    "rank": 28
+    "rank": 30
    },
    {
     "name": "卫星互联网",
     "code": "921",
-    "rank": 29
+    "rank": 31
    },
    {
     "name": "IPv6",
     "code": "897",
-    "rank": 30
+    "rank": 32
    },
    {
     "name": "智慧政务",
     "code": "886",
-    "rank": 31
+    "rank": 33
    },
    {
     "name": "VPN",
     "code": "885",
-    "rank": 32
+    "rank": 34
    },
    {
     "name": "数字货币",
     "code": "883",
-    "rank": 33
+    "rank": 35
    },
    {
     "name": "华为概念",
     "code": "854",
-    "rank": 34
+    "rank": 36
    },
    {
     "name": "车联网(车路云)",
     "code": "920",
-    "rank": 35
+    "rank": 37
    },
    {
     "name": "芯片概念",
     "code": "891",
-    "rank": 36
+    "rank": 38
    },
    {
     "name": "区块链",
     "code": "830",
-    "rank": 37
+    "rank": 39
    },
    {
     "name": "人工智能",
     "code": "800",
-    "rank": 38
+    "rank": 40
    },
    {
     "name": "5G概念",
     "code": "714",
-    "rank": 39
+    "rank": 41
    },
    {
     "name": "量子科技",
     "code": "710",
-    "rank": 40
+    "rank": 42
    },
    {
     "name": "国产软件",
     "code": "696",
-    "rank": 41
+    "rank": 43
    },
    {
     "name": "央国企改革",
     "code": "683",
-    "rank": 42
+    "rank": 44
    },
    {
     "name": "网络安全",
     "code": "655",
-    "rank": 43
+    "rank": 45
    },
    {
     "name": "大数据",
     "code": "634",
-    "rank": 44
+    "rank": 46
    },
    {
     "name": "西部大开发",
     "code": "590",
-    "rank": 45
+    "rank": 47
    },
    {
     "name": "云计算",
     "code": "579",
-    "rank": 46
+    "rank": 48
    },
    {
     "name": "移动支付",
     "code": "556",
-    "rank": 47
+    "rank": 49
    }
   ],
   "main": "汽车电子"
@@ -397,12 +397,12 @@
    {
     "name": "鸿蒙概念",
     "code": "953",
-    "rank": 9
+    "rank": 13
    },
    {
     "name": "大数据",
     "code": "634",
-    "rank": 10
+    "rank": 14
    }
   ],
   "main": "鸿蒙概念"
@@ -410,8 +410,14 @@
  "603838": {
   "name": "四通股份",
   "ind": "家居用品",
-  "tags": [],
-  "main": null
+  "tags": [
+   {
+    "name": "光通信模块",
+    "code": "1136",
+    "rank": 10
+   }
+  ],
+  "main": "光通信模块"
  },
  "600198": {
   "name": "大唐电信",
@@ -629,22 +635,22 @@
    {
     "name": "量子科技",
     "code": "710",
-    "rank": 17
+    "rank": 19
    },
    {
     "name": "央国企改革",
     "code": "683",
-    "rank": 19
+    "rank": 21
    },
    {
     "name": "参股保险",
     "code": "604",
-    "rank": 20
+    "rank": 22
    },
    {
     "name": "创投",
     "code": "506",
-    "rank": 24
+    "rank": 26
    }
   ],
   "main": "量子科技"
@@ -738,87 +744,87 @@
    {
     "name": "华为海思",
     "code": "1180",
-    "rank": 10
+    "rank": 15
    },
    {
     "name": "空气能热泵",
     "code": "1102",
-    "rank": 11
+    "rank": 16
    },
    {
     "name": "净水概念",
     "code": "1068",
-    "rank": 12
+    "rank": 17
    },
    {
     "name": "垃圾分类",
     "code": "873",
-    "rank": 13
+    "rank": 18
    },
    {
     "name": "华为概念",
     "code": "854",
-    "rank": 14
+    "rank": 19
    },
    {
     "name": "冷链物流",
     "code": "852",
-    "rank": 15
+    "rank": 20
    },
    {
     "name": "百度概念",
     "code": "845",
-    "rank": 16
+    "rank": 21
    },
    {
     "name": "小米概念",
     "code": "833",
-    "rank": 17
+    "rank": 22
    },
    {
     "name": "人工智能",
     "code": "800",
-    "rank": 18
+    "rank": 23
    },
    {
     "name": "一带一路",
     "code": "712",
-    "rank": 19
+    "rank": 24
    },
    {
     "name": "阿里概念",
     "code": "689",
-    "rank": 20
+    "rank": 25
    },
    {
     "name": "央国企改革",
     "code": "683",
-    "rank": 21
+    "rank": 26
    },
    {
     "name": "智能家居",
     "code": "680",
-    "rank": 22
+    "rank": 27
    },
    {
     "name": "医疗器械概念",
     "code": "668",
-    "rank": 23
+    "rank": 28
    },
    {
     "name": "电商概念",
     "code": "665",
-    "rank": 24
+    "rank": 29
    },
    {
     "name": "物联网",
     "code": "554",
-    "rank": 25
+    "rank": 30
    },
    {
     "name": "新材料",
     "code": "523",
-    "rank": 26
+    "rank": 31
    }
   ],
   "main": "华为海思"
@@ -830,77 +836,77 @@
    {
     "name": "DeepSeek概念",
     "code": "1188",
-    "rank": 10
+    "rank": 13
    },
    {
     "name": "AI智能体",
     "code": "809",
-    "rank": 11
+    "rank": 14
    },
    {
     "name": "数字水印",
     "code": "1129",
-    "rank": 12
+    "rank": 15
    },
    {
     "name": "信创",
     "code": "1104",
-    "rank": 13
+    "rank": 16
    },
    {
     "name": "跨境支付",
     "code": "1071",
-    "rank": 14
+    "rank": 17
    },
    {
     "name": "数据安全",
     "code": "1047",
-    "rank": 15
+    "rank": 18
    },
    {
     "name": "数字货币",
     "code": "883",
-    "rank": 17
+    "rank": 20
    },
    {
     "name": "百度概念",
     "code": "845",
-    "rank": 18
+    "rank": 21
    },
    {
     "name": "人工智能",
     "code": "800",
-    "rank": 19
+    "rank": 22
    },
    {
     "name": "量子科技",
     "code": "710",
-    "rank": 20
+    "rank": 23
    },
    {
     "name": "国产软件",
     "code": "696",
-    "rank": 22
+    "rank": 25
    },
    {
     "name": "互联网金融",
     "code": "637",
-    "rank": 23
+    "rank": 26
    },
    {
     "name": "大数据",
     "code": "634",
-    "rank": 24
+    "rank": 27
    },
    {
     "name": "移动支付",
     "code": "556",
-    "rank": 26
+    "rank": 29
    },
    {
     "name": "创投",
     "code": "506",
-    "rank": 28
+    "rank": 31
    }
   ],
   "main": "DeepSeek概念"
@@ -969,87 +975,87 @@
    {
     "name": "汽车电子",
     "code": "1783",
-    "rank": 14
+    "rank": 19
    },
    {
     "name": "MCU芯片",
     "code": "1777",
-    "rank": 15
+    "rank": 20
    },
    {
     "name": "通信技术",
     "code": "1650",
-    "rank": 16
+    "rank": 21
    },
    {
     "name": "电网概念",
     "code": "1647",
-    "rank": 17
+    "rank": 22
    },
    {
     "name": "消费电子概念",
     "code": "1646",
-    "rank": 18
+    "rank": 23
    },
    {
     "name": "存储芯片",
     "code": "1137",
-    "rank": 19
+    "rank": 24
    },
    {
     "name": "光通信模块",
     "code": "1136",
-    "rank": 20
+    "rank": 25
    },
    {
     "name": "IGBT概念",
     "code": "1048",
-    "rank": 21
+    "rank": 26
    },
    {
     "name": "第三代半导体",
     "code": "952",
-    "rank": 22
+    "rank": 27
    },
    {
     "name": "半导体概念",
     "code": "917",
-    "rank": 23
+    "rank": 28
    },
    {
     "name": "无线耳机",
     "code": "893",
-    "rank": 24
+    "rank": 29
    },
    {
     "name": "芯片概念",
     "code": "891",
-    "rank": 25
+    "rank": 30
    },
    {
     "name": "充电桩",
     "code": "700",
-    "rank": 26
+    "rank": 31
    },
    {
     "name": "央国企改革",
     "code": "683",
-    "rank": 27
+    "rank": 32
    },
    {
     "name": "智能电网",
     "code": "581",
-    "rank": 29
+    "rank": 34
    },
    {
     "name": "LED概念",
     "code": "580",
-    "rank": 30
+    "rank": 35
    },
    {
     "name": "物联网",
     "code": "554",
-    "rank": 31
+    "rank": 36
    }
   ],
   "main": "汽车电子"
@@ -1061,47 +1067,47 @@
    {
     "name": "人形机器人",
     "code": "1184",
-    "rank": 12
+    "rank": 17
    },
    {
     "name": "低空经济",
     "code": "1166",
-    "rank": 13
+    "rank": 18
    },
    {
     "name": "飞行汽车(eVTOL)",
     "code": "1157",
-    "rank": 14
+    "rank": 19
    },
    {
     "name": "小米汽车",
     "code": "1155",
-    "rank": 15
+    "rank": 20
    },
    {
     "name": "汽车一体化压铸",
     "code": "1093",
-    "rank": 16
+    "rank": 21
    },
    {
     "name": "机器人概念",
     "code": "1090",
-    "rank": 17
+    "rank": 22
    },
    {
     "name": "储能概念",
     "code": "989",
-    "rank": 18
+    "rank": 23
    },
    {
     "name": "新能源车",
     "code": "900",
-    "rank": 19
+    "rank": 24
    },
    {
     "name": "特斯拉概念",
     "code": "644",
-    "rank": 20
+    "rank": 25
    }
   ],
   "main": "人形机器人"
@@ -1230,177 +1236,177 @@
    {
     "name": "智算中心（AIDC）",
     "code": "1794",
-    "rank": 13
+    "rank": 16
    },
    {
     "name": "高铁",
     "code": "1758",
-    "rank": 14
+    "rank": 17
    },
    {
     "name": "通信技术",
     "code": "1650",
-    "rank": 15
+    "rank": 18
    },
    {
     "name": "电网概念",
     "code": "1647",
-    "rank": 16
+    "rank": 19
    },
    {
     "name": "数据要素",
     "code": "1135",
-    "rank": 17
+    "rank": 20
    },
    {
     "name": "算力概念",
     "code": "1134",
-    "rank": 18
+    "rank": 21
    },
    {
     "name": "时空大数据",
     "code": "1130",
-    "rank": 19
+    "rank": 22
    },
    {
     "name": "信创",
     "code": "1104",
-    "rank": 20
+    "rank": 23
    },
    {
     "name": "机器人概念",
     "code": "1090",
-    "rank": 21
+    "rank": 24
    },
    {
     "name": "数字经济",
     "code": "1061",
-    "rank": 22
+    "rank": 25
    },
    {
     "name": "绿色电力",
     "code": "1024",
-    "rank": 23
+    "rank": 26
    },
    {
     "name": "储能概念",
     "code": "989",
-    "rank": 24
+    "rank": 27
    },
    {
     "name": "碳交易",
     "code": "966",
-    "rank": 25
+    "rank": 28
    },
    {
     "name": "数据中心",
     "code": "922",
-    "rank": 26
+    "rank": 29
    },
    {
     "name": "传感器",
     "code": "905",
-    "rank": 27
+    "rank": 30
    },
    {
     "name": "智慧政务",
     "code": "886",
-    "rank": 28
+    "rank": 31
    },
    {
     "name": "UWB概念",
     "code": "880",
-    "rank": 29
+    "rank": 32
    },
    {
     "name": "边缘计算",
     "code": "860",
-    "rank": 30
+    "rank": 33
    },
    {
     "name": "华为概念",
     "code": "854",
-    "rank": 31
+    "rank": 34
    },
    {
     "name": "无线充电",
     "code": "960",
-    "rank": 32
+    "rank": 35
    },
    {
     "name": "区块链",
     "code": "830",
-    "rank": 33
+    "rank": 36
    },
    {
     "name": "人工智能",
     "code": "800",
-    "rank": 34
+    "rank": 37
    },
    {
     "name": "PPP模式",
     "code": "721",
-    "rank": 35
+    "rank": 38
    },
    {
     "name": "无人机",
     "code": "704",
-    "rank": 36
+    "rank": 39
    },
    {
     "name": "充电桩",
     "code": "700",
-    "rank": 37
+    "rank": 40
    },
    {
     "name": "国产软件",
     "code": "696",
-    "rank": 38
+    "rank": 41
    },
    {
     "name": "阿里概念",
     "code": "689",
-    "rank": 39
+    "rank": 42
    },
    {
     "name": "安防概念",
     "code": "667",
-    "rank": 40
+    "rank": 43
    },
    {
     "name": "大数据",
     "code": "634",
-    "rank": 41
+    "rank": 44
    },
    {
     "name": "智慧城市",
     "code": "628",
-    "rank": 42
+    "rank": 45
    },
    {
     "name": "智能电网",
     "code": "581",
-    "rank": 43
+    "rank": 46
    },
    {
     "name": "云计算",
     "code": "579",
-    "rank": 44
+    "rank": 47
    },
    {
     "name": "锂电池概念",
     "code": "574",
-    "rank": 45
+    "rank": 48
    },
    {
     "name": "物联网",
     "code": "554",
-    "rank": 46
+    "rank": 49
    },
    {
     "name": "军工",
     "code": "490",
-    "rank": 47
+    "rank": 50
    }
   ],
   "main": "智算中心（AIDC）"
@@ -1410,27 +1416,37 @@
   "ind": "军工电子",
   "tags": [
    {
+    "name": "多模态AI",
+    "code": "1153",
+    "rank": 12
+   },
+   {
     "name": "军民融合",
     "code": "808",
-    "rank": 10
+    "rank": 15
    },
    {
     "name": "人工智能",
     "code": "800",
-    "rank": 11
+    "rank": 16
+   },
+   {
+    "name": "无人机",
+    "code": "704",
+    "rank": 17
    },
    {
     "name": "大数据",
     "code": "634",
-    "rank": 12
+    "rank": 18
    },
    {
     "name": "军工",
     "code": "490",
-    "rank": 13
+    "rank": 19
    }
   ],
-  "main": "军民融合"
+  "main": "多模态AI"
  },
  "002026": {
   "name": "山东威达",
@@ -1439,62 +1455,62 @@
    {
     "name": "高端装备",
     "code": "1762",
-    "rank": 13
+    "rank": 16
    },
    {
     "name": "机器人概念",
     "code": "1090",
-    "rank": 14
+    "rank": 17
    },
    {
     "name": "工业母机",
     "code": "1004",
-    "rank": 15
+    "rank": 18
    },
    {
     "name": "储能概念",
     "code": "989",
-    "rank": 16
+    "rank": 19
    },
    {
     "name": "换电概念",
     "code": "985",
-    "rank": 17
+    "rank": 20
    },
    {
     "name": "独角兽",
     "code": "835",
-    "rank": 18
+    "rank": 21
    },
    {
     "name": "小米概念",
     "code": "833",
-    "rank": 19
+    "rank": 22
    },
    {
     "name": "新能源车",
     "code": "900",
-    "rank": 20
+    "rank": 23
    },
    {
     "name": "充电桩",
     "code": "700",
-    "rank": 21
+    "rank": 24
    },
    {
     "name": "特斯拉概念",
     "code": "644",
-    "rank": 22
+    "rank": 25
    },
    {
     "name": "创投",
     "code": "506",
-    "rank": 23
+    "rank": 26
    },
    {
     "name": "军工",
     "code": "490",
-    "rank": 24
+    "rank": 27
    }
   ],
   "main": "高端装备"
@@ -1506,147 +1522,147 @@
    {
     "name": "华为鲲鹏",
     "code": "1781",
-    "rank": 18
+    "rank": 22
    },
    {
     "name": "智算中心（AIDC）",
     "code": "1794",
-    "rank": 19
+    "rank": 23
    },
    {
     "name": "通信技术",
     "code": "1650",
-    "rank": 20
+    "rank": 24
    },
    {
     "name": "电池技术",
     "code": "1648",
-    "rank": 21
+    "rank": 25
    },
    {
     "name": "AIPC",
     "code": "1164",
-    "rank": 22
+    "rank": 26
    },
    {
     "name": "液冷服务器",
     "code": "1138",
-    "rank": 23
+    "rank": 27
    },
    {
     "name": "信创",
     "code": "1104",
-    "rank": 24
+    "rank": 28
    },
    {
     "name": "数字经济",
     "code": "1061",
-    "rank": 25
+    "rank": 29
    },
    {
     "name": "数据安全",
     "code": "1047",
-    "rank": 26
+    "rank": 30
    },
    {
     "name": "钠离子电池",
     "code": "988",
-    "rank": 27
+    "rank": 31
    },
    {
     "name": "商业航天",
     "code": "963",
-    "rank": 28
+    "rank": 32
    },
    {
     "name": "数据中心",
     "code": "922",
-    "rank": 29
+    "rank": 33
    },
    {
     "name": "华为概念",
     "code": "854",
-    "rank": 30
+    "rank": 34
    },
    {
     "name": "互联网医疗",
     "code": "837",
-    "rank": 31
+    "rank": 35
    },
    {
     "name": "军民融合",
     "code": "808",
-    "rank": 32
+    "rank": 36
    },
    {
     "name": "芯片概念",
     "code": "891",
-    "rank": 33
+    "rank": 37
    },
    {
     "name": "区块链",
     "code": "830",
-    "rank": 34
+    "rank": 38
    },
    {
     "name": "5G概念",
     "code": "714",
-    "rank": 35
+    "rank": 39
    },
    {
     "name": "量子科技",
     "code": "710",
-    "rank": 36
+    "rank": 40
    },
    {
     "name": "充电桩",
     "code": "700",
-    "rank": 37
+    "rank": 41
    },
    {
     "name": "央国企改革",
     "code": "683",
-    "rank": 38
+    "rank": 42
    },
    {
     "name": "安防概念",
     "code": "667",
-    "rank": 39
+    "rank": 43
    },
    {
     "name": "网络安全",
     "code": "655",
-    "rank": 40
+    "rank": 44
    },
    {
     "name": "大数据",
     "code": "634",
-    "rank": 41
+    "rank": 45
    },
    {
     "name": "卫星导航",
     "code": "629",
-    "rank": 42
+    "rank": 46
    },
    {
     "name": "海工装备",
     "code": "601",
-    "rank": 43
+    "rank": 47
    },
    {
     "name": "锂电池概念",
     "code": "574",
-    "rank": 44
+    "rank": 48
    },
    {
     "name": "深圳特区",
     "code": "549",
-    "rank": 45
+    "rank": 49
    },
    {
     "name": "军工",
     "code": "490",
-    "rank": 47
+    "rank": 51
    }
   ],
   "main": "华为鲲鹏"
@@ -1658,117 +1674,117 @@
    {
     "name": "华为鲲鹏",
     "code": "1781",
-    "rank": 22
+    "rank": 24
    },
    {
     "name": "消费电子概念",
     "code": "1646",
-    "rank": 23
+    "rank": 25
    },
    {
     "name": "AI应用",
     "code": "1629",
-    "rank": 24
+    "rank": 26
    },
    {
     "name": "新型工业化",
     "code": "1150",
-    "rank": 25
+    "rank": 27
    },
    {
     "name": "算力概念",
     "code": "1134",
-    "rank": 26
+    "rank": 28
    },
    {
     "name": "时空大数据",
     "code": "1130",
-    "rank": 27
+    "rank": 29
    },
    {
     "name": "CPO概念",
     "code": "1128",
-    "rank": 28
+    "rank": 30
    },
    {
     "name": "信创",
     "code": "1104",
-    "rank": 29
+    "rank": 31
    },
    {
     "name": "无线耳机",
     "code": "893",
-    "rank": 32
+    "rank": 34
    },
    {
     "name": "智慧政务",
     "code": "886",
-    "rank": 33
+    "rank": 35
    },
    {
     "name": "华为概念",
     "code": "854",
-    "rank": 34
+    "rank": 36
    },
    {
     "name": "冷链物流",
     "code": "852",
-    "rank": 35
+    "rank": 37
    },
    {
     "name": "军民融合",
     "code": "808",
-    "rank": 36
+    "rank": 38
    },
    {
     "name": "芯片概念",
     "code": "891",
-    "rank": 37
+    "rank": 39
    },
    {
     "name": "区块链",
     "code": "830",
-    "rank": 38
+    "rank": 40
    },
    {
     "name": "人工智能",
     "code": "800",
-    "rank": 39
+    "rank": 41
    },
    {
     "name": "国产软件",
     "code": "696",
-    "rank": 40
+    "rank": 42
    },
    {
     "name": "阿里概念",
     "code": "689",
-    "rank": 41
+    "rank": 43
    },
    {
     "name": "网络安全",
     "code": "655",
-    "rank": 42
+    "rank": 44
    },
    {
     "name": "大数据",
     "code": "634",
-    "rank": 43
+    "rank": 45
    },
    {
     "name": "云计算",
     "code": "579",
-    "rank": 44
+    "rank": 46
    },
    {
     "name": "物联网",
     "code": "554",
-    "rank": 45
+    "rank": 47
    },
    {
     "name": "创投",
     "code": "506",
-    "rank": 47
+    "rank": 49
    }
   ],
   "main": "华为鲲鹏"
@@ -1780,17 +1796,17 @@
    {
     "name": "电池技术",
     "code": "1648",
-    "rank": 16
+    "rank": 18
    },
    {
     "name": "钛白粉概念",
     "code": "805",
-    "rank": 18
+    "rank": 19
    },
    {
     "name": "锂电池概念",
     "code": "574",
-    "rank": 19
+    "rank": 20
    }
   ],
   "main": "电池技术"
@@ -1802,62 +1818,62 @@
    {
     "name": "MCU芯片",
     "code": "1777",
-    "rank": 12
+    "rank": 18
    },
    {
     "name": "存储芯片",
     "code": "1137",
-    "rank": 13
+    "rank": 19
    },
    {
     "name": "AI芯片",
     "code": "1127",
-    "rank": 14
+    "rank": 20
    },
    {
     "name": "机器人概念",
     "code": "1090",
-    "rank": 15
+    "rank": 21
    },
    {
     "name": "商业航天",
     "code": "963",
-    "rank": 16
+    "rank": 22
    },
    {
     "name": "半导体概念",
     "code": "917",
-    "rank": 17
+    "rank": 23
    },
    {
     "name": "人工智能",
     "code": "800",
-    "rank": 18
+    "rank": 24
    },
    {
     "name": "量子科技",
     "code": "710",
-    "rank": 19
+    "rank": 25
    },
    {
     "name": "脑机接口",
     "code": "706",
-    "rank": 20
+    "rank": 26
    },
    {
     "name": "央国企改革",
     "code": "683",
-    "rank": 21
+    "rank": 27
    },
    {
     "name": "西部大开发",
     "code": "590",
-    "rank": 22
+    "rank": 28
    },
    {
     "name": "军工",
     "code": "490",
-    "rank": 23
+    "rank": 29
    }
   ],
   "main": "MCU芯片"
@@ -1956,42 +1972,42 @@
    {
     "name": "数据要素",
     "code": "1135",
-    "rank": 14
+    "rank": 17
    },
    {
     "name": "建筑节能",
     "code": "1076",
-    "rank": 15
+    "rank": 18
    },
    {
     "name": "虚拟电厂",
     "code": "958",
-    "rank": 16
+    "rank": 19
    },
    {
     "name": "芯片概念",
     "code": "891",
-    "rank": 18
+    "rank": 21
    },
    {
     "name": "PPP模式",
     "code": "721",
-    "rank": 19
+    "rank": 22
    },
    {
     "name": "央国企改革",
     "code": "683",
-    "rank": 20
+    "rank": 23
    },
    {
     "name": "智慧城市",
     "code": "628",
-    "rank": 21
+    "rank": 24
    },
    {
     "name": "西部大开发",
     "code": "590",
-    "rank": 22
+    "rank": 25
    }
   ],
   "main": "数据要素"
@@ -2003,12 +2019,12 @@
    {
     "name": "白酒",
     "code": "896",
-    "rank": 10
+    "rank": 14
    },
    {
     "name": "西部大开发",
     "code": "590",
-    "rank": 11
+    "rank": 15
    }
   ],
   "main": "白酒"
@@ -2020,47 +2036,47 @@
    {
     "name": "福建自贸区",
     "code": "1785",
-    "rank": 19
+    "rank": 24
    },
    {
     "name": "显示技术",
     "code": "1651",
-    "rank": 20
+    "rank": 25
    },
    {
     "name": "荣耀概念",
     "code": "1177",
-    "rank": 21
+    "rank": 26
    },
    {
     "name": "玻璃基板",
     "code": "1175",
-    "rank": 22
+    "rank": 27
    },
    {
     "name": "柔性屏(折叠屏)",
     "code": "1160",
-    "rank": 23
+    "rank": 28
    },
    {
     "name": "华为概念",
     "code": "854",
-    "rank": 24
+    "rank": 29
    },
    {
     "name": "3D玻璃",
     "code": "881",
-    "rank": 25
+    "rank": 30
    },
    {
     "name": "OLED",
     "code": "840",
-    "rank": 26
+    "rank": 31
    },
    {
     "name": "央国企改革",
     "code": "683",
-    "rank": 27
+    "rank": 32
    }
   ],
   "main": "福建自贸区"
@@ -2072,32 +2088,32 @@
    {
     "name": "消费电子概念",
     "code": "1646",
-    "rank": 11
+    "rank": 15
    },
    {
     "name": "无线耳机",
     "code": "893",
-    "rank": 12
+    "rank": 16
    },
    {
     "name": "华为概念",
     "code": "854",
-    "rank": 13
+    "rank": 17
    },
    {
     "name": "虚拟现实",
     "code": "722",
-    "rank": 14
+    "rank": 18
    },
    {
     "name": "智能穿戴",
     "code": "641",
-    "rank": 15
+    "rank": 19
    },
    {
     "name": "光伏概念",
     "code": "588",
-    "rank": 16
+    "rank": 20
    }
   ],
   "main": "消费电子概念"
@@ -2109,12 +2125,12 @@
    {
     "name": "精准诊断",
     "code": "1659",
-    "rank": 10
+    "rank": 15
    },
    {
     "name": "体外诊断概念",
     "code": "841",
-    "rank": 11
+    "rank": 16
    }
   ],
   "main": "精准诊断"
@@ -2126,17 +2142,17 @@
    {
     "name": "转基因",
     "code": "907",
-    "rank": 11
+    "rank": 15
    },
    {
     "name": "农业种植",
     "code": "888",
-    "rank": 12
+    "rank": 16
    },
    {
     "name": "乡村振兴",
     "code": "834",
-    "rank": 13
+    "rank": 17
    }
   ],
   "main": "转基因"
@@ -2148,82 +2164,82 @@
    {
     "name": "农村电商",
     "code": "1767",
-    "rank": 10
+    "rank": 14
    },
    {
     "name": "零售概念",
     "code": "1655",
-    "rank": 11
+    "rank": 15
    },
    {
     "name": "首发经济",
     "code": "1186",
-    "rank": 12
+    "rank": 16
    },
    {
     "name": "跨境电商",
     "code": "1115",
-    "rank": 13
+    "rank": 17
    },
    {
     "name": "预制菜概念",
     "code": "1025",
-    "rank": 14
+    "rank": 18
    },
    {
     "name": "退税商店",
     "code": "933",
-    "rank": 15
+    "rank": 19
    },
    {
     "name": "地摊经济",
     "code": "924",
-    "rank": 16
+    "rank": 20
    },
    {
     "name": "冷链物流",
     "code": "852",
-    "rank": 17
+    "rank": 21
    },
    {
     "name": "乡村振兴",
     "code": "834",
-    "rank": 18
+    "rank": 22
    },
    {
     "name": "新零售",
     "code": "825",
-    "rank": 19
+    "rank": 23
    },
    {
     "name": "充电桩",
     "code": "700",
-    "rank": 20
+    "rank": 24
    },
    {
     "name": "央国企改革",
     "code": "683",
-    "rank": 21
+    "rank": 25
    },
    {
     "name": "电商概念",
     "code": "665",
-    "rank": 22
+    "rank": 26
    },
    {
     "name": "食品安全",
     "code": "614",
-    "rank": 23
+    "rank": 27
    },
    {
     "name": "黄金概念",
     "code": "547",
-    "rank": 24
+    "rank": 28
    },
    {
     "name": "创投",
     "code": "506",
-    "rank": 26
+    "rank": 30
    }
   ],
   "main": "农村电商"
@@ -2235,62 +2251,62 @@
    {
     "name": "智算中心（AIDC）",
     "code": "1794",
-    "rank": 12
+    "rank": 17
    },
    {
     "name": "算力租赁",
     "code": "1792",
-    "rank": 13
+    "rank": 18
    },
    {
     "name": "新型工业化",
     "code": "1150",
-    "rank": 14
+    "rank": 19
    },
    {
     "name": "算力概念",
     "code": "1134",
-    "rank": 15
+    "rank": 20
    },
    {
     "name": "AIGC概念",
     "code": "1111",
-    "rank": 16
+    "rank": 21
    },
    {
     "name": "东数西算",
     "code": "1064",
-    "rank": 17
+    "rank": 22
    },
    {
     "name": "绿色电力",
     "code": "1024",
-    "rank": 18
+    "rank": 23
    },
    {
     "name": "职业教育",
     "code": "1022",
-    "rank": 19
+    "rank": 24
    },
    {
     "name": "C2M概念",
     "code": "955",
-    "rank": 20
+    "rank": 25
    },
    {
     "name": "农业种植",
     "code": "888",
-    "rank": 21
+    "rank": 26
    },
    {
     "name": "贬值受益",
     "code": "812",
-    "rank": 22
+    "rank": 27
    },
    {
     "name": "创投",
     "code": "506",
-    "rank": 24
+    "rank": 29
    }
   ],
   "main": "智算中心（AIDC）"
@@ -2302,177 +2318,177 @@
    {
     "name": "电池技术",
     "code": "1648",
-    "rank": 21
+    "rank": 25
    },
    {
     "name": "消费电子概念",
     "code": "1646",
-    "rank": 22
+    "rank": 26
    },
    {
     "name": "DeepSeek概念",
     "code": "1188",
-    "rank": 23
+    "rank": 27
    },
    {
     "name": "低空经济",
     "code": "1166",
-    "rank": 24
+    "rank": 28
    },
    {
     "name": "跨境电商",
     "code": "1115",
-    "rank": 25
+    "rank": 29
    },
    {
     "name": "信创",
     "code": "1104",
-    "rank": 26
+    "rank": 30
    },
    {
     "name": "钒电池",
     "code": "1095",
-    "rank": 27
+    "rank": 31
    },
    {
     "name": "汽车热管理",
     "code": "1089",
-    "rank": 28
+    "rank": 32
    },
    {
     "name": "跨境支付",
     "code": "1071",
-    "rank": 29
+    "rank": 33
    },
    {
     "name": "数字经济",
     "code": "1061",
-    "rank": 30
+    "rank": 34
    },
    {
     "name": "储能概念",
     "code": "989",
-    "rank": 31
+    "rank": 35
    },
    {
     "name": "磁悬浮概念",
     "code": "975",
-    "rank": 32
+    "rank": 36
    },
    {
     "name": "数据中心",
     "code": "922",
-    "rank": 33
+    "rank": 37
    },
    {
     "name": "MiniLED",
     "code": "902",
-    "rank": 34
+    "rank": 38
    },
    {
     "name": "边缘计算",
     "code": "860",
-    "rank": 35
+    "rank": 39
    },
    {
     "name": "超清视频",
     "code": "859",
-    "rank": 36
+    "rank": 40
    },
    {
     "name": "华为概念",
     "code": "854",
-    "rank": 37
+    "rank": 41
    },
    {
     "name": "百度概念",
     "code": "845",
-    "rank": 38
+    "rank": 42
    },
    {
     "name": "互联网医疗",
     "code": "837",
-    "rank": 39
+    "rank": 43
    },
    {
     "name": "工业互联网",
     "code": "832",
-    "rank": 40
+    "rank": 44
    },
    {
     "name": "军民融合",
     "code": "808",
-    "rank": 41
+    "rank": 45
    },
    {
     "name": "网红经济",
     "code": "940",
-    "rank": 42
+    "rank": 46
    },
    {
     "name": "芯片概念",
     "code": "891",
-    "rank": 43
+    "rank": 47
    },
    {
     "name": "OLED",
     "code": "840",
-    "rank": 44
+    "rank": 48
    },
    {
     "name": "区块链",
     "code": "830",
-    "rank": 45
+    "rank": 49
    },
    {
     "name": "人工智能",
     "code": "800",
-    "rank": 46
+    "rank": 50
    },
    {
     "name": "虚拟现实",
     "code": "722",
-    "rank": 47
+    "rank": 51
    },
    {
     "name": "央国企改革",
     "code": "683",
-    "rank": 48
+    "rank": 52
    },
    {
     "name": "智能家居",
     "code": "680",
-    "rank": 49
+    "rank": 53
    },
    {
     "name": "医疗器械概念",
     "code": "668",
-    "rank": 50
+    "rank": 54
    },
    {
     "name": "智能电视",
     "code": "656",
-    "rank": 51
+    "rank": 55
    },
    {
     "name": "西部大开发",
     "code": "590",
-    "rank": 52
+    "rank": 56
    },
    {
     "name": "锂电池概念",
     "code": "574",
-    "rank": 53
+    "rank": 57
    },
    {
     "name": "物联网",
     "code": "554",
-    "rank": 54
+    "rank": 58
    },
    {
     "name": "军工",
     "code": "490",
-    "rank": 56
+    "rank": 60
    }
   ],
   "main": "电池技术"
@@ -2484,132 +2500,132 @@
    {
     "name": "华为鲲鹏",
     "code": "1781",
-    "rank": 13
+    "rank": 16
    },
    {
     "name": "通信技术",
     "code": "1650",
-    "rank": 14
+    "rank": 17
    },
    {
     "name": "电网概念",
     "code": "1647",
-    "rank": 15
+    "rank": 18
    },
    {
     "name": "AI智能体",
     "code": "809",
-    "rank": 16
+    "rank": 19
    },
    {
     "name": "数据要素",
     "code": "1135",
-    "rank": 17
+    "rank": 20
    },
    {
     "name": "毫米波概念",
     "code": "1124",
-    "rank": 18
+    "rank": 21
    },
    {
     "name": "信创",
     "code": "1104",
-    "rank": 19
+    "rank": 22
    },
    {
     "name": "数字经济",
     "code": "1061",
-    "rank": 20
+    "rank": 23
    },
    {
     "name": "数据安全",
     "code": "1047",
-    "rank": 21
+    "rank": 24
    },
    {
     "name": "华为欧拉",
     "code": "1013",
-    "rank": 22
+    "rank": 25
    },
    {
     "name": "元宇宙概念",
     "code": "1009",
-    "rank": 23
+    "rank": 26
    },
    {
     "name": "商业航天",
     "code": "963",
-    "rank": 25
+    "rank": 28
    },
    {
     "name": "数据中心",
     "code": "922",
-    "rank": 26
+    "rank": 29
    },
    {
     "name": "卫星互联网",
     "code": "921",
-    "rank": 27
+    "rank": 30
    },
    {
     "name": "数字孪生",
     "code": "861",
-    "rank": 28
+    "rank": 31
    },
    {
     "name": "边缘计算",
     "code": "860",
-    "rank": 29
+    "rank": 32
    },
    {
     "name": "华为概念",
     "code": "854",
-    "rank": 30
+    "rank": 33
    },
    {
     "name": "人工智能",
     "code": "800",
-    "rank": 31
+    "rank": 34
    },
    {
     "name": "5G概念",
     "code": "714",
-    "rank": 32
+    "rank": 35
    },
    {
     "name": "国产软件",
     "code": "696",
-    "rank": 33
+    "rank": 36
    },
    {
     "name": "大数据",
     "code": "634",
-    "rank": 34
+    "rank": 37
    },
    {
     "name": "西部大开发",
     "code": "590",
-    "rank": 35
+    "rank": 38
    },
    {
     "name": "智能电网",
     "code": "581",
-    "rank": 36
+    "rank": 39
    },
    {
     "name": "云计算",
     "code": "579",
-    "rank": 37
+    "rank": 40
    },
    {
     "name": "物联网",
     "code": "554",
-    "rank": 38
+    "rank": 41
    },
    {
     "name": "军工",
     "code": "490",
-    "rank": 39
+    "rank": 42
    }
   ],
   "main": "华为鲲鹏"
@@ -2621,82 +2637,82 @@
    {
     "name": "广东自贸区",
     "code": "1786",
-    "rank": 9
+    "rank": 12
    },
    {
     "name": "海南自贸",
     "code": "1193",
-    "rank": 10
+    "rank": 13
    },
    {
     "name": "跨境电商",
     "code": "1115",
-    "rank": 11
+    "rank": 14
    },
    {
     "name": "机器人概念",
     "code": "1090",
-    "rank": 12
+    "rank": 15
    },
    {
     "name": "跨境支付",
     "code": "1071",
-    "rank": 13
+    "rank": 16
    },
    {
     "name": "数字经济",
     "code": "1061",
-    "rank": 14
+    "rank": 17
    },
    {
     "name": "光刻机",
     "code": "884",
-    "rank": 15
+    "rank": 18
    },
    {
     "name": "冷链物流",
     "code": "852",
-    "rank": 16
+    "rank": 19
    },
    {
     "name": "区块链",
     "code": "830",
-    "rank": 17
+    "rank": 20
    },
    {
     "name": "人工智能",
     "code": "800",
-    "rank": 18
+    "rank": 21
    },
    {
     "name": "一带一路",
     "code": "712",
-    "rank": 19
+    "rank": 22
    },
    {
     "name": "电商概念",
     "code": "665",
-    "rank": 20
+    "rank": 23
    },
    {
     "name": "特斯拉概念",
     "code": "644",
-    "rank": 21
+    "rank": 24
    },
    {
     "name": "大数据",
     "code": "634",
-    "rank": 22
+    "rank": 25
    },
    {
     "name": "深圳特区",
     "code": "549",
-    "rank": 23
+    "rank": 26
    },
    {
     "name": "生物疫苗",
     "code": "548",
-    "rank": 24
+    "rank": 27
    }
   ],
   "main": "广东自贸区"
@@ -2708,72 +2724,77 @@
    {
     "name": "REITs概念",
     "code": "992",
-    "rank": 20
+    "rank": 23
    },
    {
     "name": "商业航天",
     "code": "963",
-    "rank": 21
+    "rank": 24
    },
    {
     "name": "蚂蚁金服概念",
     "code": "937",
-    "rank": 22
+    "rank": 25
    },
    {
     "name": "半导体概念",
     "code": "917",
-    "rank": 23
+    "rank": 26
    },
    {
     "name": "光刻机",
     "code": "884",
-    "rank": 24
+    "rank": 27
    },
    {
     "name": "独角兽",
     "code": "835",
-    "rank": 25
+    "rank": 28
    },
    {
     "name": "租售同权",
     "code": "822",
-    "rank": 26
+    "rank": 29
    },
    {
     "name": "新能源车",
     "code": "900",
-    "rank": 27
+    "rank": 30
    },
    {
     "name": "芯片概念",
     "code": "891",
-    "rank": 28
+    "rank": 31
    },
    {
     "name": "人工智能",
     "code": "800",
-    "rank": 29
+    "rank": 32
+   },
+   {
+    "name": "量子科技",
+    "code": "710",
+    "rank": 33
    },
    {
     "name": "阿里概念",
     "code": "689",
-    "rank": 30
+    "rank": 34
    },
    {
     "name": "央国企改革",
     "code": "683",
-    "rank": 31
+    "rank": 35
    },
    {
     "name": "上海自贸",
     "code": "643",
-    "rank": 33
+    "rank": 37
    },
    {
     "name": "创投",
     "code": "506",
-    "rank": 35
+    "rank": 39
    }
   ],
   "main": "REITs概念"
@@ -2785,17 +2806,17 @@
    {
     "name": "跨境电商",
     "code": "1115",
-    "rank": 11
+    "rank": 15
    },
    {
     "name": "电商概念",
     "code": "665",
-    "rank": 12
+    "rank": 16
    },
    {
     "name": "婴童概念",
     "code": "664",
-    "rank": 13
+    "rank": 17
    }
   ],
   "main": "跨境电商"
@@ -2807,47 +2828,47 @@
    {
     "name": "算力租赁",
     "code": "1792",
-    "rank": 11
+    "rank": 15
    },
    {
     "name": "并购重组概念",
     "code": "1181",
-    "rank": 12
+    "rank": 16
    },
    {
     "name": "液冷服务器",
     "code": "1138",
-    "rank": 13
+    "rank": 17
    },
    {
     "name": "算力概念",
     "code": "1134",
-    "rank": 14
+    "rank": 18
    },
    {
     "name": "数据中心",
     "code": "922",
-    "rank": 15
+    "rank": 19
    },
    {
     "name": "贬值受益",
     "code": "812",
-    "rank": 16
+    "rank": 20
    },
    {
     "name": "央国企改革",
     "code": "683",
-    "rank": 17
+    "rank": 21
    },
    {
     "name": "医疗器械概念",
     "code": "668",
-    "rank": 18
+    "rank": 22
    },
    {
     "name": "电商概念",
     "code": "665",
-    "rank": 19
+    "rank": 23
    }
   ],
   "main": "算力租赁"
