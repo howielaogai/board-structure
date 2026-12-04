@@ -7,54 +7,54 @@
 import html
 
 TONE = {
-    'good': ('#B42318', '#FEF0EC'),
-    'mid': ('#185FA5', '#E9F2FB'),
-    'warn': ('#B45309', '#FEF4E6'),
-    'bad': ('#0F6E56', '#E6F5EF'),
+    'good': ('#F0564F', '#2E1A1C'),
+    'mid': ('#6FA8DC', '#182635'),
+    'warn': ('#E8B44A', '#2B2216'),
+    'bad': ('#3FD18B', '#16281F'),
 }
 
 CSS = """
-.ld{margin:0 0 16px;border:1px solid #E3E5EA;border-radius:12px;background:#fff;overflow:hidden}
-.ld-h{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;padding:13px 15px 10px;border-bottom:1px solid #EEF0F4}
-.ld-h h2{margin:0;font-size:15px;font-weight:600;color:#1A1D24}
-.ld-h span{font-size:12px;color:#8A909C}
+.ld{margin:0 0 16px;border:1px solid #232833;border-radius:12px;background:#141821;overflow:hidden}
+.ld-h{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;padding:13px 15px 10px;border-bottom:1px solid #232833}
+.ld-h h2{margin:0;font-size:15px;font-weight:600;color:#E6EAEF}
+.ld-h span{font-size:12px;color:#7C8798}
 .ld-seg{padding:11px 15px 13px}
-.ld-seg+.ld-seg{border-top:1px solid #F0F2F5}
+.ld-seg+.ld-seg{border-top:1px solid #1C222C}
 .ld-sh{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:9px}
-.ld-sh b{font-size:13px;font-weight:600;color:#1A1D24}
-.ld-sh i{font-style:normal;font-size:11px;padding:1px 6px;border-radius:4px;background:#F1F3F6;color:#5A6270}
-.ld-sh em{font-style:normal;font-size:11.5px;color:#A0A6B2}
-.ld-row{display:flex;flex-wrap:wrap;align-items:baseline;gap:5px 8px;padding:7px 0 7px 9px;border-left:3px solid #E3E5EA}
+.ld-sh b{font-size:13px;font-weight:600;color:#E6EAEF}
+.ld-sh i{font-style:normal;font-size:11px;padding:1px 6px;border-radius:4px;background:#1D222B;color:#A9B3C1}
+.ld-sh em{font-style:normal;font-size:11.5px;color:#78839A}
+.ld-row{display:flex;flex-wrap:wrap;align-items:baseline;gap:5px 8px;padding:7px 0 7px 9px;border-left:3px solid #232833}
 .ld-row+.ld-row{margin-top:3px}
-.ld-nm{font-size:13px;font-weight:600;color:#1A1D24}
-.ld-cd{font-size:11px;color:#A0A6B2;font-variant-numeric:tabular-nums}
-.ld-lb{font-size:11px;font-weight:600;padding:1px 6px;border-radius:4px;background:#FEF0EC;color:#B42318;white-space:nowrap}
-.ld-tag{font-size:11px;padding:1px 6px;border-radius:4px;background:#F1F3F6;color:#5A6270;white-space:nowrap}
-.ld-tag.z{background:#E6F5EF;color:#0F6E56}
-.ld-meta{font-size:11.5px;color:#7C8494;font-variant-numeric:tabular-nums}
-.ld-read{margin:9px 0 0;padding:8px 11px;font-size:12.5px;line-height:1.65;color:#3A4150;background:#FAFBFC;border-radius:7px}
+.ld-nm{font-size:13px;font-weight:600;color:#E6EAEF}
+.ld-cd{font-size:11px;color:#78839A;font-variant-numeric:tabular-nums}
+.ld-lb{font-size:11px;font-weight:600;padding:1px 6px;border-radius:4px;background:#2E1A1C;color:#F0564F;white-space:nowrap}
+.ld-tag{font-size:11px;padding:1px 6px;border-radius:4px;background:#1D222B;color:#A9B3C1;white-space:nowrap}
+.ld-tag.z{background:#16281F;color:#3FD18B}
+.ld-meta{font-size:11.5px;color:#8D97A6;font-variant-numeric:tabular-nums}
+.ld-read{margin:9px 0 0;padding:8px 11px;font-size:12.5px;line-height:1.65;color:#C3CBD7;background:#151A22;border-radius:7px}
 .ld-sub{padding:12px 15px}
-.ld-sub+.ld-sub{border-top:1px solid #F0F2F5}
-.ld-k{font-size:12px;font-weight:600;color:#8A909C;margin-bottom:7px;letter-spacing:.3px}
+.ld-sub+.ld-sub{border-top:1px solid #1C222C}
+.ld-k{font-size:12px;font-weight:600;color:#7C8798;margin-bottom:7px;letter-spacing:.3px}
 .ld-main{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 9px}
-.ld-main b{font-size:14px;font-weight:600;color:#B42318}
-.ld-main span{font-size:12px;color:#5A6270}
-.ld-ind{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 9px;padding:6px 0 6px 9px;border-left:3px solid #E3E5EA}
+.ld-main b{font-size:14px;font-weight:600;color:#F0564F}
+.ld-main span{font-size:12px;color:#A9B3C1}
+.ld-ind{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 9px;padding:6px 0 6px 9px;border-left:3px solid #232833}
 .ld-ind+.ld-ind{margin-top:2px}
-.ld-ind b{font-size:12.5px;font-weight:600;color:#1A1D24;min-width:66px}
-.ld-ind span{font-size:11.5px;color:#7C8494;font-variant-numeric:tabular-nums}
+.ld-ind b{font-size:12.5px;font-weight:600;color:#E6EAEF;min-width:66px}
+.ld-ind span{font-size:11.5px;color:#8D97A6;font-variant-numeric:tabular-nums}
 .ld-nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:8px}
-.ld-num{padding:8px 10px;border-radius:8px;background:#FAFBFC;border:1px solid #EEF0F4;min-width:0}
-.ld-num i{display:block;font-style:normal;font-size:11px;color:#8A909C;margin-bottom:2px;line-height:1.4}
+.ld-num{padding:8px 10px;border-radius:8px;background:#151A22;border:1px solid #232833;min-width:0}
+.ld-num i{display:block;font-style:normal;font-size:11px;color:#7C8798;margin-bottom:2px;line-height:1.4}
 .ld-num b{font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
-.ld-num em{display:block;font-style:normal;font-size:11px;color:#8A909C;margin-top:1px;font-variant-numeric:tabular-nums}
+.ld-num em{display:block;font-style:normal;font-size:11px;color:#7C8798;margin-top:1px;font-variant-numeric:tabular-nums}
 .ld-i{display:flex;gap:9px;align-items:flex-start;padding:9px 0}
-.ld-i+.ld-i{border-top:1px solid #F3F4F7}
+.ld-i+.ld-i{border-top:1px solid #1F242E}
 .ld-ik{flex:0 0 auto;font-size:11px;font-weight:600;padding:2px 7px;border-radius:4px;white-space:nowrap;margin-top:1px}
 .ld-ib{flex:1 1 auto;min-width:0}
-.ld-iv{font-size:12.5px;font-weight:600;color:#1A1D24;line-height:1.5;word-break:break-word}
-.ld-in{margin-top:2px;font-size:11.5px;line-height:1.55;color:#8A909C;word-break:break-word}
-.ld-f{margin:0;padding:9px 15px 11px;font-size:11px;line-height:1.6;color:#A0A6B2;background:#FCFCFD;border-top:1px solid #F0F2F5}
+.ld-iv{font-size:12.5px;font-weight:600;color:#E6EAEF;line-height:1.5;word-break:break-word}
+.ld-in{margin-top:2px;font-size:11.5px;line-height:1.55;color:#7C8798;word-break:break-word}
+.ld-f{margin:0;padding:9px 15px 11px;font-size:11px;line-height:1.6;color:#78839A;background:#0F1219;border-top:1px solid #1C222C}
 @media(max-width:640px){
 .ld-h h2{font-size:14px}
 .ld-seg{padding:10px 12px 12px}
@@ -177,9 +177,9 @@ def lines_html(data):
         def signc(v):
             """A股口径：红涨绿跌。数值为负用绿，为正用红。"""
             try:
-                return '#B42318' if float(v) > 0 else ('#0F6E56' if float(v) < 0 else '#5A6270')
+                return '#F0564F' if float(v) > 0 else ('#3FD18B' if float(v) < 0 else '#A9B3C1')
             except Exception:
-                return '#5A6270'
+                return '#A9B3C1'
         hl = ls.get('hit_loss') or 0
         pa = ls.get('prev_avg') or 0
         blocks.append(
