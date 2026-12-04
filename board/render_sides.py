@@ -119,19 +119,22 @@ def sides_html(data):
            len(data.get('checks') or []))
     )
 
-    # 手机上一屏放不下 30 多行，按类别限条数：可交易的两类多给，噪声类少给
-    LIMIT = {'old': 5, 'new': 5, 'rebound': 3, 'seed': 3, 'solo': 2, 'unclear': 3}
+    # 🚨 2026-12-04 用户定：说几只就列几只，渲染层不再按类别限条数。
+    #    原来 LIMIT 会把 13 只只显示 5 只再补一句「另有 8 只未逐条列出」，
+    #    等于给了数字却看不到票，复盘时没法用。
     body = []
     for g in data['groups']:
         tone = CAT_TONE.get(g['cat'], CAT_TONE['unclear'])
-        items = (g.get('items') or [])[:LIMIT.get(g['cat'], 3)]
+        items = g.get('items') or []
         if not items:
             continue
         shown = ''.join(stock_html(r) for r in items)
         more = ''
         if g.get('n', 0) > len(items):
-            more = ('<div class="sd-s2">另有 %d 只同属此类，按成交额排序未逐条列出</div>'
-                    % (g['n'] - len(items)))
+            # 兜底：老日期的 sides.json 是 2026-12-04 之前生成的，只存了前 10 只。
+            # 这是历史数据限制，不是当天漏抓，所以文案要说清楚，别让人以为又出 bug。
+            more = ('<div class="sd-s2">该日为旧版数据，只保存了前 %d 只（本组共 %d 只）'
+                    % (len(items), g['n']))
         body.append(
             '<div class="sd-g">'
             '<div class="sd-gh"><b style="color:%s">%s</b>'
