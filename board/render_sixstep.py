@@ -6,28 +6,28 @@
 import html
 
 TONE = {
-    'good': ('#B42318', '#FEF0EC', '强'),
-    'mid': ('#185FA5', '#E9F2FB', '中'),
-    'warn': ('#B45309', '#FEF4E6', '弱'),
-    'bad': ('#0F6E56', '#E6F5EF', '差'),
+    'good': ('#F0564F', '#2E1A1C', '强'),
+    'mid': ('#6FA8DC', '#182635', '中'),
+    'warn': ('#E8B44A', '#2B2216', '弱'),
+    'bad': ('#3FD18B', '#16281F', '差'),
 }
 
 CSS = """
-.sx{margin:14px 0 18px;border:1px solid #E3E5EA;border-radius:12px;background:#fff;overflow:hidden}
-.sx-h{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;padding:13px 15px 10px;border-bottom:1px solid #EEF0F4}
-.sx-h h2{margin:0;font-size:15px;font-weight:600;color:#1A1D24}
-.sx-h span{font-size:12px;color:#8A909C}
-.sx-read{margin:0;padding:11px 15px;font-size:13px;line-height:1.65;color:#3A4150;background:#FAFBFC;border-bottom:1px solid #EEF0F4}
+.sx{margin:14px 0 18px;border:1px solid #232833;border-radius:12px;background:#141821;overflow:hidden}
+.sx-h{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;padding:13px 15px 10px;border-bottom:1px solid #232833}
+.sx-h h2{margin:0;font-size:15px;font-weight:600;color:#E6EAEF}
+.sx-h span{font-size:12px;color:#7C8798}
+.sx-read{margin:0;padding:11px 15px;font-size:13px;line-height:1.65;color:#C3CBD7;background:#151A22;border-bottom:1px solid #232833}
 .sx-l{margin:0;padding:6px 0;list-style:none}
 .sx-i{display:flex;gap:11px;padding:10px 15px;align-items:flex-start}
-.sx-i+.sx-i{border-top:1px solid #F3F4F7}
-.sx-n{flex:0 0 20px;height:20px;border-radius:50%;font-size:11px;font-weight:600;line-height:20px;text-align:center;color:#fff;background:#8A909C;margin-top:1px}
+.sx-i+.sx-i{border-top:1px solid #1F242E}
+.sx-n{flex:0 0 20px;height:20px;border-radius:50%;font-size:11px;font-weight:600;line-height:20px;text-align:center;color:#A9B3C1;background:#1D222B;margin-top:1px}
 .sx-b{flex:1 1 auto;min-width:0}
 .sx-t{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
-.sx-t b{font-size:13px;font-weight:600;color:#1A1D24}
+.sx-t b{font-size:13px;font-weight:600;color:#E6EAEF}
 .sx-t em{font-style:normal;font-size:11px;font-weight:600;padding:1px 7px;border-radius:4px;white-space:nowrap}
-.sx-v{margin-top:3px;font-size:13px;color:#2A2F3A;word-break:break-word}
-.sx-note{margin-top:2px;font-size:11.5px;line-height:1.55;color:#8A909C;word-break:break-word}
+.sx-v{margin-top:3px;font-size:13px;color:#D5DCE5;word-break:break-word}
+.sx-note{margin-top:2px;font-size:11.5px;line-height:1.55;color:#7C8798;word-break:break-word}
 @media(max-width:640px){
 .sx-h h2{font-size:14px}
 .sx-read{font-size:12.5px;padding:10px 12px}
@@ -59,8 +59,11 @@ def sixstep_html(data):
     for s in data['steps']:
         color, bg, _ = TONE.get(s.get('tone'), TONE['mid'])
         out.append('<li class="sx-i">')
-        out.append('<span class="sx-n" style="background:%s">%s</span>' % (
-            color, s.get('no', '')))
+        # 🚨 深色下圆形序号不能再用「亮色底 + 白字」：TONE 前半是强调色（浅底那版当过
+        #    圆底用），直接拿来当底色会出现白字压亮绿/亮琥珀，对比度只有 1.9。
+        #    现在圆底用同族深色、字用强调色，跟标签一致。
+        out.append('<span class="sx-n" style="background:%s;color:%s">%s</span>' % (
+            bg, color, s.get('no', '')))
         out.append('<div class="sx-b"><div class="sx-t">')
         out.append('<b>%s</b>' % html.escape(s.get('k', '')))
         out.append('<em style="color:%s;background:%s">%s</em>' % (
