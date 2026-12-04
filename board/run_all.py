@@ -123,6 +123,10 @@ def main():
     if run('step11_mine.py', date) != 0:
         print('!! step11_mine.py 失败（不阻断，页面少一块）')
 
+    # 抓妖筛选：多隆 12-03 九条，要读涨停池+炸板池+概念+逐只日 K
+    if run('step12_yao.py', date) != 0:
+        print('!! step12_yao.py 失败（不阻断，页面少一块）')
+
     # 最后渲染，这样复盘卡与竞价卡都会进页面
     if run('step4_render.py', date) != 0:
         print('!! step4_render.py 失败')
