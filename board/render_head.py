@@ -57,13 +57,14 @@ background:#F1F3F6;white-space:nowrap}
 """
 
 # 顺序必须跟页面真实顺序一致：资金段卡是插在带队卡内部的，所以带队在前
-ANCHORS = [('my', '我的两只'), ('six', '六步盘面'), ('lead', '谁在带队'),
-           ('sides', '资金段'), ('review', '复盘与数据')]
+# 抓妖卡插在「我的两只」之后、「六步盘面」之前（2026-12-04 新增）
+ANCHORS = [('my', '我的两只'), ('yao', '抓妖'), ('six', '六步盘面'),
+           ('lead', '谁在带队'), ('sides', '资金段'), ('review', '复盘与数据')]
 
 JS = """
 <script>
 document.addEventListener('DOMContentLoaded',function(){
-  var map={'我的两只':'my','六步':'six','资金在哪一段':'sides','带队':'lead'};
+  var map={'我的两只':'my','抓妖':'yao','六步':'six','资金在哪一段':'sides','带队':'lead'};
   var hs=document.querySelectorAll('h2');
   for(var i=0;i<hs.length;i++){
     var t=hs[i].textContent||'';
