@@ -462,15 +462,25 @@ def yao_html(data):
             '<summary>九条原文（多隆 2026-12-03 16:23 · 56 赞）· 点开看全文</summary>'
             '<ol class="ya-rl">%s</ol></details></div>' % li)
 
+    # 数据源写在标题行：换源时一眼能看出「这只票的 K 是哪个源给的」。
+    # 抓妖全靠 K 线，源不对结论就废，所以不藏起来。
+    ksrc = data.get('ksrc') or {}
+    src_txt = '、'.join('%s %d' % (k, v) for k, v in ksrc.items())
+    kfixed = data.get('kfixed') or 0
+    if src_txt:
+        src_txt = ' · K 线 ' + src_txt
+        if kfixed:
+            src_txt += '（当日补 %d）' % kfixed
+
     return (
         '<div class="ya" id="yao">'
         '<div class="ya-h"><h2>抓妖 · 九条筛出来的</h2>'
-        '<span>口径源自多隆 12-03 原文 · 六条可算 · 数据 %s</span></div>'
+        '<span>口径源自多隆 12-03 原文 · 六条可算 · 数据 %s%s</span></div>'
         '%s%s%s'
         '<div class="ya-ft">仓位铁律（第 9 条）：一成以内娱乐仓试错，'
         '「看对了吃最肥的溢价，看错了不伤筋动骨」。靠抓妖无法财富自由。</div>'
         '</div>'
-        % (esc(data.get('asof') or ''), bar, note, ''.join(secs))
+        % (esc(data.get('asof') or ''), src_txt, bar, note, ''.join(secs))
     )
 
 
