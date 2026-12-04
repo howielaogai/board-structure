@@ -364,7 +364,9 @@ def main(date):
         items = [r for r in rows if r['cat'] == c]
         if not items:
             continue
-        groups.append({'cat': c, 'cn': CAT_CN[c], 'n': len(items), 'items': items[:10]})
+        # 🚨 2026-12-04 用户定：说几只就列几只，数据层不再截断（原来只留前 10 条，
+        #    页面显示「另有 N 只未逐条列出」，等于给了个数字却看不到票）
+        groups.append({'cat': c, 'cn': CAT_CN[c], 'n': len(items), 'items': items})
 
     # 待核对清单：只收「真的两可」和「数据可疑」，弱提示一律降到 note 不占清单
     SERIOUS = ('难区分', '异常高频', '不是新方向起点', '无法证实', '不具可比性')
