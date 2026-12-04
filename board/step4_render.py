@@ -7,8 +7,8 @@ from common import OUT, from_json
 
 RED = '#f0483c'
 GRN = '#21b26b'
-GLD = '#B45309'   # 2026-12-04 浅底改色：原 #e8b44a 在白底上对比度不足，看盘标签发虚
-DIM = '#8b95a5'
+GLD = '#E8B44A'   # 看盘标签的琥珀色；深底上够亮，浅底那次改成 #B45309 已回滚
+DIM = '#8D97A6'
 
 
 def fmt_pct(v, digits=2):
@@ -201,9 +201,9 @@ def render(M):
                 '<div style="font-size:12.5px;line-height:1.85">'
                 '<div>昨日涨停 %d 只，<b style="color:%s">竞价溢价中位数 %+.2f%%</b></div>'
                 '<div>高开占比 <b>%.1f%%</b>　涨 2%% 以上 <b>%.1f%%</b>　低开 <b>%.1f%%</b></div>'
-                '<div style="color:#6b7787;font-size:11.5px;margin-top:3px">判据：中位≥2%% 且 高开≥70%% 为开盘高热；取数 %s</div>'
-                '<div style="margin-top:8px;font-size:11px;color:#6b7787">竞价最强</div>%s'
-                '<div style="margin-top:6px;font-size:11px;color:#6b7787">竞价最弱</div>%s'
+                '<div style="color:#8D97A6;font-size:11.5px;margin-top:3px">判据：中位≥2%% 且 高开≥70%% 为开盘高热；取数 %s</div>'
+                '<div style="margin-top:8px;font-size:11px;color:#8D97A6">竞价最强</div>%s'
+                '<div style="margin-top:6px;font-size:11px;color:#8D97A6">竞价最弱</div>%s'
                 '</div></div>' % (
                     ('竞价确认线' if A.get('session') == 'auction' else '收盘验证线（非竞价数据）'),
                     acol, A['verdict'], A['n'], acol, A['median'],
@@ -218,7 +218,7 @@ def render(M):
             '<div>&#183; <b>开盘高热</b>：昨日涨停股今日<b>竞价溢价中位数 ≥ 2%%</b> 且 <b>高开占比 ≥ 70%%</b></div>'
             '<div>&#183; <b>开盘分歧</b>：溢价中位数 0 至 2%%，高开占比 50 至 70%%</div>'
             '<div>&#183; <b>开盘走弱</b>：溢价中位数 &lt; 0，或高开占比 &lt; 50%%</div>'
-            '<div style="margin-top:6px;color:#6b7787;font-size:11.5px">今日涨停 %d 家。明早 9:25 自动生成竞价确认页，点上方的「竞价确认线」即可查看。</div>'
+            '<div style="margin-top:6px;color:#8D97A6;font-size:11.5px">今日涨停 %d 家。明早 9:25 自动生成竞价确认页，点上方的「竞价确认线」即可查看。</div>'
             '</div></div>' % (M['market']['n_zt'],))
 
     return HTML_TPL % {
@@ -248,76 +248,76 @@ HTML_TPL = """<!DOCTYPE html>
 <title>盘面结构看板 %(date)s</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-/* 🚨 2026-12-04 全站统一浅色：原来 body 是 #0c0e12 深底，
-   上面新做的「我的两只 / 抓妖 / 六步 / 带队 / 资金段」都是白卡，
-   页面就成了「深底上一叠白卡」，翻到下半页（复盘与数据）又变回深色块，
-   前后两套皮。现在整页浅底，卡片统一白底 + 1px #E3E5EA + 12px 圆角，
-   与 .mn/.ya/.sx/.ld/.sd 完全同规格。深色只保留导航条和「今日读盘」状态条。 */
-body{background:#F1F3F6;color:#1A1D24;font:14px/1.6 "Microsoft YaHei",system-ui,-apple-system,sans-serif;padding:18px 22px 40px}
-.top{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;padding:0 0 11px 11px;margin:6px 0 14px;border-bottom:1px solid #DFE3EA;border-left:3px solid #F07A3C}
-.top h1{font-size:16px;font-weight:600;letter-spacing:0;color:#1A1D24}
+/* 🚨 2026-12-04 全站统一深色（用户定）：body #0C0E12，
+   卡片 #141821 + 1px #232833 + 12px 圆角，与 .mn/.ya/.sx/.ld/.sd 同规格。
+   中间做过一版浅色，用户看过之后要回深色，所以这里恢复深底，
+   但配色是按「语义」统一换的，不是把老模板抄回来——
+   老模板卡片是 #12151b、描边是 #1e2430，与新做的块对不齐。 */
+body{background:#0C0E12;color:#E6EAEF;font:14px/1.6 "Microsoft YaHei",system-ui,-apple-system,sans-serif;padding:18px 22px 40px}
+.top{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;padding:0 0 11px 11px;margin:6px 0 14px;border-bottom:1px solid #232833;border-left:3px solid #F07A3C}
+.top h1{font-size:16px;font-weight:600;letter-spacing:0;color:#E6EAEF}
 .top h1 b{color:%(bcol)s;font-size:19px}
-.kv{font-size:12.5px;color:#7C8494}
-.kv b{color:#1A1D24;font-weight:600}
+.kv{font-size:12.5px;color:#8D97A6}
+.kv b{color:#E6EAEF;font-weight:600}
 .wrap{display:grid;grid-template-columns:minmax(360px,38%%) 1fr;gap:16px;margin-top:14px}
 @media(max-width:1100px){.wrap{grid-template-columns:1fr}}
-.card{background:#fff;border:1px solid #E3E5EA;border-radius:12px;padding:13px 15px 14px;margin-bottom:16px}
-.card h2{font-size:15px;font-weight:600;color:#1A1D24;letter-spacing:0;margin:0 0 11px;padding-bottom:9px;border-bottom:1px solid #EEF0F4}
+.card{background:#141821;border:1px solid #232833;border-radius:12px;padding:13px 15px 14px;margin-bottom:16px}
+.card h2{font-size:15px;font-weight:600;color:#E6EAEF;letter-spacing:0;margin:0 0 11px;padding-bottom:9px;border-bottom:1px solid #232833}
 .card h2 em{font-style:normal;color:%(dcol)s;margin-left:8px;font-size:12px}
 .metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.m{background:#F7F8FA;border:1px solid #EEF0F4;border-radius:8px;padding:8px 10px}
-.m .k{font-size:11.5px;color:#8A909C}
-.m .v{font-size:16px;font-weight:600;margin-top:1px;color:#1A1D24}
-.m .s{font-size:11px;color:#8A909C}
-.trow{display:grid;grid-template-columns:22px 92px 1fr 56px;gap:6px;align-items:center;padding:5px 0;border-bottom:1px dashed #EEF0F4;font-size:12.5px}
+.m{background:#171C24;border:1px solid #232833;border-radius:8px;padding:8px 10px}
+.m .k{font-size:11.5px;color:#7C8798}
+.m .v{font-size:16px;font-weight:600;margin-top:1px;color:#E6EAEF}
+.m .s{font-size:11px;color:#7C8798}
+.trow{display:grid;grid-template-columns:22px 92px 1fr 56px;gap:6px;align-items:center;padding:5px 0;border-bottom:1px dashed #232833;font-size:12.5px}
 .trow:last-child{border:0}
-.tno{color:#A0A6B2;text-align:center}
-.tname{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#1A1D24}
-.tbar{height:6px;background:#EDEFF3;border-radius:3px;overflow:hidden}
+.tno{color:#78839A;text-align:center}
+.tname{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#E6EAEF}
+.tbar{height:6px;background:#242B36;border-radius:3px;overflow:hidden}
 .tbar i{display:block;height:100%%;background:linear-gradient(90deg,#f07a3c,#f0483c)}
-.tsc{text-align:right;color:#B45309;font-weight:600}
-.tmeta{grid-column:2/5;font-size:11px;color:#8A909C;margin-top:-3px}
-.hrow{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px dashed #EEF0F4;font-size:12.5px;flex-wrap:wrap}
+.tsc{text-align:right;color:#E8B44A;font-weight:600}
+.tmeta{grid-column:2/5;font-size:11px;color:#7C8798;margin-top:-3px}
+.hrow{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px dashed #232833;font-size:12.5px;flex-wrap:wrap}
 .hrow:last-child{border:0}
-.hno{width:16px;color:#A0A6B2;text-align:center}
-.hname{font-weight:600;min-width:60px;color:#1A1D24}
-.hcode{color:#8A909C;font-size:11.5px;font-variant-numeric:tabular-nums}
+.hno{width:16px;color:#78839A;text-align:center}
+.hname{font-weight:600;min-width:60px;color:#E6EAEF}
+.hcode{color:#7C8798;font-size:11.5px;font-variant-numeric:tabular-nums}
 .hpct{min-width:56px;font-variant-numeric:tabular-nums}
-.hlb{color:#B45309;font-size:11.5px}
-.hfund{color:#5A6270;font-size:11.5px}
-.hdist{color:#7C8494;font-size:11.5px}
-.htag{margin-left:auto;font-size:11px;border:1px solid;border-radius:4px;padding:1px 6px;background:#FDF7EE}
+.hlb{color:#E8B44A;font-size:11.5px}
+.hfund{color:#A9B3C1;font-size:11.5px}
+.hdist{color:#8D97A6;font-size:11.5px}
+.htag{margin-left:auto;font-size:11px;border:1px solid;border-radius:4px;padding:1px 6px;background:#1E1A12}
 table{width:100%%;border-collapse:collapse;font-size:12.5px}
-th{text-align:left;font-weight:600;color:#8A909C;font-size:11.5px;padding:0 8px 8px;border-bottom:1px solid #E3E5EA}
-td{padding:10px 8px;border-bottom:1px solid #F0F2F5;vertical-align:top;line-height:1.5}
-td.th{font-weight:600;color:#B45309;width:82px;white-space:nowrap}
-.tsc2{font-size:11px;color:#8A909C;font-weight:400}
-.cd{color:#A0A6B2;font-size:11px;font-variant-numeric:tabular-nums}
-.mini{font-size:11.5px;color:#5A6270}
-.note{font-size:11px;color:#8A909C}
-.dim{color:#B0B6C0}
+th{text-align:left;font-weight:600;color:#7C8798;font-size:11.5px;padding:0 8px 8px;border-bottom:1px solid #232833}
+td{padding:10px 8px;border-bottom:1px solid #1C222C;vertical-align:top;line-height:1.5}
+td.th{font-weight:600;color:#E8B44A;width:82px;white-space:nowrap}
+.tsc2{font-size:11px;color:#7C8798;font-weight:400}
+.cd{color:#78839A;font-size:11px;font-variant-numeric:tabular-nums}
+.mini{font-size:11.5px;color:#A9B3C1}
+.note{font-size:11px;color:#7C8798}
+.dim{color:#6A7688}
 .btwrap{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
 .bt{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;font-size:12px;padding:4px 0}
-.btk{grid-column:1/3;color:#B45309;font-size:11.5px;margin-bottom:2px}
-.btv{color:#5A6270}
-.btv b{color:#1A1D24}
-.vcard{background:#fff;border:1px solid #E3E5EA;border-radius:12px;padding:13px 15px 14px;margin-top:16px}
-.vcard h2{font-size:15px;font-weight:600;color:#1A1D24;letter-spacing:0;margin:0 0 11px;padding-bottom:9px;border-bottom:1px solid #EEF0F4}
+.btk{grid-column:1/3;color:#E8B44A;font-size:11.5px;margin-bottom:2px}
+.btv{color:#A9B3C1}
+.btv b{color:#E6EAEF}
+.vcard{background:#141821;border:1px solid #232833;border-radius:12px;padding:13px 15px 14px;margin-top:16px}
+.vcard h2{font-size:15px;font-weight:600;color:#E6EAEF;letter-spacing:0;margin:0 0 11px;padding-bottom:9px;border-bottom:1px solid #232833}
 .vcard h2 em{font-style:normal;color:%(dcol)s;margin-left:8px;font-size:12px}
 .vgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
 @media(max-width:1100px){.vgrid{grid-template-columns:repeat(2,1fr)}}
-.vitem{background:#F7F8FA;border:1px solid #EEF0F4;border-left:3px solid #D6DAE2;border-radius:8px;padding:8px 10px}
+.vitem{background:#171C24;border:1px solid #232833;border-left:3px solid #3A4250;border-radius:8px;padding:8px 10px}
 .vitem.hit{border-left-color:#21b26b}
 .vitem.miss{border-left-color:#e04a52}
-.vk{font-size:11px;color:#8A909C}
-.vp{font-size:11.5px;color:#5A6270;margin-top:2px}
-.va{font-size:13.5px;font-weight:600;margin-top:1px;color:#1A1D24}
+.vk{font-size:11px;color:#7C8798}
+.vp{font-size:11.5px;color:#A9B3C1;margin-top:2px}
+.va{font-size:13.5px;font-weight:600;margin-top:1px;color:#E6EAEF}
 .vn{font-size:11px;margin-top:1px}
-.vitem.hit .vn{color:#1B8F55}
-.vitem.miss .vn{color:#C93B42}
-.hitb{color:#1B8F55}.missb{color:#C93B42}
-.foot{margin-top:18px;font-size:11px;color:#8A909C;line-height:1.8;border-top:1px solid #E3E5EA;padding-top:10px}
-.foot b{color:#5A6270}
+.vitem.hit .vn{color:#3FD18B}
+.vitem.miss .vn{color:#F0564F}
+.hitb{color:#3FD18B}.missb{color:#F0564F}
+.foot{margin-top:18px;font-size:11px;color:#7C8798;line-height:1.8;border-top:1px solid #232833;padding-top:10px}
+.foot b{color:#A9B3C1}
 
 /* ---- 手机端补丁（<=640px）---- */
 @media(max-width:640px){
@@ -333,7 +333,7 @@ td.th{font-weight:600;color:#B45309;width:82px;white-space:nowrap}
   .vgrid{grid-template-columns:1fr 1fr}
   .btwrap{grid-template-columns:1fr;gap:10px}
   .trow{grid-template-columns:18px 72px 1fr 44px;gap:4px 6px;font-size:11.5px}
-  .trow .tmeta{grid-column:2 / -1;font-size:11px;color:#8b96a5}
+  .trow .tmeta{grid-column:2 / -1;font-size:11px;color:#8D97A6}
   .hug{grid-template-columns:1fr;gap:6px}
   .hrow{gap:3px 7px;font-size:11.5px}
   .hrow::before{content:"";flex:1 0 100%%;order:7;height:0}
@@ -341,7 +341,7 @@ td.th{font-weight:600;color:#B45309;width:82px;white-space:nowrap}
   .htag{order:9;margin-left:6px}
   table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%%}
   table>thead,table>tbody{display:table;width:100%%;min-width:560px}
-  table::before{content:"← 左右滑动看全部 →";display:block;font-size:10.5px;color:#6b7787;padding:2px 0 6px;white-space:nowrap}
+  table::before{content:"← 左右滑动看全部 →";display:block;font-size:10.5px;color:#8D97A6;padding:2px 0 6px;white-space:nowrap}
   table th,table td{white-space:nowrap}
   .card{padding:10px 10px 12px}
   .card h2{font-size:13px}
