@@ -93,9 +93,9 @@ def render_html(res, pred_m):
         if not t:
             return ''
         return ('<b style="min-width:64px;display:inline-block">%s</b>'
-                '<span style="color:#8A909C;font-size:11.5px;margin-left:2px">%s</span>'
+                '<span style="color:#7C8798;font-size:11.5px;margin-left:2px">%s</span>'
                 '<span style="color:%s;font-weight:600;margin-left:8px">%+.2f%%</span>'
-                '<span style="color:#B45309;font-size:11.5px;margin-left:8px">%s板</span>'
+                '<span style="color:#E8B44A;font-size:11.5px;margin-left:8px">%s板</span>'
                 % (html.escape(t['name']), t['code'],
                    '#e04a52' if t['gap'] >= 0 else '#21b26b', t['gap'], t['lbc']))
 
@@ -128,46 +128,46 @@ def render_html(res, pred_m):
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>竞价确认线 __CUR__</title><style>
 *{box-sizing:border-box;margin:0;padding:0}
-/* 🚨 2026-12-04 与看板页统一浅色：两页共用同一条导航条，
-   一个浅底一个深底，来回切换像两个站。规格照抄 .mn/.ya/.ld/.sd：
-   白卡 + 1px #E3E5EA + 12px 圆角 + 15px 标题 + 标题下细线。 */
-body{background:#F1F3F6;color:#1A1D24;font:14px/1.6 "Microsoft YaHei",system-ui,sans-serif;padding:18px 22px 34px}
-.top{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;padding:0 0 11px 11px;margin-bottom:14px;border-bottom:1px solid #DFE3EA;border-left:3px solid #F07A3C}
-.top h1{font-size:16px;font-weight:600;color:#1A1D24}
-.top .kv{font-size:12.5px;color:#7C8494}
-.top .kv b{color:#1A1D24}
-.card{background:#fff;border:1px solid #E3E5EA;border-radius:12px;padding:13px 15px 14px;margin-top:16px}
-.card h2{font-size:15px;font-weight:600;color:#1A1D24;letter-spacing:0;margin:0 0 11px;padding-bottom:9px;border-bottom:1px solid #EEF0F4}
+/* 🚨 2026-12-04 与看板页统一深色：两页共用同一条导航条，
+   一深一浅来回切换像两个站。规格照抄 .mn/.ya/.ld/.sd：
+   卡片 #141821 + 1px #232833 + 12px 圆角 + 15px 标题 + 标题下细线。 */
+body{background:#0C0E12;color:#E6EAEF;font:14px/1.6 "Microsoft YaHei",system-ui,sans-serif;padding:18px 22px 34px}
+.top{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;padding:0 0 11px 11px;margin-bottom:14px;border-bottom:1px solid #232833;border-left:3px solid #F07A3C}
+.top h1{font-size:16px;font-weight:600;color:#E6EAEF}
+.top .kv{font-size:12.5px;color:#8D97A6}
+.top .kv b{color:#E6EAEF}
+.card{background:#141821;border:1px solid #232833;border-radius:12px;padding:13px 15px 14px;margin-top:16px}
+.card h2{font-size:15px;font-weight:600;color:#E6EAEF;letter-spacing:0;margin:0 0 11px;padding-bottom:9px;border-bottom:1px solid #232833}
 .card h2 em{font-style:normal;margin-left:8px;font-size:12px;color:__COL__}
 .hero{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
 @media(max-width:820px){.hero{grid-template-columns:repeat(2,1fr)}}
-.h{background:#F7F8FA;border:1px solid #EEF0F4;border-radius:8px;padding:10px 12px}
-.h .k{font-size:11.5px;color:#8A909C}
-.h .v{font-size:22px;font-weight:700;margin-top:1px;font-variant-numeric:tabular-nums;color:#1A1D24}
-.h .s{font-size:11px;color:#8A909C;margin-top:1px}
+.h{background:#171C24;border:1px solid #232833;border-radius:8px;padding:10px 12px}
+.h .k{font-size:11.5px;color:#7C8798}
+.h .v{font-size:22px;font-weight:700;margin-top:1px;font-variant-numeric:tabular-nums;color:#E6EAEF}
+.h .s{font-size:11px;color:#7C8798;margin-top:1px}
 .bars{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;align-items:end;padding:2px 4px 0}
 .bwrap{text-align:center}
-.bnum{font-size:12px;color:#3A4150;height:17px;line-height:17px}
-.bbar{height:104px;display:flex;align-items:flex-end;justify-content:center;border-bottom:1px solid #E3E5EA}
+.bnum{font-size:12px;color:#C3CBD7;height:17px;line-height:17px}
+.bbar{height:104px;display:flex;align-items:flex-end;justify-content:center;border-bottom:1px solid #232833}
 .bbar i{display:block;width:58__P__;border-radius:3px 3px 0 0}
-.blab{font-size:11px;color:#8A909C;margin-top:4px}
+.blab{font-size:11px;color:#7C8798;margin-top:4px}
 .pt{width:100__P__;border-collapse:collapse;font-size:12.5px;table-layout:fixed}
-.pt th{text-align:left;font-size:11px;color:#8A909C;font-weight:400;padding:0 0 6px;border:0}
-.pt td{padding:5px 10px 5px 0;border-bottom:1px dashed #EEF0F4;white-space:nowrap;width:50__P__}
+.pt th{text-align:left;font-size:11px;color:#7C8798;font-weight:400;padding:0 0 6px;border:0}
+.pt td{padding:5px 10px 5px 0;border-bottom:1px dashed #232833;white-space:nowrap;width:50__P__}
 .pt tr:last-child td{border:0}
 @media(max-width:820px){.two{grid-template-columns:1fr}}
-.r{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px dashed #EEF0F4;font-size:12.5px;min-height:27px;line-height:17px}
+.r{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px dashed #232833;font-size:12.5px;min-height:27px;line-height:17px}
 .r:last-child{border:0}
-.rn{font-weight:600;min-width:70px;color:#1A1D24}
-.rc{color:#8A909C;font-size:11.5px}
+.rn{font-weight:600;min-width:70px;color:#E6EAEF}
+.rc{color:#7C8798;font-size:11.5px}
 .rp{min-width:58px;font-variant-numeric:tabular-nums;font-weight:600}
-.rl{color:#B45309;font-size:11.5px;margin-left:auto}
+.rl{color:#E8B44A;font-size:11.5px;margin-left:auto}
 .pg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.p{background:#F7F8FA;border:1px solid #EEF0F4;border-radius:8px;padding:8px 10px}
-.pk{font-size:11px;color:#8A909C}
-.pv{font-size:15px;font-weight:600;margin-top:2px;color:#1A1D24}
-.pn{font-size:11.5px;color:#B0B6C0;margin-top:8px}
-.foot{margin-top:16px;font-size:11px;color:#8A909C;border-top:1px solid #E3E5EA;padding-top:9px;line-height:1.8}
+.p{background:#171C24;border:1px solid #232833;border-radius:8px;padding:8px 10px}
+.pk{font-size:11px;color:#7C8798}
+.pv{font-size:15px;font-weight:600;margin-top:2px;color:#E6EAEF}
+.pn{font-size:11.5px;color:#6A7688;margin-top:8px}
+.foot{margin-top:16px;font-size:11px;color:#7C8798;border-top:1px solid #232833;padding-top:9px;line-height:1.8}
 </style></head><body>
 <div class="top">
   <h1>__CUR__ 竞价确认线</h1>
