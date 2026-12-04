@@ -3,7 +3,7 @@
  "groups": [
   {
    "cat": "new",
-   "cn": "新周期核心",
+   "cn": "新周期 · 核心启动",
    "n": 10,
    "items": [
     {
@@ -21,7 +21,7 @@
      "peer_maxlb": 3,
      "peers_at_max": 1,
      "cat": "new",
-     "ccn": "新周期核心",
+     "ccn": "新周期 · 核心启动",
      "conf": "mid",
      "why": [
       "3 板，位置不高，属于启动段",
@@ -50,7 +50,7 @@
      "peer_maxlb": 3,
      "peers_at_max": 1,
      "cat": "new",
-     "ccn": "新周期核心",
+     "ccn": "新周期 · 核心启动",
      "conf": "high",
      "why": [
       "3 板，位置不高，属于启动段",
@@ -86,7 +86,7 @@
      "peer_maxlb": 3,
      "peers_at_max": 1,
      "cat": "new",
-     "ccn": "新周期核心",
+     "ccn": "新周期 · 核心启动",
      "conf": "high",
      "why": [
       "3 板，位置不高，属于启动段",
@@ -122,7 +122,7 @@
      "peer_maxlb": 2,
      "peers_at_max": 1,
      "cat": "new",
-     "ccn": "新周期核心",
+     "ccn": "新周期 · 核心启动",
      "conf": "mid",
      "why": [
       "2 板，位置不高，属于启动段",
@@ -151,7 +151,7 @@
      "peer_maxlb": 3,
      "peers_at_max": 1,
      "cat": "new",
-     "ccn": "新周期核心",
+     "ccn": "新周期 · 核心启动",
      "conf": "high",
      "why": [
       "2 板，位置不高，属于启动段",
@@ -187,7 +187,7 @@
      "peer_maxlb": 2,
      "peers_at_max": 1,
      "cat": "new",
-     "ccn": "新周期核心",
+     "ccn": "新周期 · 核心启动",
      "conf": "mid",
      "why": [
       "2 板，位置不高，属于启动段",
@@ -223,7 +223,7 @@
      "peer_maxlb": 2,
      "peers_at_max": 1,
      "cat": "new",
-     "ccn": "新周期核心",
+     "ccn": "新周期 · 核心启动",
      "conf": "mid",
      "why": [
       "2 板，位置不高，属于启动段",
@@ -259,7 +259,7 @@
      "peer_maxlb": 2,
      "peers_at_max": 1,
      "cat": "new",
-     "ccn": "新周期核心",
+     "ccn": "新周期 · 核心启动",
      "conf": "mid",
      "why": [
       "2 板，位置不高，属于启动段",
@@ -288,7 +288,7 @@
      "peer_maxlb": 3,
      "peers_at_max": 1,
      "cat": "new",
-     "ccn": "新周期核心",
+     "ccn": "新周期 · 核心启动",
      "conf": "high",
      "why": [
       "2 板，位置不高，属于启动段",
@@ -324,7 +324,7 @@
      "peer_maxlb": 2,
      "peers_at_max": 1,
      "cat": "new",
-     "ccn": "新周期核心",
+     "ccn": "新周期 · 核心启动",
      "conf": "mid",
      "why": [
       "2 板，位置不高，属于启动段",
@@ -342,7 +342,7 @@
   },
   {
    "cat": "seed",
-   "cn": "首板发酵",
+   "cn": "新周期 · 首板扩散",
    "n": 13,
    "items": [
     {
@@ -360,7 +360,7 @@
      "peer_maxlb": 3,
      "peers_at_max": 1,
      "cat": "seed",
-     "ccn": "首板发酵",
+     "ccn": "新周期 · 首板扩散",
      "conf": "mid",
      "why": [
       "首板，同题材有 7 家一起涨，方向在扩散",
@@ -396,7 +396,7 @@
      "peer_maxlb": 2,
      "peers_at_max": 1,
      "cat": "seed",
-     "ccn": "首板发酵",
+     "ccn": "新周期 · 首板扩散",
      "conf": "mid",
      "why": [
       "首板，同题材有 3 家一起涨，方向在扩散",
@@ -432,7 +432,7 @@
      "peer_maxlb": 3,
      "peers_at_max": 1,
      "cat": "seed",
-     "ccn": "首板发酵",
+     "ccn": "新周期 · 首板扩散",
      "conf": "mid",
      "why": [
       "首板，同题材有 7 家一起涨，方向在扩散",
@@ -461,7 +461,7 @@
      "peer_maxlb": 2,
      "peers_at_max": 2,
      "cat": "seed",
-     "ccn": "首板发酵",
+     "ccn": "新周期 · 首板扩散",
      "conf": "mid",
      "why": [
       "首板，同题材有 5 家一起涨，方向在扩散",
@@ -490,7 +490,7 @@
      "peer_maxlb": 3,
      "peers_at_max": 1,
      "cat": "seed",
-     "ccn": "首板发酵",
+     "ccn": "新周期 · 首板扩散",
      "conf": "mid",
      "why": [
       "首板，同题材有 7 家一起涨，方向在扩散",
@@ -526,7 +526,7 @@
      "peer_maxlb": 3,
      "peers_at_max": 1,
      "cat": "seed",
-     "ccn": "首板发酵",
+     "ccn": "新周期 · 首板扩散",
      "conf": "mid",
      "why": [
       "首板，同题材有 8 家一起涨，方向在扩散",
@@ -562,7 +562,7 @@
      "peer_maxlb": 2,
      "peers_at_max": 2,
      "cat": "seed",
-     "ccn": "首板发酵",
+     "ccn": "新周期 · 首板扩散",
      "conf": "mid",
      "why": [
       "首板，同题材有 4 家一起涨，方向在扩散",
@@ -598,7 +598,7 @@
      "peer_maxlb": 1,
      "peers_at_max": 3,
      "cat": "seed",
-     "ccn": "首板发酵",
+     "ccn": "新周期 · 首板扩散",
      "conf": "mid",
      "why": [
       "首板，同题材有 3 家一起涨，但还没有 2 板打头"
@@ -626,7 +626,7 @@
      "peer_maxlb": 1,
      "peers_at_max": 3,
      "cat": "seed",
-     "ccn": "首板发酵",
+     "ccn": "新周期 · 首板扩散",
      "conf": "mid",
      "why": [
       "首板，同题材有 3 家一起涨，但还没有 2 板打头"
@@ -654,7 +654,7 @@
      "peer_maxlb": 1,
      "peers_at_max": 4,
      "cat": "seed",
-     "ccn": "首板发酵",
+     "ccn": "新周期 · 首板扩散",
      "conf": "mid",
      "why": [
       "首板，同题材有 4 家一起涨，但还没有 2 板打头"
@@ -689,7 +689,7 @@
      "peer_maxlb": 3,
      "peers_at_max": 1,
      "cat": "seed",
-     "ccn": "首板发酵",
+     "ccn": "新周期 · 首板扩散",
      "conf": "mid",
      "why": [
       "首板，同题材有 5 家一起涨，方向在扩散",
@@ -718,7 +718,7 @@
      "peer_maxlb": 1,
      "peers_at_max": 4,
      "cat": "seed",
-     "ccn": "首板发酵",
+     "ccn": "新周期 · 首板扩散",
      "conf": "mid",
      "why": [
       "首板，同题材有 4 家一起涨，但还没有 2 板打头"
@@ -753,7 +753,7 @@
      "peer_maxlb": 2,
      "peers_at_max": 1,
      "cat": "seed",
-     "ccn": "首板发酵",
+     "ccn": "新周期 · 首板扩散",
      "conf": "mid",
      "why": [
       "首板，同题材有 5 家一起涨，方向在扩散",
@@ -771,7 +771,7 @@
   },
   {
    "cat": "solo",
-   "cn": "无梯队首板",
+   "cn": "无梯队首板 · 哪个都不是",
    "n": 14,
    "items": [
     {
@@ -789,7 +789,7 @@
      "peer_maxlb": 1,
      "peers_at_max": 1,
      "cat": "solo",
-     "ccn": "无梯队首板",
+     "ccn": "无梯队首板 · 哪个都不是",
      "conf": "mid",
      "why": [
       "首板，同题材只有 1 家涨停，没有梯队",
@@ -825,7 +825,7 @@
      "peer_maxlb": 1,
      "peers_at_max": 2,
      "cat": "solo",
-     "ccn": "无梯队首板",
+     "ccn": "无梯队首板 · 哪个都不是",
      "conf": "mid",
      "why": [
       "首板，同题材只有 2 家涨停，没有梯队",
@@ -861,7 +861,7 @@
      "peer_maxlb": 2,
      "peers_at_max": 1,
      "cat": "solo",
-     "ccn": "无梯队首板",
+     "ccn": "无梯队首板 · 哪个都不是",
      "conf": "mid",
      "why": [
       "首板，同题材只有 2 家涨停，没有梯队",
@@ -890,7 +890,7 @@
      "peer_maxlb": 1,
      "peers_at_max": 1,
      "cat": "solo",
-     "ccn": "无梯队首板",
+     "ccn": "无梯队首板 · 哪个都不是",
      "conf": "mid",
      "why": [
       "首板，同题材只有 1 家涨停，没有梯队",
@@ -926,7 +926,7 @@
      "peer_maxlb": 1,
      "peers_at_max": 1,
      "cat": "solo",
-     "ccn": "无梯队首板",
+     "ccn": "无梯队首板 · 哪个都不是",
      "conf": "mid",
      "why": [
       "首板，同题材只有 1 家涨停，没有梯队",
@@ -962,7 +962,7 @@
      "peer_maxlb": 2,
      "peers_at_max": 1,
      "cat": "solo",
-     "ccn": "无梯队首板",
+     "ccn": "无梯队首板 · 哪个都不是",
      "conf": "mid",
      "why": [
       "首板，同题材只有 2 家涨停，没有梯队",
@@ -998,7 +998,7 @@
      "peer_maxlb": 1,
      "peers_at_max": 2,
      "cat": "solo",
-     "ccn": "无梯队首板",
+     "ccn": "无梯队首板 · 哪个都不是",
      "conf": "mid",
      "why": [
       "首板，同题材只有 2 家涨停，没有梯队",
@@ -1027,7 +1027,7 @@
      "peer_maxlb": 1,
      "peers_at_max": 2,
      "cat": "solo",
-     "ccn": "无梯队首板",
+     "ccn": "无梯队首板 · 哪个都不是",
      "conf": "mid",
      "why": [
       "首板，同题材只有 2 家涨停，没有梯队",
@@ -1056,7 +1056,7 @@
      "peer_maxlb": 2,
      "peers_at_max": 1,
      "cat": "solo",
-     "ccn": "无梯队首板",
+     "ccn": "无梯队首板 · 哪个都不是",
      "conf": "mid",
      "why": [
       "首板，同题材只有 2 家涨停，没有梯队",
@@ -1092,7 +1092,7 @@
      "peer_maxlb": 1,
      "peers_at_max": 1,
      "cat": "solo",
-     "ccn": "无梯队首板",
+     "ccn": "无梯队首板 · 哪个都不是",
      "conf": "mid",
      "why": [
       "首板，同题材只有 1 家涨停，没有梯队",
@@ -1128,7 +1128,7 @@
      "peer_maxlb": 1,
      "peers_at_max": 1,
      "cat": "solo",
-     "ccn": "无梯队首板",
+     "ccn": "无梯队首板 · 哪个都不是",
      "conf": "mid",
      "why": [
       "首板，同题材只有 1 家涨停，没有梯队",
@@ -1164,7 +1164,7 @@
      "peer_maxlb": 1,
      "peers_at_max": 2,
      "cat": "solo",
-     "ccn": "无梯队首板",
+     "ccn": "无梯队首板 · 哪个都不是",
      "conf": "mid",
      "why": [
       "首板，同题材只有 2 家涨停，没有梯队",
@@ -1193,7 +1193,7 @@
      "peer_maxlb": 1,
      "peers_at_max": 1,
      "cat": "solo",
-     "ccn": "无梯队首板",
+     "ccn": "无梯队首板 · 哪个都不是",
      "conf": "mid",
      "why": [
       "首板，同题材只有 1 家涨停，没有梯队",
@@ -1229,7 +1229,7 @@
      "peer_maxlb": 1,
      "peers_at_max": 0,
      "cat": "solo",
-     "ccn": "无梯队首板",
+     "ccn": "无梯队首板 · 哪个都不是",
      "conf": "mid",
      "why": [
       "首板，同题材只有 0 家涨停，没有梯队",
@@ -1250,7 +1250,7 @@
   {
    "n": "四通股份",
    "c": "603838",
-   "ccn": "无梯队首板",
+   "ccn": "无梯队首板 · 哪个都不是",
    "conf": "mid",
    "flag": "20 日 +0.8%，未达超跌标准；无概念标签，「无梯队」无法证实，超跌定性只能算中等把握"
   }
