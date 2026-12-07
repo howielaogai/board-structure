@@ -176,8 +176,9 @@ def card(r):
         for c in (r.get('conds') or []))
     tags = '、'.join(r.get('tags') or []) or '无概念标签'
     tag_list = [t for t in (r.get('tags') or []) if t]
-    main_tag = tag_list[0] if tag_list else '概念未知'
+    main_tag = tag_list[0] if tag_list else ''
     rest_tag = '、'.join(tag_list[1:5])
+    main_html = ('<span class="ya-sth">%s</span>' % esc(main_tag)) if main_tag else ''
     buy = ''
     if r.get('buy'):
         buy = ('<div class="ya-buy"><b>第 7 条 · 次日买点：</b>%s</div>'
@@ -190,7 +191,7 @@ def card(r):
         '<span class="ya-nm">%s</span><span class="ya-cd">%s</span>'
         '<span class="ya-lb">%d板</span>'
         '<span class="ya-sind">%s</span>'
-        '<span class="ya-sth">%s</span>'
+        '%s'
         '<span class="ya-st%s">%s</span>%s'
         '<span class="ya-px" style="color:%s">%+.2f%%</span>'
         '</div>'
@@ -200,7 +201,7 @@ def card(r):
         '<div class="ya-meta">其余概念：%s</div>'
         '<div class="ya-cl">%s</div>%s</div>'
         % (esc(r['n']), esc(r['c']), r.get('lb') or 1,
-           esc(r.get('ind') or '板块未知'), esc(main_tag),
+           esc(r.get('ind') or '板块未知'), main_html,
            cls, esc(r['state']), pos,
            col, r.get('pct') or 0,
            r.get('hs') or 0, r.get('amt') or 0, r.get('score') or 0,
