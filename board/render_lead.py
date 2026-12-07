@@ -44,6 +44,10 @@ CSS = """
 .ld-lb{font-size:11px;font-weight:600;padding:1px 6px;border-radius:4px;background:#2E1A1C;color:#F0564F;white-space:nowrap}
 .ld-tag{font-size:11px;padding:1px 6px;border-radius:4px;background:#1D222B;color:#A9B3C1;white-space:nowrap}
 .ld-tag.z{background:#16281F;color:#3FD18B}
+/* 🚨 2026-12-07 用户定：带队名单要像截图那样——名字 代码 N板 板块 概念 排一行。
+   板块用蓝底、概念用灰底，跟「三路归类」卡保持同一套视觉，两处不用来回适应。 */
+.ld-sind{font-size:11px;padding:1px 6px;border-radius:4px;background:#1A2431;color:#7FA8CF;white-space:nowrap;max-width:11em;overflow:hidden;text-overflow:ellipsis}
+.ld-sth{font-size:11px;padding:1px 6px;border-radius:4px;background:#1D222B;color:#A9B3C1;white-space:nowrap;max-width:12em;overflow:hidden;text-overflow:ellipsis}
 .ld-meta{font-size:11.5px;color:#8D97A6;font-variant-numeric:tabular-nums}
 .ld-read{margin:9px 0 0;padding:8px 11px;font-size:12.5px;line-height:1.65;color:#C3CBD7;background:#151A22;border-radius:7px}
 .ld-sub{padding:12px 15px}
@@ -87,6 +91,27 @@ def esc(s):
     return html.escape(str(s or ''), quote=False)
 
 
+# 与 render_sides.ind_name 同一张补全表：东财 hybk 限 4 字，「计算机设备」存成「计算机设」。
+IND_FIX = {
+    '计算机设': '计算机设备',
+    '光学光电': '光学光电子',
+    '房地产开': '房地产开发',
+    '农产品加': '农产品加工',
+    '汽车零部': '汽车零部件',
+}
+
+
+def ind_name(s):
+    t = (s or '').strip()
+    if not t:
+        return '板块未知'
+    t = IND_FIX.get(t, t)
+    for suf in ('Ⅱ', 'Ⅲ'):
+        if t.endswith(suf) and len(t) > len(suf):
+            t = t[:-len(suf)]
+    return t
+
+
 def row_html(r):
     zcls = ' z' if r.get('zbc', 0) >= 1 else ''
     strength = ''
@@ -105,6 +130,8 @@ def row_html(r):
         '<span class="ld-nm">%s</span>'
         '<span class="ld-cd">%s</span>'
         '<span class="ld-lb">%d板</span>'
+        '<span class="ld-sind">%s</span>'
+        '<span class="ld-sth">%s</span>'
         '<span class="ld-tag%s">%s</span>'
         '<span class="ld-meta">%s 封 · 额%.1f亿 · 封单%.1f亿(%.2f%%) · %s</span>'
         '</div>'
@@ -112,6 +139,7 @@ def row_html(r):
            float(r.get('amt') or 0), float(r.get('fund') or 0),
            float(r.get('str') or 0),
            esc(r.get('n')), esc(r.get('c')), int(r.get('lb') or 1),
+           esc(ind_name(r.get('ind'))), esc(r.get('theme') or '概念未知'),
            zcls, esc(r.get('tag')), esc(r.get('t')),
            float(r.get('amt') or 0), float(r.get('fund') or 0),
            float(r.get('str') or 0), esc(strength))
