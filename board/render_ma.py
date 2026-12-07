@@ -38,7 +38,6 @@ CSS = """
 .ma-meta{font-size:11px;color:#8D97A6;font-variant-numeric:tabular-nums}
 .ma-meta b{color:#A9B3C1;font-weight:600}
 .ma-sh2{font-size:11px;padding:1px 6px;border-radius:4px;background:#1F2A1E;color:#7FC58E;white-space:nowrap;font-variant-numeric:tabular-nums}
-.ma-px{margin-left:auto;font-size:12.5px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 .ma-empty{padding:11px 15px 13px;font-size:12px;line-height:1.7;color:#78839A}
 .ma-f{margin:0;padding:9px 15px 11px;font-size:11px;line-height:1.7;color:#78839A;background:#0F1219;border-top:1px solid #1C222C}
 @media(max-width:640px){
@@ -96,8 +95,6 @@ def row_html(x):
         % (esc(span), len(ev), ('%.2f' % last.get('low')) if last.get('low') is not None else '—',
            float(x.get('dma') or 0)),
         '<span class="ma-sh2">下影 %s%%</span>' % (int(shadow) if shadow is not None else '—'),
-        '<span class="ma-px" style="color:%s">%+.2f%%</span>'
-        % (pct_color(x.get('pct')), float(x.get('pct') or 0)),
         '</div>',
     ])
 
@@ -149,7 +146,7 @@ def ma_html(data):
     )
 
     return (
-        '<div class="ma">'
+        '<div class="ma" id="ma">'
         '<div class="ma-h"><h2>60 日内二次回踩均线不破</h2>'
         '<span>三条均线分档（季线／半年线／年线）· 回踩日必须带下影线 · 名字后面是所属板块与概念</span></div>'
         '%s%s%s</div>' % (bar, ''.join(segs), foot)
