@@ -127,6 +127,11 @@ def main():
     if run('step12_yao.py', date) != 0:
         print('!! step12_yao.py 失败（不阻断，页面少一块）')
 
+    # 均线回踩池：全市场 500 天日 K 扫五条均线（20/30/60/120/365），
+    # 一次要拉 5,500 只，约 4 至 6 分钟；当天有效缓存会复用，重跑不再等
+    if run('step13_ma.py', date) != 0:
+        print('!! step13_ma.py 失败（不阻断，页面少一块）')
+
     # 最后渲染，这样复盘卡与竞价卡都会进页面
     if run('step4_render.py', date) != 0:
         print('!! step4_render.py 失败')
