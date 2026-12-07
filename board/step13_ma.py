@@ -33,8 +33,6 @@ UA_SINA = {
 UA_EM = {'User-Agent': UA_SINA['User-Agent'], 'Referer': 'https://data.eastmoney.com/'}
 
 LINES = [
-    (20, 1.020, 1.008),
-    (30, 1.020, 1.005),
     (60, 1.030, 1.000),
     (120, 1.035, None),
     (365, 1.035, None),
