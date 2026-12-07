@@ -114,6 +114,10 @@ def ind_name(s):
 
 def row_html(r):
     zcls = ' z' if r.get('zbc', 0) >= 1 else ''
+    # 🚨 12-07：历史日期的 lead.json 是这次改版前生成的，没有 theme 字段。
+    #    缺就不渲染这个标签，不要补一个「概念未知」——一屏十几个「概念未知」比没有更糟。
+    th = r.get('theme') or ''
+    th_html = ('<span class="ld-sth">%s</span>' % esc(th)) if th else ''
     strength = ''
     try:
         st = float(r.get('str') or 0)
@@ -131,7 +135,7 @@ def row_html(r):
         '<span class="ld-cd">%s</span>'
         '<span class="ld-lb">%d板</span>'
         '<span class="ld-sind">%s</span>'
-        '<span class="ld-sth">%s</span>'
+        '%s'
         '<span class="ld-tag%s">%s</span>'
         '<span class="ld-meta">%s 封 · 额%.1f亿 · 封单%.1f亿(%.2f%%) · %s</span>'
         '</div>'
@@ -139,7 +143,7 @@ def row_html(r):
            float(r.get('amt') or 0), float(r.get('fund') or 0),
            float(r.get('str') or 0),
            esc(r.get('n')), esc(r.get('c')), int(r.get('lb') or 1),
-           esc(ind_name(r.get('ind'))), esc(r.get('theme') or '概念未知'),
+           esc(ind_name(r.get('ind'))), th_html,
            zcls, esc(r.get('tag')), esc(r.get('t')),
            float(r.get('amt') or 0), float(r.get('fund') or 0),
            float(r.get('str') or 0), esc(strength))
