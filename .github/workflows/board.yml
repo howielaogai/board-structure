@@ -19,6 +19,14 @@ on:
     #    invalid cron attribute，导致整个 workflow 校验失败（连按钮都点不动）。
     #    只能用全通配 `*/10 * * * *`，星期几的判断放到脚本里做。
     - cron: '*/10 * * * *'
+  # 5) 推送 site/ 即部署（2026-12-07 新增）：不依赖 workflow_dispatch 权限。
+  #    循环风险为零——本 workflow 自己 push 用的是 GITHUB_TOKEN，不会触发别的 run；
+  #    deploy 档也不写任何文件，所以 git add -A 后没有可提交的变化。
+  push:
+    branches: [main]
+    paths:
+      - 'site/**'
+      - '.github/workflows/board.yml'
   workflow_dispatch:
     inputs:
       mode:
@@ -88,6 +96,8 @@ jobs:
             MODE="auction"
           elif [ "${{ github.event.schedule }}" = "10 7 * * 1-5" ]; then
             MODE="close"
+          elif [ "${{ github.event_name }}" = "push" ]; then
+            MODE="deploy"
           else
             HB=1
           fi
