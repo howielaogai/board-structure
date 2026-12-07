@@ -78,23 +78,15 @@ def pct_color(v):
 
 
 def row_html(x):
-    ev = x.get('ev') or []
-    last = ev[-1] if ev else {}
-    first = ev[0] if ev else {}
-    span = ''
-    if first and last and len(ev) >= 2:
-        span = '%s 与 %s' % (md(first.get('d')), md(last.get('d')))
-    shadow = last.get('shadow')
+    """2026-12-07 用户两轮精简后，行内只留「名称 代码 板块 概念」四项。
+    回踩日期／末次低／距线／下影占比仍由 step13_ma.py 算，只是不再显示。
+    """
     return ''.join([
         '<div class="ma-row">',
         '<span class="ma-nm">%s</span>' % esc(x.get('name')),
         '<span class="ma-cd">%s</span>' % esc(x.get('code')),
         '<span class="ma-sind">%s</span>' % esc(x.get('ind') or '板块未知'),
         '<span class="ma-sth">%s</span>' % esc(x.get('theme') or '概念未知'),
-        '<span class="ma-meta">回踩 <b>%s</b>（%d 次）· 末次低 %s · 距线 %+.1f%%</span>'
-        % (esc(span), len(ev), ('%.2f' % last.get('low')) if last.get('low') is not None else '—',
-           float(x.get('dma') or 0)),
-        '<span class="ma-sh2">下影 %s%%</span>' % (int(shadow) if shadow is not None else '—'),
         '</div>',
     ])
 
@@ -140,8 +132,9 @@ def ma_html(data):
         '并且当天<b>带下影线</b>（下影线占当日振幅 30% 以上）——'
         '下影线是「砸下去被买回来」的唯一 K 线证据，没有它就只能算贴着走，不算回踩。'
         '现价仍在均线上方、且不超过 4%，末次回踩在 10 个交易日内。<br>'
-        '每只票后面：<b>蓝底＝所属板块</b>（东财行业），<b>灰底＝主概念</b>，'
-        '绿底＝那次回踩的下影线占比。日 K 为不复权数据，'
+        '每只票后面：<b>蓝底＝所属板块</b>（东财行业），<b>灰底＝主概念</b>。'
+        '回踩日期、末次低、距线、下影占比仍照常计算，只是不再显示。'
+        '日 K 为不复权数据，'
         '跨分红除权（6 至 7 月）时均线会失真，其余时段可用。</p>'
     )
 
