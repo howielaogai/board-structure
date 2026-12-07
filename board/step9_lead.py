@@ -98,7 +98,21 @@ def seg_read(seg_name, rows, all_rows):
     return '；'.join(out)
 
 
-def build_timeline(zt):
+def main_theme(concept, code):
+    """一只票的主概念：优先 concept 的 main，其次 tags 里排第一的那个。
+
+    🚨 2026-12-07 用户要求带队名单也带概念标签（截图样式：名字 代码 N板 板块 概念），
+       板块已经在 row.ind 里（东财 hybk），这里只补概念。
+    """
+    cg = concept.get(code) or {}
+    if cg.get('main'):
+        return cg['main']
+    tags = cg.get('tags') or []
+    return tags[0]['name'] if tags else ''
+
+
+def build_timeline(zt, concept=None):
+    concept = concept or {}
     pool = zt.get('pool') or []
     rows_all = []
     for x in pool:
@@ -124,6 +138,7 @@ def build_timeline(zt):
             't': hhmm(fbt), 'zbc': zbc, 'tag': tag,
             'amt': yi(x.get('amount')), 'fund': yi(fund),
             'str': round(strg, 2), 'ind': x.get('hybk') or '',
+            'theme': main_theme(concept, x.get('c')),
             '_fbt': fbt, '_zbc': zbc,
         })
     rows_all.sort(key=lambda r: (-r['lb'], -r['fund']))
@@ -365,7 +380,7 @@ def main(date):
     pred = load(os.path.join(OUT, date, 'pred.json'), {})
     concept = load(os.path.join(CACHE, 'concept_%s.json' % date), {})
 
-    segs, rows_all = build_timeline(zt)
+    segs, rows_all = build_timeline(zt, concept)
     lines = build_lines(metrics, zt, zb, dt, concept)
     tomorrow = build_tomorrow(metrics, zt, zb, pred, lines)
 
