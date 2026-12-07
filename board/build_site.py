@@ -453,6 +453,20 @@ def head_for(d, six, met, prev_n=None):
         return ('', '')
 
 
+def ma_for(d):
+    """均线回踩池（step13_ma.py 产出）。首页取最新一份，历史页取当天那份。"""
+    f = os.path.join(OUT, d, 'ma.json')
+    if not os.path.exists(f):
+        return ('', '')
+    try:
+        sys.path.insert(0, BASE)
+        from render_ma import ma_html, css as ma_css
+        return (ma_html(json.load(open(f, encoding='utf-8'))), ma_css())
+    except Exception as e:
+        print('[ma] %s 渲染失败：%s' % (d, e))
+        return ('', '')
+
+
 def lead_for(d):
     """日内带队三卡 + 三路归类卡。任一缺文件都不影响其余。"""
     f = os.path.join(OUT, d, 'lead.json')
@@ -533,11 +547,12 @@ def main():
             if i > 0:
                 prev_n = ((read_metrics(rows[i - 1][0]) or {}).get('market') or {}).get('n_zt')
             head_h, head_c = head_for(d, sixstep_data(d), met, prev_n)
+            ma_h, ma_c = ma_for(d)
             h = inject(os.path.join(OUT, d, 'board.html'), nav_html(rows, d, 'b'),
                        brief_for(d, cls_data if d == latest else None,
                                  board_day=d) + head_h + mine_h + yao_h
-                       + sixstep_for(d) + lead_h,
-                       lead_c + mine_c + yao_c + head_c)
+                       + sixstep_for(d) + lead_h + ma_h,
+                       lead_c + mine_c + yao_c + head_c + ma_c)
             if h:
                 p = os.path.join(SITE, 'b_%s.html' % d)
                 open(p, 'w', encoding='utf-8').write(h)
@@ -547,8 +562,8 @@ def main():
                     hi = inject(os.path.join(OUT, d, 'board.html'),
                                 nav_html(rows, d, 'b', is_index=True),
                                 brief_for(brief_day, cls_data, board_day=d)
-                                + head_h + mine_h + yao_h + sixstep_for(d) + lead_h,
-                                lead_c + mine_c + yao_c + head_c)
+                                + head_h + mine_h + yao_h + sixstep_for(d) + lead_h + ma_h,
+                                lead_c + mine_c + yao_c + head_c + ma_c)
                     open(os.path.join(SITE, 'index.html'), 'w',
                          encoding='utf-8').write(hi or h)
                     written.append('index.html')
