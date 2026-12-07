@@ -3,3 +3,4 @@ __pycache__/
 .DS_Store
 board/out/*/shot*.png
 board/out/*.log
+board/cache/kl500.raw.gz
