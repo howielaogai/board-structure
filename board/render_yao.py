@@ -71,6 +71,11 @@ background:#2E1A1C;color:#F0564F}
 .ya-st.warm{background:#2B2216;color:#E8B44A}
 .ya-st.cold{background:#1D222B;color:#A9B3C1}
 .ya-px{margin-left:auto;font-size:13px;font-weight:600;color:#F0564F;font-variant-numeric:tabular-nums}
+/* 🚨 2026-12-07 用户定：抓妖卡首行也要「名字 代码 N板 板块 概念」四件套，
+   跟带队名单、三路归类同一套胶囊样式，一屏里三处不必来回适应。 */
+.ya-lb{font-size:11px;font-weight:600;padding:1px 6px;border-radius:4px;background:#2E1A1C;color:#F0564F;white-space:nowrap}
+.ya-sind{font-size:11px;padding:1px 6px;border-radius:4px;background:#1A2431;color:#7FA8CF;white-space:nowrap;max-width:11em;overflow:hidden;text-overflow:ellipsis}
+.ya-sth{font-size:11px;padding:1px 6px;border-radius:4px;background:#1D222B;color:#A9B3C1;white-space:nowrap;max-width:12em;overflow:hidden;text-overflow:ellipsis}
 .ya-meta{margin-top:4px;font-size:11px;color:#7C8798;line-height:1.6}
 .ya-meta b{color:#A9B3C1;font-weight:600}
 .ya-cl{margin-top:8px;border-top:1px dashed #242B36;padding-top:6px}
@@ -170,6 +175,9 @@ def card(r):
            esc(c['k']), esc(c['v']))
         for c in (r.get('conds') or []))
     tags = '、'.join(r.get('tags') or []) or '无概念标签'
+    tag_list = [t for t in (r.get('tags') or []) if t]
+    main_tag = tag_list[0] if tag_list else '概念未知'
+    rest_tag = '、'.join(tag_list[1:5])
     buy = ''
     if r.get('buy'):
         buy = ('<div class="ya-buy"><b>第 7 条 · 次日买点：</b>%s</div>'
@@ -180,20 +188,24 @@ def card(r):
         '<div class="ya-card">'
         '<div class="ya-t">'
         '<span class="ya-nm">%s</span><span class="ya-cd">%s</span>'
+        '<span class="ya-lb">%d板</span>'
+        '<span class="ya-sind">%s</span>'
+        '<span class="ya-sth">%s</span>'
         '<span class="ya-st%s">%s</span>%s'
         '<span class="ya-px" style="color:%s">%+.2f%%</span>'
         '</div>'
-        '<div class="ya-meta">%s · %d 板 · 换手 %.1f%% · 成交 %.1f 亿 · 分 %d/6</div>'
+        '<div class="ya-meta">换手 %.1f%% · 成交 %.1f 亿 · 分 %d/6</div>'
         '<div class="ya-meta">距一年高 <b>%+.0f%%</b> · 距一年低 <b>%+.0f%%</b> · 近 60 日 <b>%+.1f%%</b>'
         '　%s</div>'
-        '<div class="ya-meta">概念：%s</div>'
+        '<div class="ya-meta">其余概念：%s</div>'
         '<div class="ya-cl">%s</div>%s</div>'
-        % (esc(r['n']), esc(r['c']), cls, esc(r['state']), pos,
+        % (esc(r['n']), esc(r['c']), r.get('lb') or 1,
+           esc(r.get('ind') or '板块未知'), esc(main_tag),
+           cls, esc(r['state']), pos,
            col, r.get('pct') or 0,
-           esc(r.get('ind') or '—'), r.get('lb') or 1, r.get('hs') or 0,
-           r.get('amt') or 0, r.get('score') or 0,
+           r.get('hs') or 0, r.get('amt') or 0, r.get('score') or 0,
            r.get('off_hi') or 0, r.get('off_lo') or 0, r.get('ret60') or 0,
-           esc(gene), esc(tags), conds, buy)
+           esc(gene), esc(rest_tag) if rest_tag else '无', conds, buy)
     )
 
 
