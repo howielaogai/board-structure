@@ -199,8 +199,32 @@ def step5_sector(m, themes):
             'note': '前三位：' + names}
 
 
-def step6_tomorrow(m, bt):
+def step6_tomorrow(m, bt, pred=None):
+    """次日推演：口径＝step7_predict 的六因子近邻（pred.json）。
+
+    🚨 2026-12-08 换口径（用户定）：原来读 backtest 的「同档位中位」——单因子切法，
+       12-07 当日 51 家落在 33至69 档、档内中位 51 家，次日实际 108 家，直接打穿。
+       现在与「预测复盘」「竞价页·昨日预测」共用一份 pred.json，三处同一个数。
+    """
     zt = m.get('n_zt', 0)
+    nz = (pred or {}).get('next_zt') or {}
+    if nz.get('p50') is not None:
+        mid, lo, hi = nz['p50'], nz.get('p15'), nz.get('p85')
+        sh = (pred or {}).get('shrink_p')
+        # 🚨 判定词按「缩水概率」定档，不按「今日是否落在区间内」——
+        #    12-08 就是这样：108 家在 55 至 117 区间内会判「持平」，
+        #    但同一份 pred 写着缩水概率 81.7%，两句话互相打脸。现在同一根标尺。
+        tone, label = TONE_MID, '预计中性'
+        if sh is not None:
+            if sh >= 60:
+                tone, label = TONE_WARN, '预计缩水'
+            elif sh <= 40:
+                tone, label = TONE_GOOD, '预计扩张'
+        return {'no': 6, 'k': '次日推演',
+                'v': '涨停中位 %d 家' % mid, 'j': label, 'tone': tone,
+                'note': '近邻区间 %d 至 %d 家（覆盖约七成）· 缩水概率 %.1f%% · %d 日近邻'
+                        % (lo, hi, sh or 0, (pred or {}).get('neighbors') or 0)}
+
     cur = (bt or {}).get('cur', {})
     band = cur.get('band') or []
     mid = None
@@ -263,13 +287,20 @@ def main():
                 prev_amt = 0
 
     idx = fetch_index()
+    pf = os.path.join(OUT, d, 'pred.json')
+    pred = {}
+    if os.path.exists(pf):
+        try:
+            pred = json.load(open(pf, encoding='utf-8'))
+        except Exception:
+            pred = {}
     steps = [
         step1_index(idx, m.get('amt_yi', 0), prev_amt, d),
         step2_breadth(m),
         step3_height(m),
         step4_cycle(m, mt.get('prev_zt_perf')),
         step5_sector(m, mt.get('themes_raw_top') or []),
-        step6_tomorrow(m, mt.get('backtest')),
+        step6_tomorrow(m, mt.get('backtest'), pred),
     ]
     data = {'date': d, 'steps': steps, 'read': one_line(steps),
             'idx_time': (idx.get('sh000001') or {}).get('t', '')}
