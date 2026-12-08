@@ -347,7 +347,7 @@ def build_tomorrow(metrics, zt, zb, pred, lines):
         items.append({
             'k': '仓位', 'tone': 'bad' if '退' in grade else 'mid',
             'v': '%s｜%s' % (grade, position),
-            'note': '这一条来自历史同状态回测，不由当日盘面情绪决定。',
+            'note': '来自次日预判（六因子近邻的温度档 + 仓位档），不由当日盘面情绪决定。',
         })
     # 4 前提失效条件
     items.append({
