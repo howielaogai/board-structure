@@ -21,14 +21,14 @@
   "win": 48.9
  },
  "temp": {
-  "score": 8.4,
+  "score": 47.2,
   "parts": {
-   "zt": 0.0,
-   "lb": 0.06,
-   "seal": 0.0,
+   "zt": 0.51,
+   "lb": 1.0,
+   "seal": 0.09,
    "adv": 0.0,
-   "amt": 0.44,
-   "relay": 0.06
+   "amt": 0.62,
+   "relay": 0.39
   }
  },
  "themes_raw_top": [
