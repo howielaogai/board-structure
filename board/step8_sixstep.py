@@ -173,8 +173,9 @@ def step4_cycle(m, prev_zt):
         tone, label = TONE_WARN, '退潮初期'
     else:
         tone, label = TONE_BAD, '退潮'
-    return {'no': 4, 'k': '周期定位', 'v': '评分 %+d · 炸板 %.1f%% · 晋级 %.1f%%' % (
-        score, zb, promote), 'j': label,
+    # 盘面结构那张六格卡已并入六步（2026-12-08）：炸板家数在这里交代，别只剩一个比率。
+    return {'no': 4, 'k': '周期定位', 'v': '评分 %+d · 炸板 %d 家/%.1f%% · 晋级 %.1f%%' % (
+        score, m.get('n_zb', 0), zb, promote), 'j': label,
             'tone': tone, 'note': '；'.join(why)}
 
 
@@ -220,10 +221,16 @@ def step6_tomorrow(m, bt):
             tone, label = TONE_GOOD, '预计扩张'
         else:
             tone, label = TONE_MID, '预计持平'
+    # 原写「历史同档次日区间 70至146 家」——70至146 是**今日涨停数所在的档**，
+    # 不是次日的区间，读起来像次日会落在 70 至 146，与中位 71 自相矛盾。
+    # 另外 v 里已经有「中位 71 家」，note 不再重复这个数，改交代样本量与缩水占比。
+    blk = (bt or {}).get('recent3y') or (bt or {}).get('all') or {}
     return {'no': 6, 'k': '次日推演', 'v': '涨停中位 %.0f 家' % mid,
             'j': label, 'tone': tone,
-            'note': '今日 %d 家，历史同档次日区间 %s 家' % (
-                zt, '至'.join(str(x) for x in band) if band else '未知')}
+            'note': '今日 %d 家落在 %s 家这一档；%s样本 %d 日，次日缩水占 %.1f%%' % (
+                zt, '至'.join(str(x) for x in band) if band else '未知',
+                (blk.get('label') or '').replace(' 2023 起', '').replace(' 2016 起', ''),
+                blk.get('n') or 0, blk.get('shrink_ratio') or 0)}
 
 
 def one_line(steps):
