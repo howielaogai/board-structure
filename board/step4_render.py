@@ -36,6 +36,38 @@ def temp_band(t):
     return '冰点', GRN
 
 
+def hug_rows(hug):
+    out = []
+    for i, h in enumerate(hug, 1):
+        sc = '#f0483c' if h['state'] == '位置过热' else ('#f07a3c' if h['state'] == '位置偏热' else GLD)
+        out.append(
+            '<div class="hrow"><span class="hno">%d</span>'
+            '<span class="hname">%s</span><span class="hcode">%s</span>'
+            '<span class="hpct">%s</span>'
+            '<span class="hlb">%s 板</span>'
+            '<span class="hfund">封单 %.2f 亿</span>'
+            '<span class="hdist">距 5 日线 %s%%</span>'
+            '<span class="htag" style="color:%s;border-color:%s">%s</span></div>'
+            % (i, html.escape(h['name']), h['code'], fmt_pct(h['pct']), h['lbc'],
+               h['fund_yi'], fmt_num(h['dist5'], 1), sc, sc, h['state']))
+    return ''.join(out)
+
+
+def hug_html(M):
+    """抱团票条（折叠）：并进「日内谁在带队」卡，不再单独占一张卡。
+
+    🚨 2026-12-08：这些票和带队卡里按「封单金额」排序看到的是同一批、同一组封单额，
+       单开一张卡等于把同一份数据发两遍。这里只保留带队卡没有的「距 5 日线 + 位置档」。
+    """
+    hug = (M or {}).get('hug') or []
+    if not hug:
+        return ''
+    return ('<div class="hugsec"><details class="hugdet"><summary>'
+            '封单额前 %d · 距 5 日线判位置（与上面同一个涨停池，换位置视角）'
+            '</summary><div class="hugbody">%s</div></details></div>'
+            % (len(hug), hug_rows(hug)))
+
+
 def render(M):
     date = M['date']
     mk = M['market']
@@ -50,6 +82,8 @@ def render(M):
 
     # 三层
     picks = M.get('themes_picks') or []
+    # 题材强度榜与三层表按题材名对齐：同一个题材在两处必须显示同一个家数/板数。
+    th_by_name = {x['name']: x for x in themes}
 
     # 抱团
     hug = M.get('hug') or []
@@ -65,19 +99,7 @@ def render(M):
             '<span class="tmeta">涨停 %d · 最高 %d 板 · 连板 %d</span></div>'
             % (i, html.escape(x['name']), w, x['score'], x['n'], x['max_lb'], x['lb_cnt']))
 
-    rows_hug = []
-    for i, h in enumerate(hug, 1):
-        sc = '#f0483c' if h['state'] == '位置过热' else ('#f07a3c' if h['state'] == '位置偏热' else GLD)
-        rows_hug.append(
-            '<div class="hrow"><span class="hno">%d</span>'
-            '<span class="hname">%s</span><span class="hcode">%s</span>'
-            '<span class="hpct">%s</span>'
-            '<span class="hlb">%s 板</span>'
-            '<span class="hfund">封单 %.2f 亿</span>'
-            '<span class="hdist">距 5 日线 %s%%</span>'
-            '<span class="htag" style="color:%s;border-color:%s">%s</span></div>'
-            % (i, html.escape(h['name']), h['code'], fmt_pct(h['pct']), h['lbc'],
-               h['fund_yi'], fmt_num(h['dist5'], 1), sc, sc, h['state']))
+    rows_hug = hug_rows(hug)
 
     # 三层表格
     trows = []
@@ -107,8 +129,12 @@ def render(M):
                     '<span class="note">题材内成交额第一</span></td>'
                     % (html.escape(d['name']), d['code'], fmt_pct(d['pct']),
                        d['amt_yi'], fmt_num(d.get('turn'), 1)))
-        trows.append('<tr><td class="th">%s<br><span class="tsc2">%.1f 分</span></td>%s%s%s</tr>'
-                     % (html.escape(p['theme']), p['score'], cell_ld(ld), cell_tr(tr), cell_cp(cp)))
+        trows.append('<tr><td class="th">%s<br><span class="tsc2">%.1f 分 · 涨停 %d · 最高 %d 板 · 连板 %d</span></td>%s%s%s</tr>'
+                     % (html.escape(p['theme']), p['score'],
+                        (th_by_name.get(p['theme']) or {}).get('n', 0),
+                        (th_by_name.get(p['theme']) or {}).get('max_lb', 0),
+                        (th_by_name.get(p['theme']) or {}).get('lb_cnt', 0),
+                        cell_ld(ld), cell_tr(tr), cell_cp(cp)))
 
     # 回测
     def bt_block(b):
@@ -174,8 +200,11 @@ def render(M):
             verify_card = ''
 
     # ---- 次日验证线：有竞价数据就显示实况 ----
+    # 🚨 2026-12-08 合并：原来竞价单独占一张卡，而「预测复盘」第 ④ 条已经把
+    #    中位 +2.32%、高开 72.5% 写了一遍——同一组数字两处出现，用户会怀疑哪份是对的。
+    #    现在竞价只作为预测复盘的展开明细（最强/最弱 + 取数时刻），不再单独成卡。
     af = os.path.join(OUT, date, 'auction.json')
-    auction_card = ''
+    acard, adetail = '', ''
     if os.path.exists(af):
         try:
             A = from_json(af)
@@ -196,23 +225,28 @@ def render(M):
                          % (html.escape(t['name']), t['code'],
                             '#e04a52' if t['gap'] >= 0 else '#21b26b',
                             t['gap'], t['lbc']) for t in bots)
-            auction_card = (
-                '<div class="card"><h2>%s<em style="color:%s">%s</em></h2>'
+            adetail = (
                 '<div style="font-size:12.5px;line-height:1.85">'
-                '<div>昨日涨停 %d 只，<b style="color:%s">竞价溢价中位数 %+.2f%%</b></div>'
+                '<div>昨日涨停 %d 只，<b style="color:%s">竞价溢价中位数 %+.2f%%</b>　'
+                '<span style="color:%s">%s</span></div>'
                 '<div>高开占比 <b>%.1f%%</b>　涨 2%% 以上 <b>%.1f%%</b>　低开 <b>%.1f%%</b></div>'
                 '<div style="color:#8D97A6;font-size:11.5px;margin-top:3px">判据：中位≥2%% 且 高开≥70%% 为开盘高热；取数 %s</div>'
                 '<div style="margin-top:8px;font-size:11px;color:#8D97A6">竞价最强</div>%s'
                 '<div style="margin-top:6px;font-size:11px;color:#8D97A6">竞价最弱</div>%s'
-                '</div></div>' % (
-                    ('竞价确认线' if A.get('session') == 'auction' else '收盘验证线（非竞价数据）'),
-                    acol, A['verdict'], A['n'], acol, A['median'],
-                    A['up_ratio'], A['up2_ratio'], A['down_ratio'],
-                    A['ts'], tl, bl))
+                '</div>' % (A['n'], acol, A['median'], acol, A['verdict'],
+                            A['up_ratio'], A['up2_ratio'], A['down_ratio'],
+                            A['ts'], tl, bl))
+            acard = ('<div class="card"><h2>次日验证线'
+                     '<em>明早 9:25 可直接判定对错</em></h2>%s</div>' % adetail)
         except Exception:
-            auction_card = ''
-    if not auction_card:
-        auction_card = (
+            acard, adetail = '', ''
+    if adetail and verify_card:
+        verify_card = verify_card[:-6] + (
+            '<details class="vmore"><summary>竞价明细 · 最强/最弱名单 · 点开</summary>'
+            '%s</details></div>' % adetail)
+        acard = ''
+    if not adetail and not verify_card:
+        acard = (
             '<div class="card"><h2>次日验证线<em>明早 9:25 可直接判定对错</em></h2>'
             '<div style="font-size:12.5px;line-height:1.9;color:#b8c2d0">'
             '<div>&#183; <b>开盘高热</b>：昨日涨停股今日<b>竞价溢价中位数 ≥ 2%%</b> 且 <b>高开占比 ≥ 70%%</b></div>'
@@ -220,6 +254,7 @@ def render(M):
             '<div>&#183; <b>开盘走弱</b>：溢价中位数 &lt; 0，或高开占比 &lt; 50%%</div>'
             '<div style="margin-top:6px;color:#8D97A6;font-size:11.5px">今日涨停 %d 家。明早 9:25 自动生成竞价确认页，点上方的「竞价确认线」即可查看。</div>'
             '</div></div>' % (M['market']['n_zt'],))
+    auction_card = acard
 
     return HTML_TPL % {
         'verify_card': verify_card,
@@ -259,7 +294,9 @@ body{background:#0C0E12;color:#E6EAEF;font:14px/1.6 "Microsoft YaHei",system-ui,
 .top h1 b{color:%(bcol)s;font-size:19px}
 .kv{font-size:12.5px;color:#8D97A6}
 .kv b{color:#E6EAEF;font-weight:600}
-.wrap{display:grid;grid-template-columns:minmax(360px,38%%) 1fr;gap:16px;margin-top:14px}
+/* 12-08：原来左窄右宽两栏，题材表落在 38%% 的窄栏里被压成一行一个词。
+   现在只剩「题材与三层核心」「回测」两张卡，改单栏堆叠，表格才有足够宽度。 */
+.wrap{display:grid;grid-template-columns:1fr;gap:16px;margin-top:14px}
 @media(max-width:1100px){.wrap{grid-template-columns:1fr}}
 .card{background:#141821;border:1px solid #232833;border-radius:12px;padding:13px 15px 14px;margin-bottom:16px}
 .card h2{font-size:15px;font-weight:600;color:#E6EAEF;letter-spacing:0;margin:0 0 11px;padding-bottom:9px;border-bottom:1px solid #232833}
@@ -279,6 +316,15 @@ body{background:#0C0E12;color:#E6EAEF;font:14px/1.6 "Microsoft YaHei",system-ui,
 .tmeta{grid-column:2/5;font-size:11px;color:#7C8798;margin-top:-3px}
 .hrow{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px dashed #232833;font-size:12.5px;flex-wrap:wrap}
 .hrow:last-child{border:0}
+.hugsec{padding:0 15px}
+.ld .hugsec{padding:0}
+.hugdet>summary{cursor:pointer;list-style:none;padding:9px 0;font-size:12px;color:#A9B3C1;border-top:1px solid #232833}
+.hugdet>summary::-webkit-details-marker{display:none}
+.hugbody{padding:2px 0 10px}
+.vmore{margin-top:10px;border-top:1px dashed #232833;padding-top:8px}
+.vmore>summary{cursor:pointer;list-style:none;font-size:11.5px;color:#A9B3C1}
+.vmore>summary::-webkit-details-marker{display:none}
+.btnote{margin-top:8px;font-size:11px;color:#7C8798}
 .hno{width:16px;color:#78839A;text-align:center}
 .hname{font-weight:600;min-width:60px;color:#E6EAEF}
 .hcode{color:#7C8798;font-size:11.5px;font-variant-numeric:tabular-nums}
@@ -304,7 +350,8 @@ td.th{font-weight:600;color:#E8B44A;width:82px;white-space:nowrap}
 .vcard{background:#141821;border:1px solid #232833;border-radius:12px;padding:13px 15px 14px;margin-top:16px}
 .vcard h2{font-size:15px;font-weight:600;color:#E6EAEF;letter-spacing:0;margin:0 0 11px;padding-bottom:9px;border-bottom:1px solid #232833}
 .vcard h2 em{font-style:normal;color:%(dcol)s;margin-left:8px;font-size:12px}
-.vgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+/* 五条预测长短不一，固定五等分会把「题材延续（前 5 留几个）」挤成一字一行；改成自适应，宽度不够就自动折行 */
+.vgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px}
 @media(max-width:1100px){.vgrid{grid-template-columns:repeat(2,1fr)}}
 .vitem{background:#171C24;border:1px solid #232833;border-left:3px solid #3A4250;border-radius:8px;padding:8px 10px}
 .vitem.hit{border-left-color:#21b26b}
@@ -352,54 +399,26 @@ td.th{font-weight:600;color:#E8B44A;width:82px;white-space:nowrap}
 }
 </style></head><body>
 
-<div class="top">
-  <h1>%(date)s 盘面结构 · 温度 <b>%(temp)s</b>/100 <span style="color:%(bcol)s;font-size:14px">%(band)s</span></h1>
-  <span class="kv">较昨日涨停 <b style="color:#21b26b">%(zt_chg)s</b></span>
-  <span class="kv">取数 <b>15:00 收盘</b></span>
-  <span class="kv">判定 <b style="color:%(dcol)s">%(direction)s</b></span>
-</div>
 %(verify_card)s
+%(auction_card)s
 <div class="wrap">
 <div>
 
   <div class="card">
-    <h2>盘面结构<em>短线接力占优</em></h2>
-    <div class="metrics">
-      <div class="m"><div class="k">涨停 / 炸板</div><div class="v">%(zt)d <span style="font-size:12px;color:%(DIM)s">/ %(zb)d</span></div><div class="s">炸板率 %(zbrate).1f%%</div></div>
-      <div class="m"><div class="k">连板家数</div><div class="v">%(lb)d</div><div class="s">最高 %(maxlb)d 板 · 占比 %(lbratio).1f%%</div></div>
-      <div class="m"><div class="k">上涨家数</div><div class="v">%(adv).1f%%</div><div class="s">%(up)d / %(ntot)d</div></div>
-      <div class="m"><div class="k">两市成交</div><div class="v">%(amt)d 亿</div><div class="s">昨涨停均幅 %(relay_avg)+.2f%%</div></div>
-      <div class="m"><div class="k">连板晋级率</div><div class="v">%(promote).1f%%</div><div class="s">今日连板 / 昨日涨停</div></div>
-      <div class="m"><div class="k">昨涨停表现</div><div class="v">%(relay_avg)+.2f%%</div><div class="s">上涨占比 %(relay_win).1f%% · %(relay_n)d 只</div></div>
-    </div>
-  </div>
-
-  <div class="card">
-    <h2>题材强度<em>按封板数·高度·连板占比·封单合成</em></h2>
-    %(rows_theme)s
-  </div>
-
-  <div class="card">
-    <h2>抱团票<em>封单额前列 · 距 5 日线判位置</em></h2>
-    %(rows_hug)s
+    <h2>题材与三层核心<em>题材后面是强度分与涨停家数；龙头＝题材内最高板 ｜ 趋势核心＝红盘多头 ｜ 容量核心＝成交额第一</em></h2>
+    <table>
+      <thead><tr><th style="width:118px">题材 · 强度</th><th>龙头</th><th>趋势核心</th><th>容量核心</th></tr></thead>
+      <tbody>%(trows)s</tbody>
+    </table>
   </div>
 
 </div>
 
 <div>
   <div class="card">
-    <h2>核心个股三层<em>龙头 = 题材内最高板 ｜ 趋势核心 = 红盘多头 ｜ 容量核心 = 成交额第一</em></h2>
-    <table>
-      <thead><tr><th style="width:82px">题材</th><th>龙头</th><th>趋势核心</th><th>容量核心</th></tr></thead>
-      <tbody>%(trows)s</tbody>
-    </table>
-  </div>
-
-  %(auction_card)s
-
-  <div class="card">
     <h2>历史同状态回测<em>涨停数落在 %(band_lo)d 至 %(band_hi)d 家的日子，次日发生了什么</em></h2>
     <div class="btwrap">%(bt_3y)s%(bt_all)s</div>
+    <div class="btnote">上面「次日推演」里的中位数就是这张表算出来的，两处必是同一个数。</div>
   </div>
 </div>
 </div>
