@@ -265,13 +265,27 @@ def main():
         print('!! 没有拿到日 K，退出')
         return 1
 
+    # 🚨 2026-12-08 修：新浪日 K 在收盘后一段时间才落当日那根。
+    #   CI 的 15:10 档经常拿到「最新只到昨天」的数据，原逻辑要求 k[-1] 必须等于
+    #   目标日期，结果全市场被判不合格，静默输出 0 命中（卡上显示「今天没有符合的票」，
+    #   看起来像真的没有，其实是数据还没出来）。
+    #   改为：以实际最新的那根 K 线为准（asof），并把 asof 写进 ma.json 供页面提示。
+    asof = ''
+    for r in rows:
+        if r['k']:
+            d = r['k'][-1][0].replace('-', '')
+            if d > asof:
+                asof = d
+    if asof != date:
+        print('[ma] 🚨 日K 最新只到 %s，目标 %s —— 本次按 %s 收盘口径出，页面须标注' % (asof, date, asof))
+
     by_line = {M: [] for M, _, _ in LINES}
     t0 = time.time()
     for r in rows:
         nm = r['n']
         if 'ST' in nm or '退' in nm:
             continue
-        if not r['k'] or r['k'][-1][0].replace('-', '') != date:
+        if not r['k'] or r['k'][-1][0].replace('-', '') != asof:
             continue
         hit = scan_stock(r)
         for M, d in hit.items():
@@ -303,13 +317,14 @@ def main():
 
     data = {
         'date': date,
+        'asof': asof,
         'total': len(rows),
         'hit': len(codes),
         'lines': lines,
-        'rule': ('回踩＝最低价打进均线上方容差（20/30 日 2%%、60 日 3%%、120/365 日 3.5%%）'
+        'rule': ('回踩＝最低价打进均线上方容差（60 日 3%%、120/365 日 3.5%%）'
                  '且收盘守在均线上；带下影线＝下影线占当日振幅 30%% 以上；'
-                 '两次间隔≥6 个交易日；现价仍在均线上方且不超过 8%%；末次回踩在 12 个交易日内。'
-                 '日 K 为不复权数据。'),
+                 '两次间隔≥6 个交易日；60 日涨幅须为正；现价仍在均线上方且不超过 4%%；'
+                 '末次回踩在 10 个交易日内。日 K 为不复权数据。'),
     }
     os.makedirs(os.path.join(OUT, date), exist_ok=True)
     p = os.path.join(OUT, date, 'ma.json')
