@@ -101,7 +101,15 @@ def standardize(train):
 
 
 def knn_predict(cur, train, k=60):
-    """KNN 相似态：返回 next_zt / next_temp 的分布统计"""
+    """KNN 相似态：返回 next_zt / next_temp 的分布统计
+
+    🚨 2026-12-08 改口径（用户定）：涨停家数不再用「今日涨停数 ±35% 窗口」这种
+       单因子切法——它只看一个维度，12-07 当日 51 家落在 33至69 档，档内中位仍是
+       51 家，次日实际 108 家，直接被市场打穿。改成六因子近邻（涨停、炸板率、
+       上涨占比、量能比、5 日均涨停、最高板），方向命中率回测 47.7% → 57.1%。
+       区间同步从 p25/p75 展宽到 p15/p85：p25/p75 覆盖只有 50.4%，太窄；
+       p15/p85 覆盖 69.5%，中位误差不变（16.6 家），说「区间」才站得住。
+    """
     st = standardize(train)
     cand = [r for r in train
             if r['next_zt'] is not None and all(r.get(f) is not None for f in FEATS)]
@@ -120,7 +128,9 @@ def knn_predict(cur, train, k=60):
     nt = [r['next_temp'] for r in nb if r['next_temp'] is not None]
     return {
         'n': len(nb),
-        'zt_p25': q(nz, .25), 'zt_p50': q(nz, .50), 'zt_p75': q(nz, .75),
+        # 对外区间用 p15/p85，内部仍留 p25/p75 供回测对照
+        'zt_p15': q(nz, .15), 'zt_p25': q(nz, .25), 'zt_p50': q(nz, .50),
+        'zt_p75': q(nz, .75), 'zt_p85': q(nz, .85),
         'temp_p25': q(nt, .25), 'temp_p50': q(nt, .50), 'temp_p75': q(nt, .75),
         'shrink_p': 100.0 * sum(1 for x in nz if x < cur['zt']) / len(nz),
         'up_p': 100.0 * sum(1 for x in nz if x > cur['zt']) / len(nz),
@@ -128,7 +138,7 @@ def knn_predict(cur, train, k=60):
 
 
 def band_predict(cur, train):
-    """现行看板做法：涨停数落在 ±35% 窗口内的样本，取 next_zt 中位"""
+    """旧法（仅作回测对照，页面不再采用）：涨停数落在 ±35% 窗口内的样本取中位"""
     lo, hi = cur['zt'] * 0.65, cur['zt'] * 1.35
     sub = [r for r in train if lo <= r['zt'] <= hi and r['next_zt'] is not None]
     if len(sub) < 30:
@@ -156,7 +166,7 @@ def naive_uncond(cur, train):
             'zt_p75': q(nz, .75)}
 
 
-MODELS = [('KNN相似态', knn_predict), ('涨停窗口(现行)', band_predict),
+MODELS = [('KNN六因子', knn_predict), ('涨停窗口(旧法)', band_predict),
           ('无条件中位', naive_uncond), ('随机游走', naive_flat)]
 
 
@@ -189,7 +199,10 @@ def evaluate(hist, last_n=750, min_train=300):
             act = cur['next_zt']
             r = res[name]
             r['n'] += 1
-            if p['zt_p25'] <= act <= p['zt_p75']:
+            # 区间命中：有 p15/p85 用 p15/p85（新口径），没有就退回 p25/p75
+            lo = p.get('zt_p15', p.get('zt_p25'))
+            hi = p.get('zt_p85', p.get('zt_p75'))
+            if lo <= act <= hi:
                 r['cover'] += 1
             # 三分类方向：预测与实际的「升/平/降」是否同档
             if _dir3(p['zt_p50'], cur['zt']) == _dir3(act, cur['zt']):
@@ -234,14 +247,21 @@ def grade(cur_temp, pred_temp, shrink_p):
     return g, d
 
 
-def pos_advice(pred_temp, shrink_p):
-    if pred_temp < 15:
+def pos_advice(g):
+    """仓位档跟着「档位」走，不另按预测温度绝对值算。
+
+    🚨 2026-12-08 修：原来按 pred_temp 绝对值给仓位，于是 12-08 出现
+       「退潮｜可 5 至 6 成」——温度 61.2 落在修复区间给 5-6 成，
+       但同一份预判因当日 72.4→61.2 大幅回落已改判退潮。一句话里两个判断打架。
+       现在档位是唯一入口：一档一个仓位，不再有第二套阈值。
+    """
+    if g == '超退':
         return '不超 2 成，只做减法', '冰点区：反弹是减仓窗口，不是加仓信号'
-    if pred_temp < 35:
+    if g == '退潮':
         return '不超 3 成，只做减法', '退潮期：等右侧，不做左侧抄底'
-    if pred_temp < 55:
+    if g == '震荡':
         return '不超 4 成，少动', '震荡区：打板胜率不足，宁可空仓'
-    if pred_temp < 72:
+    if g == '修复':
         return '可 5 至 6 成，择强', '修复期：主线明确才动手'
     return '可 7 成，跟主线', '主升期：顺势，但防高开必砸'
 
@@ -280,20 +300,24 @@ def main():
         print('历史样本不足，无法预判')
         return 1
     g, d = grade(cur['temp'], p['temp_p50'], p['shrink_p'])
-    pos, note = pos_advice(p['temp_p50'], p['shrink_p'])
+    pos, note = pos_advice(g)
 
     pred = {
         'date': date, 'base_temp': round(cur['temp'], 1),
         'grade': g, 'temp_delta': round(d, 1),
+        'method': '六因子近邻（涨停、炸板率、上涨占比、量能比、5日均涨停、最高板）',
         'next_temp': {'p25': round(p['temp_p25'], 1), 'p50': round(p['temp_p50'], 1),
                       'p75': round(p['temp_p75'], 1)},
-        'next_zt': {'p25': int(p['zt_p25']), 'p50': int(p['zt_p50']),
-                    'p75': int(p['zt_p75'])},
+        # 🚨 区间用 p15/p85（覆盖约 70%），页面与复盘一律读这三个数，不许再取旧档位表
+        'next_zt': {'p15': int(round(p['zt_p15'])), 'p50': int(round(p['zt_p50'])),
+                    'p85': int(round(p['zt_p85']))},
         'shrink_p': round(p['shrink_p'], 1), 'up_p': round(p['up_p'], 1),
         'neighbors': p['n'], 'position': pos, 'note': note,
         'verdict': '次日预判 %s｜温度 %.1f/100 → 次日 %.1f（%+.1f）｜涨停中位 %d 家（%d 至 %d）｜缩水概率 %.1f%%｜%s'
-                   % (g, cur['temp'], p['temp_p50'], d, p['zt_p50'],
-                      p['zt_p25'], p['zt_p75'], p['shrink_p'], pos),
+                   % (g, cur['temp'], p['temp_p50'], d,
+                      int(round(p['zt_p50'])),
+                      int(round(p['zt_p15'])), int(round(p['zt_p85'])),
+                      p['shrink_p'], pos),
     }
     to_json(os.path.join(od, 'pred.json'), pred)
     print('=== %s 次日预判 ===' % date)
@@ -307,7 +331,7 @@ def main():
         ev = evaluate(hist, last_n=750)
         print('%-16s %6s %10s %10s %10s %12s'
               % ('模型', '样本', '区间命中%', '方向命中%', '中位误差', '百分比误差%'))
-        for name in ['KNN相似态', '涨停窗口(现行)', '无条件中位', '随机游走']:
+        for name in ['KNN六因子', '涨停窗口(旧法)', '无条件中位', '随机游走']:
             if name not in ev:
                 continue
             e = ev[name]
