@@ -394,6 +394,18 @@ def sixstep_for(d):
         return ''
 
 
+def verify_for(d):
+    """预测复盘卡（verify.json + auction.json）。2026-12-08 用户定：放到六步之后，
+    复盘时不用翻到页底找。"""
+    try:
+        sys.path.insert(0, BASE)
+        from step4_render import verify_html
+        return verify_html(d)
+    except Exception as e:
+        print('[verify] %s 渲染失败：%s' % (d, e))
+        return ''
+
+
 def mine_for(d, latest=False):
     """我的两只：右侧信号与加仓位（step11_mine.py 产出）。
     首页要显示「当下」的信号，而首页的盘面可能还停在上一交易日，
@@ -557,10 +569,12 @@ def main():
                 prev_n = ((read_metrics(rows[i - 1][0]) or {}).get('market') or {}).get('n_zt')
             head_h, head_c = head_for(d, sixstep_data(d), met, prev_n)
             ma_h, ma_c = ma_for(d)
+            six_h = sixstep_for(d)
+            ver_h = verify_for(d)
             h = inject(os.path.join(OUT, d, 'board.html'), nav_html(rows, d, 'b'),
                        brief_for(d, cls_data if d == latest else None,
                                  board_day=d) + head_h + mine_h + yao_h
-                       + sixstep_for(d) + lead_h + ma_h,
+                       + six_h + ver_h + lead_h + ma_h,
                        lead_c + mine_c + yao_c + head_c + ma_c)
             if h:
                 p = os.path.join(SITE, 'b_%s.html' % d)
@@ -571,7 +585,7 @@ def main():
                     hi = inject(os.path.join(OUT, d, 'board.html'),
                                 nav_html(rows, d, 'b', is_index=True),
                                 brief_for(brief_day, cls_data, board_day=d)
-                                + head_h + mine_h + yao_h + sixstep_for(d) + lead_h + ma_h,
+                                + head_h + mine_h + yao_h + six_h + ver_h + lead_h + ma_h,
                                 lead_c + mine_c + yao_c + head_c + ma_c)
                     open(os.path.join(SITE, 'index.html'), 'w',
                          encoding='utf-8').write(hi or h)
