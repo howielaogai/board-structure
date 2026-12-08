@@ -214,7 +214,7 @@ CARD_JS = """
 """
 
 
-def timeline_html(data):
+def timeline_html(data, extra=''):
     segs = data.get('timeline') or []
     if not segs:
         return ''
@@ -248,7 +248,7 @@ def timeline_html(data):
         '<button type="button" class="ld-s" data-k="f" title="按封单金额，大的在前">封单金额</button>'
         '<button type="button" class="ld-s" data-k="s" title="按封单额占流通市值，高的在前">封单强度</button>'
         '</div></div>'
-        '%s</div>%s' % (''.join(body), CARD_JS)
+        '%s%s</div>%s' % (''.join(body), extra or '', CARD_JS)
     )
 
 
@@ -266,12 +266,12 @@ def lines_html(data):
             '<div class="ld-sub">'
             '<div class="ld-k">主线</div>'
             '<div class="ld-main"><b>%s</b>'
-            '<span>%s 家涨停 · 最高 %s 板</span></div>'
+            '<span>家数／最高板见页尾「题材与三层核心」，这里只看梯队与龙头</span></div>'
             '<div class="ld-ind"><b>梯队</b><span>%s</span></div>'
             '<div class="ld-ind"><b>龙头</b><span>%s（%s）· %s 封板</span></div>'
             '<p class="ld-read">%s</p>'
             '</div>'
-            % (esc(m.get('name')), m.get('n'), m.get('max_lb'),
+            % (esc(m.get('name')),
                esc(m.get('dist')), esc(leader.get('n')), esc(leader.get('c')),
                esc(leader.get('t')), esc(m.get('read')))
         )
@@ -362,11 +362,15 @@ def tomorrow_html(data):
     )
 
 
-def lead_html(data, mid=''):
-    """mid：插在「日内谁在带队」之后的额外一块（三路归类卡）"""
+def lead_html(data, mid='', hug=''):
+    """mid：插在「日内谁在带队」之后的额外一块（三路归类卡）
+    hug：抱团票条（2026-12-08 从独立卡并进来——同一个涨停池、同一批封单数字，
+         再单开一张卡只会让人以为那是另一份数据）
+    """
     if not data or not data.get('timeline'):
-        return mid or ''
-    return timeline_html(data) + (mid or '') + lines_html(data) + tomorrow_html(data)
+        return (hug or '') + (mid or '')
+    return (timeline_html(data, hug or '') + (mid or '')
+            + lines_html(data) + tomorrow_html(data))
 
 
 def css():
