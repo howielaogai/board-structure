@@ -28,6 +28,8 @@ CSS = """
 .sd-bar{display:flex;flex-wrap:wrap;gap:6px;padding:9px 15px;background:#151A22;border-bottom:1px solid #232833}
 .sd-pill{font-size:11.5px;padding:2px 8px;border-radius:20px;background:#141821;border:1px solid #232833;color:#A9B3C1}
 .sd-pill b{color:#E6EAEF;font-weight:600}
+.sd-ck{border-color:#3A2E1C;background:#1F1A12;color:#C9852B}
+.sd-ck b{color:#E8B44A}
 .sd-g{padding:11px 15px 12px}
 .sd-g+.sd-g{border-top:1px solid #1C222C}
 .sd-gh{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:8px}
@@ -127,6 +129,10 @@ def sides_html(data):
     n_new = cat_n.get('new', 0) + cat_n.get('seed', 0)
     n_reb = cat_n.get('rebound', 0)
     n_solo = cat_n.get('solo', 0) + cat_n.get('unclear', 0)
+    # 🚨 2026-12-08 修：原来「待核对」也当成一个分类放进加法里，四类相加 1+74+13+20=108
+    #    再加待核对 1 就变成 109，比涨停数多一只——用户一眼就能看出对不上。
+    #    待核对是「已归入上列、但置信度低」的标记，不是第六类，必须移出加法。
+    n_ck = len(data.get('checks') or [])
     bar = (
         '<div class="sd-bar">'
         '<span class="sd-pill">涨停 <b>%d</b> 只</span>'
@@ -134,10 +140,11 @@ def sides_html(data):
         '<span class="sd-pill">新周期 <b>%d</b></span>'
         '<span class="sd-pill">超跌 <b>%d</b></span>'
         '<span class="sd-pill">哪个都不是 <b>%d</b></span>'
-        '<span class="sd-pill">待核对 <b>%d</b></span>'
+        '<span class="sd-pill sd-ck">四类合计 <b>%d</b> 只%s</span>'
         '</div>'
         % (st.get('zt') or 0, n_old, n_new, n_reb, n_solo,
-           len(data.get('checks') or []))
+           n_old + n_new + n_reb + n_solo,
+           ('　另 %d 只已计入上列、置信度低（标在行内）' % n_ck) if n_ck else '')
     )
 
     # 🚨 2026-12-04 用户定：说几只就列几只，渲染层不再按类别限条数。
