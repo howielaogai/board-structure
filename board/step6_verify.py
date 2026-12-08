@@ -93,8 +93,12 @@ def main():
         })
 
     # ⑤ 题材延续：昨日前 5 题材今日是否仍在前 5
-    prev_th = [t['name'] for t in (m_prev.get('themes_main_top') or [])[:5]]
-    cur_th = [t['name'] for t in (m_cur.get('themes_main_top') or [])[:5]]
+    # 🚨 2026-12-08 修：原来取 themes_main_top（按行业/主概念家数排），
+    #    而页面上「题材强度」取 themes_raw_top（概念综合分排）——两套榜不同源，
+    #    结果页面上写「留下的是：汽车电子」，可题材强度榜里根本找不到汽车电子，
+    #    用户一眼看成数据错了。统一到综合分那套，与页面上看到的榜一致。
+    prev_th = [t['name'] for t in (m_prev.get('themes_raw_top') or [])[:5]]
+    cur_th = [t['name'] for t in (m_cur.get('themes_raw_top') or [])[:5]]
     keep = [t for t in prev_th if t in cur_th]
     items.append({
         'name': '题材延续（前 5 留几个）',
