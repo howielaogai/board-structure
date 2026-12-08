@@ -17,6 +17,7 @@ CSS = """
 .ma-pill b{color:#E6EAEF;font-weight:600}
 .ma-pill.on{border-color:#3A2622;background:#2E1A1C}
 .ma-pill.on b{color:#F0564F}
+.ma-asof{font-size:11.5px;color:#C9852B;background:#2A2118;border:1px solid #3A2E1C;border-radius:6px;padding:2px 8px}
 .ma-seg{padding:0}
 .ma-seg+.ma-seg{border-top:1px solid #1C222C}
 .ma-seg>summary{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;padding:11px 15px;cursor:pointer;list-style:none;-webkit-tap-highlight-color:transparent}
@@ -138,12 +139,21 @@ def ma_html(data):
         '跨分红除权（6 至 7 月）时均线会失真，其余时段可用。</p>'
     )
 
-    return (
-        '<div class="ma" id="ma">'
-        '<div class="ma-h"><h2>60 日内二次回踩均线不破</h2>'
-        '<span>三条均线分档（季线／半年线／年线）· 回踩日必须带下影线 · 名字后面是所属板块与概念</span></div>'
-        '%s%s%s</div>' % (bar, ''.join(segs), foot)
-    )
+    # 🚨 asof 与看板日期不一致时必须在卡头点明：新浪日 K 收盘后滞后，
+    #   CI 15:10 档常拿到昨天那根，看起来像「今天没有票」，其实是数据没出。
+    asof = str(data.get('asof') or '')
+    d = str(data.get('date') or '')
+    stale = ''
+    if asof and d and asof != d:
+        stale = ('<span class="ma-asof">日 K 最新只到 %s-%s，本卡按该日收盘口径；'
+                 '%s-%s 数据未出，不代表今天没票</span>'
+                 % (asof[4:6], asof[6:8], d[4:6], d[6:8]))
+    head = ('<div class="ma" id="ma">'
+            '<div class="ma-h"><h2>60 日内二次回踩均线不破</h2>'
+            '<span>三条均线分档（季线／半年线／年线）· 回踩日必须带下影线 · '
+            '名字后面是所属板块与概念</span>'
+            + stale + '</div>')
+    return head + ('%s%s%s</div>' % (bar, ''.join(segs), foot))
 
 
 def css():
