@@ -484,8 +484,17 @@ def lead_for(d):
                 mid_css = sides_css()
             except Exception as e2:
                 print('[sides] %s 渲染失败：%s' % (d, e2))
+        # 抱团票条并进带队卡（2026-12-08）：同一批封单数字不再发两遍
+        hug = ''
+        try:
+            from step4_render import hug_html
+            mf = os.path.join(OUT, d, 'metrics.json')
+            if os.path.exists(mf):
+                hug = hug_html(json.load(open(mf, encoding='utf-8')))
+        except Exception as e3:
+            print('[hug] %s 抱团条渲染失败：%s' % (d, e3))
         data = json.load(open(f, encoding='utf-8')) if os.path.exists(f) else None
-        return (lead_html(data, mid), lead_css() + mid_css)
+        return (lead_html(data, mid, hug), lead_css() + mid_css)
     except Exception as e:
         print('[lead] %s 渲染失败：%s' % (d, e))
         return ('', '')
