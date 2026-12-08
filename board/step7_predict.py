@@ -26,12 +26,14 @@ def norm(v, lo, hi):
 
 
 def temp_of(zt, traded, lb_ratio, zb_rate, adv_ratio, amt, relay_avg):
-    f_zt = norm(zt / traded * 100 if traded else 0, 2, 6)
-    f_lb = norm(lb_ratio, 30, 70)
-    f_seal = norm(100 - zb_rate, 70, 95)
-    f_adv = norm(adv_ratio, 40, 90)
-    f_amt = norm(amt / 18000, 0.7, 1.5)
-    f_relay = norm(relay_avg, 0, 8)
+    # 🚨 2026-12-08 与 step3_calc.py 同步重标，两处区间必须逐项一致，否则历史表
+    #    的温度与当日温度不同刻度，KNN 相似态匹配会整体错位。
+    f_zt = norm(zt / traded * 100 if traded else 0, 0.3, 2.0)
+    f_lb = norm(lb_ratio, 4, 18)
+    f_seal = norm(100 - zb_rate, 60, 95)
+    f_adv = norm(adv_ratio, 30, 90)
+    f_amt = norm(amt / 18000, 0.5, 1.4)
+    f_relay = norm(relay_avg, -3, 6)
     return 100 * (0.25 * f_zt + 0.20 * f_lb + 0.15 * f_seal
                   + 0.15 * f_adv + 0.15 * f_amt + 0.10 * f_relay)
 
