@@ -31,6 +31,7 @@ display:flex;align-items:baseline;gap:5px}
 .hd-g b{font-size:13px;font-weight:600;color:#fff;font-variant-numeric:tabular-nums}
 .hd-g span{font-size:10.5px;color:#7b8595}
 .hd-r{margin-top:8px;font-size:12px;color:#c3cad4}
+.hd-dim{color:#7C8798;font-size:11px}
 .hd-r b{color:#f07a3c;font-weight:600}
 .hd-x{margin-top:3px;font-size:11.5px;color:#8a95a6}
 .hd-x b{color:#dfe4ea;font-weight:600}
@@ -75,7 +76,9 @@ document.addEventListener('DOMContentLoaded',function(){
     }
   }
   if(!document.getElementById('review')){
-    var tp=document.querySelector('.top'); if(tp) tp.id='review';
+    // 12-08 起 H1 标题条已删，「复盘与数据」锚点指到预测复盘那张卡（其后就是题材表与回测）
+    var vc=document.querySelector('.vcard');
+    if(vc) vc.id='review';
   }
   document.querySelectorAll('.anc a').forEach(function(a){
     a.addEventListener('click',function(e){
@@ -153,8 +156,12 @@ def head_html(d, six=None, met=None, prev_n=None, verify=None):
     if six:
         for st in six.get('steps') or []:
             if st.get('k') == '次日推演':
-                nxt = ('<div class="hd-r">明日推演 <b>%s</b> · %s · %s</div>'
-                       % (esc(st.get('j')), esc(st.get('v')), esc(st.get('note'))))
+                # 🚨 2026-12-08：状态条只放结论（档位 + 中位家数）。
+                #    原来把 note 整句也贴上来，同一句「今日 108 家落在 70至146…
+                #    中位 71 家」在页面顶部和六步第 6 行逐字重复两遍。
+                nxt = ('<div class="hd-r">明日推演 <b>%s</b> · %s'
+                       '<span class="hd-dim">（依据见六步第 6 行）</span></div>'
+                       % (esc(st.get('j')), esc(st.get('v'))))
                 break
 
     # 昨日预判对了几条：把复盘结果前置成胶囊，点一下跳到复盘表
@@ -174,14 +181,20 @@ def head_html(d, six=None, met=None, prev_n=None, verify=None):
         except Exception:
             delta = ''
 
+    # 温度档位与取数时刻：原本写在下边那张 H1 标题条里，那张条子 12-08 已删
+    # （它和状态条重复显示温度/涨停变化），这两条事实挪到这里，不能丢。
+    bandline = ('<div class="hd-r">温度档位 <b style="color:%s">%s</b>'
+                '<span class="hd-dim">　取数 15:00 收盘 · 判定规则见六步</span></div>'
+                % (bcol, band)) if band else ''
+
     read = (six or {}).get('read') or ''
     head = (
         '<div class="hd">'
         '<div class="hd-t"><span class="hd-k">今日读盘</span>'
         '<span class="hd-read">%s</span>%s</div>'
-        '<div class="hd-g">%s%s</div>%s%s</div>'
+        '<div class="hd-g">%s%s</div>%s%s%s</div>'
         % (esc(read) if read else '六步规则未生成', delta,
-           ''.join(pills), hit, main, nxt)
+           ''.join(pills), hit, main, nxt, bandline)
     )
 
     anc = ('<div class="anc">%s</div>'
@@ -190,4 +203,4 @@ def head_html(d, six=None, met=None, prev_n=None, verify=None):
 
 
 def css():
-    return CSS + '\n.anc a{scroll-margin-top:0}\nh2,.top{scroll-margin-top:96px}\n'
+    return CSS + '\n.anc a{scroll-margin-top:0}\nh2,.vcard,section{scroll-margin-top:96px}\n'
