@@ -253,6 +253,14 @@ def timeline_html(data, extra=''):
 
 
 def lines_html(data):
+    """🚨 2026-12-08 停用：主线／支线／亏钱效应已并进「题材、主线与三层核心」表
+    （step4_render.render 的 tl_main / tl_sub / tl_loss 三段）。
+    同一个涨停池、同一批题材家数，再单开一张卡只会让人以为是两份数据。
+    函数留作口径参考，不再被 lead_html 调用。"""
+    return ''
+
+
+def _lines_html_legacy(data):
     ln = data.get('lines') or {}
     if not ln:
         return ''
@@ -356,7 +364,7 @@ def tomorrow_html(data):
         '<span>由当日分歧度与连板结构推出，非行情预测</span></div>'
         '<div class="ld-sub">%s</div>'
         '<p class="ld-f">数据来源：东方财富涨停池（首封/末封时间、开板次数、封单额、流通市值）、'
-        '炸板池、跌停池、昨日涨停今日表现、题材强度、历史同状态回测。'
+        '炸板池、跌停池、昨日涨停今日表现、题材强度；次日档位来自 step7 六因子近邻预判。'
         '所有数值为当日收盘实抓，判断规则写死在 step9_lead.py，不随时间与情绪变动。</p>'
         '</div>' % ''.join(rows)
     )
@@ -369,8 +377,9 @@ def lead_html(data, mid='', hug=''):
     """
     if not data or not data.get('timeline'):
         return (hug or '') + (mid or '')
+    # 🚨 lines_html 已停用（主线/支线/亏钱效应并进题材表），这里只留带队与明早两段
     return (timeline_html(data, hug or '') + (mid or '')
-            + lines_html(data) + tomorrow_html(data))
+            + tomorrow_html(data))
 
 
 def css():
