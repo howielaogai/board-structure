@@ -110,19 +110,29 @@ def render_html(res, pred_m):
 
     predbox = ''
     if pred_m:
-        bt = (pred_m.get('backtest') or {}).get('recent3y') or {}
-        mid = bt.get('next_zt_median')
-        sh = bt.get('shrink_ratio')
+        # 🚨 2026-12-08：与 step6_verify / 六步·次日推演共用 pred.json（六因子近邻），
+        #    竞价页这里原来读 backtest 档位中位，三处数字会打架，已统一。
+        P = pred_m.get('pred') or {}
+        nz = P.get('next_zt') or {}
+        mid = nz.get('p50')
+        sh = P.get('shrink_p')
+        if mid is None:
+            bt = (pred_m.get('backtest') or {}).get('recent3y') or {}
+            mid = bt.get('next_zt_median')
+            sh = bt.get('shrink_ratio')
         if mid:
+            lo, hi = nz.get('p15'), nz.get('p85')
+            rng = ('%d 至 %d 家' % (lo, hi)) if lo and hi else '—'
             predbox = (
                 '<div class="card"><h2>昨日看板给出的预测<em>收盘后验收</em></h2>'
                 '<div class="pg">'
                 '<div class="p"><div class="pk">次日涨停家数</div><div class="pv">中位 %d 家</div></div>'
+                '<div class="p"><div class="pk">近邻区间</div><div class="pv">%s</div></div>'
                 '<div class="p"><div class="pk">缩水概率</div><div class="pv">%.1f%%</div></div>'
                 '<div class="p"><div class="pk">今日涨停基数</div><div class="pv">%d 家</div></div>'
                 '</div>'
-                '<div class="pn">收盘后跑 step6_verify.py 即可逐条对答案。</div></div>'
-                % (int(mid), sh or 0, pred_m['market']['n_zt']))
+                '<div class="pn">六因子近邻口径；收盘后跑 step6_verify.py 即可逐条对答案。</div></div>'
+                % (int(mid), rng, sh or 0, pred_m['market']['n_zt']))
 
     tpl = """<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -309,6 +319,10 @@ def main():
     if exists(mf):
         try:
             pred_m = from_json(mf)
+            # 把预测日的 pred.json 挂在 pred_m 上，render_html 直接用近邻口径
+            pf2 = os.path.join(OUT, pred, 'pred.json')
+            if exists(pf2):
+                pred_m['pred'] = from_json(pf2)
         except Exception:
             pred_m = None
     hp = os.path.join(d, 'auction.html')
