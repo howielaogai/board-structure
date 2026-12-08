@@ -178,12 +178,17 @@ def main():
         picks[t['name']] = pick_three(t)
 
     # ---------- 温度 ----------
-    f_zt = norm(n_zt / n_total * 100 if n_total else 0, 2, 6)
-    f_lb = norm(lb_ratio, 30, 70)
-    f_seal = norm(100 - zb_rate, 70, 95)
-    f_adv = norm(adv_ratio, 40, 90)
-    f_amt = norm(amt_all / 1e8 / 18000, 0.7, 1.5)
-    f_relay = norm(relay_avg, 0, 8)
+    # 🚨 2026-12-08 重标：原区间把手盘架空了。
+    #   旧：涨停占比 norm(2,6) —— 2% 等于 111 家涨停才算及格，108 家直接 0 分；
+    #       连板占比 norm(30,70) —— A 股多数日子 10% 至 20%，该因子常年恒 0。
+    #   两项合计 45% 权重长期归零，温度天花板只有 50 出头，档位表 70/85 永远打不到。
+    #   新区间按真实分布定，使 0 至 100 的下半段到上半段都能走到。
+    f_zt = norm(n_zt / n_total * 100 if n_total else 0, 0.3, 2.0)
+    f_lb = norm(lb_ratio, 4, 18)
+    f_seal = norm(100 - zb_rate, 60, 95)
+    f_adv = norm(adv_ratio, 30, 90)
+    f_amt = norm(amt_all / 1e8 / 18000, 0.5, 1.4)
+    f_relay = norm(relay_avg, -3, 6)
     temp = 100 * (0.25 * f_zt + 0.20 * f_lb + 0.15 * f_seal
                   + 0.15 * f_adv + 0.15 * f_amt + 0.10 * f_relay)
 
