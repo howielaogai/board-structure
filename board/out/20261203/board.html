@@ -15,7 +15,9 @@ body{background:#0C0E12;color:#E6EAEF;font:14px/1.6 "Microsoft YaHei",system-ui,
 .top h1 b{color:#E8B44A;font-size:19px}
 .kv{font-size:12.5px;color:#8D97A6}
 .kv b{color:#E6EAEF;font-weight:600}
-.wrap{display:grid;grid-template-columns:minmax(360px,38%) 1fr;gap:16px;margin-top:14px}
+/* 12-08：原来左窄右宽两栏，题材表落在 38% 的窄栏里被压成一行一个词。
+   现在只剩「题材与三层核心」「回测」两张卡，改单栏堆叠，表格才有足够宽度。 */
+.wrap{display:grid;grid-template-columns:1fr;gap:16px;margin-top:14px}
 @media(max-width:1100px){.wrap{grid-template-columns:1fr}}
 .card{background:#141821;border:1px solid #232833;border-radius:12px;padding:13px 15px 14px;margin-bottom:16px}
 .card h2{font-size:15px;font-weight:600;color:#E6EAEF;letter-spacing:0;margin:0 0 11px;padding-bottom:9px;border-bottom:1px solid #232833}
@@ -35,6 +37,14 @@ body{background:#0C0E12;color:#E6EAEF;font:14px/1.6 "Microsoft YaHei",system-ui,
 .tmeta{grid-column:2/5;font-size:11px;color:#7C8798;margin-top:-3px}
 .hrow{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px dashed #232833;font-size:12.5px;flex-wrap:wrap}
 .hrow:last-child{border:0}
+.hugsec{padding:0 15px}
+.hugdet>summary{cursor:pointer;list-style:none;padding:9px 0;font-size:12px;color:#A9B3C1;border-top:1px solid #232833}
+.hugdet>summary::-webkit-details-marker{display:none}
+.hugbody{padding:2px 0 10px}
+.vmore{margin-top:10px;border-top:1px dashed #232833;padding-top:8px}
+.vmore>summary{cursor:pointer;list-style:none;font-size:11.5px;color:#A9B3C1}
+.vmore>summary::-webkit-details-marker{display:none}
+.btnote{margin-top:8px;font-size:11px;color:#7C8798}
 .hno{width:16px;color:#78839A;text-align:center}
 .hname{font-weight:600;min-width:60px;color:#E6EAEF}
 .hcode{color:#7C8798;font-size:11.5px;font-variant-numeric:tabular-nums}
@@ -60,7 +70,8 @@ td.th{font-weight:600;color:#E8B44A;width:82px;white-space:nowrap}
 .vcard{background:#141821;border:1px solid #232833;border-radius:12px;padding:13px 15px 14px;margin-top:16px}
 .vcard h2{font-size:15px;font-weight:600;color:#E6EAEF;letter-spacing:0;margin:0 0 11px;padding-bottom:9px;border-bottom:1px solid #232833}
 .vcard h2 em{font-style:normal;color:#E8B44A;margin-left:8px;font-size:12px}
-.vgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+/* 五条预测长短不一，固定五等分会把「题材延续（前 5 留几个）」挤成一字一行；改成自适应，宽度不够就自动折行 */
+.vgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px}
 @media(max-width:1100px){.vgrid{grid-template-columns:repeat(2,1fr)}}
 .vitem{background:#171C24;border:1px solid #232833;border-left:3px solid #3A4250;border-radius:8px;padding:8px 10px}
 .vitem.hit{border-left-color:#21b26b}
@@ -108,54 +119,26 @@ td.th{font-weight:600;color:#E8B44A;width:82px;white-space:nowrap}
 }
 </style></head><body>
 
-<div class="top">
-  <h1>20261203 盘面结构 · 温度 <b>61.9</b>/100 <span style="color:#E8B44A;font-size:14px">中性</span></h1>
-  <span class="kv">较昨日涨停 <b style="color:#21b26b">+3.5%（昨日 85 家）</b></span>
-  <span class="kv">取数 <b>15:00 收盘</b></span>
-  <span class="kv">判定 <b style="color:#E8B44A">中性</b></span>
-</div>
-<div class="vcard"><h2>20261203 对 20261202 的预测复盘<em>2/5 命中</em></h2><div class="vgrid"><div class="vitem miss"><div class="vk">次日涨停家数</div><div class="vp">预测 中位 62 家（区间 43 至 83）</div><div class="va">88 家</div><div class="vn">&#10007; 较前日 85 家 +3.5%</div></div><div class="vitem miss"><div class="vk">涨停缩水方向</div><div class="vp">预测 缩水概率 64.9%</div><div class="va">未缩水</div><div class="vn">&#10007; 85 → 88 家</div></div><div class="vitem hit"><div class="vk">最高连板</div><div class="vp">预测 从 6 板起降档</div><div class="va">6 板</div><div class="vn">&#10003; 连板家数 14</div></div><div class="vitem miss"><div class="vk">竞价档位兑现</div><div class="vp">预测 开盘平稳（中位 +0.20%·高开 54.1%）→ 当日上涨≥45%</div><div class="va">当日上涨 60.5%</div><div class="vn">&#10007; 竞价只测开盘情绪，不等于全天走强</div></div><div class="vitem hit"><div class="vk">题材延续（前 5 留几个）</div><div class="vp">预测 历史仅 6.2%（随机 3.9%）→ 多数不延续</div><div class="va">2/5 留下</div><div class="vn">&#10003; 留下的是：华为鲲鹏、电池技术</div></div></div></div>
+<div class="vcard"><h2>20261203 对 20261202 的预测复盘<em>1/5 命中</em></h2><div class="vgrid"><div class="vitem miss"><div class="vk">次日涨停家数</div><div class="vp">预测 中位 62 家（区间 43 至 83）</div><div class="va">88 家</div><div class="vn">&#10007; 较前日 85 家 +3.5%</div></div><div class="vitem miss"><div class="vk">涨停缩水方向</div><div class="vp">预测 缩水概率 64.9%</div><div class="va">未缩水</div><div class="vn">&#10007; 85 → 88 家</div></div><div class="vitem hit"><div class="vk">最高连板</div><div class="vp">预测 从 6 板起降档</div><div class="va">6 板</div><div class="vn">&#10003; 连板家数 14</div></div><div class="vitem miss"><div class="vk">竞价档位兑现</div><div class="vp">预测 开盘平稳（中位 +0.20%·高开 54.1%）→ 当日上涨≥45%</div><div class="va">当日上涨 60.5%</div><div class="vn">&#10007; 竞价只测开盘情绪，不等于全天走强</div></div><div class="vitem miss"><div class="vk">题材延续（前 5 留几个）</div><div class="vp">预测 历史仅 6.2%（随机 3.9%）→ 多数不延续</div><div class="va">3/5 留下</div><div class="vn">&#10007; 留下的是：华为概念、人工智能、央国企改革</div></div></div><details class="vmore"><summary>竞价明细 · 最强/最弱名单 · 点开</summary><div style="font-size:12.5px;line-height:1.85"><div>昨日涨停 85 只，<b style="color:#e8a33d">竞价溢价中位数 +0.20%</b>　<span style="color:#e8a33d">开盘平稳</span></div><div>高开占比 <b>54.1%</b>　涨 2% 以上 <b>30.6%</b>　低开 <b>37.6%</b></div><div style="color:#8D97A6;font-size:11.5px;margin-top:3px">判据：中位≥2% 且 高开≥70% 为开盘高热；取数 2026-12-03 09:26:01</div><div style="margin-top:8px;font-size:11px;color:#8D97A6">竞价最强</div><div class="hrow"><span class="hname">嘉环科技</span><span class="hcode">603206</span><span class="hpct" style="color:#e04a52">+10.01%</span><span class="hlb">连板 1</span></div><div class="hrow"><span class="hname">直真科技</span><span class="hcode">003007</span><span class="hpct" style="color:#e04a52">+10.00%</span><span class="hlb">连板 1</span></div><div class="hrow"><span class="hname">常山北明</span><span class="hcode">000158</span><span class="hpct" style="color:#e04a52">+9.99%</span><span class="hlb">连板 5</span></div><div style="margin-top:6px;font-size:11px;color:#8D97A6">竞价最弱</div><div class="hrow"><span class="hname">大胜达</span><span class="hcode">603687</span><span class="hpct" style="color:#21b26b">-6.36%</span><span class="hlb">连板 1</span></div><div class="hrow"><span class="hname">飞利信</span><span class="hcode">300287</span><span class="hpct" style="color:#21b26b">-6.33%</span><span class="hlb">连板 1</span></div></div></details></div>
+
 <div class="wrap">
 <div>
 
   <div class="card">
-    <h2>盘面结构<em>短线接力占优</em></h2>
-    <div class="metrics">
-      <div class="m"><div class="k">涨停 / 炸板</div><div class="v">88 <span style="font-size:12px;color:#8D97A6">/ 27</span></div><div class="s">炸板率 23.5%</div></div>
-      <div class="m"><div class="k">连板家数</div><div class="v">14</div><div class="s">最高 6 板 · 占比 15.9%</div></div>
-      <div class="m"><div class="k">上涨家数</div><div class="v">60.5%</div><div class="s">3368 / 5564</div></div>
-      <div class="m"><div class="k">两市成交</div><div class="v">16281 亿</div><div class="s">昨涨停均幅 +1.16%</div></div>
-      <div class="m"><div class="k">连板晋级率</div><div class="v">16.5%</div><div class="s">今日连板 / 昨日涨停</div></div>
-      <div class="m"><div class="k">昨涨停表现</div><div class="v">+1.16%</div><div class="s">上涨占比 55.4% · 83 只</div></div>
-    </div>
-  </div>
-
-  <div class="card">
-    <h2>题材强度<em>按封板数·高度·连板占比·封单合成</em></h2>
-    <div class="trow"><span class="tno">1</span><span class="tname">华为概念</span><span class="tbar"><i style="width:100%"></i></span><span class="tsc">58.6 分</span><span class="tmeta">涨停 29 · 最高 6 板 · 连板 11</span></div><div class="trow"><span class="tno">2</span><span class="tname">央国企改革</span><span class="tbar"><i style="width:97%"></i></span><span class="tsc">57.1 分</span><span class="tmeta">涨停 32 · 最高 6 板 · 连板 5</span></div><div class="trow"><span class="tno">3</span><span class="tname">人工智能</span><span class="tbar"><i style="width:87%"></i></span><span class="tsc">50.9 分</span><span class="tmeta">涨停 21 · 最高 6 板 · 连板 6</span></div><div class="trow"><span class="tno">4</span><span class="tname">算力租赁</span><span class="tbar"><i style="width:80%"></i></span><span class="tsc">46.9 分</span><span class="tmeta">涨停 3 · 最高 6 板 · 连板 3</span></div><div class="trow"><span class="tno">5</span><span class="tname">车联网(车路云)</span><span class="tbar"><i style="width:78%"></i></span><span class="tsc">45.7 分</span><span class="tmeta">涨停 13 · 最高 6 板 · 连板 6</span></div><div class="trow"><span class="tno">6</span><span class="tname">国产软件</span><span class="tbar"><i style="width:78%"></i></span><span class="tsc">45.7 分</span><span class="tmeta">涨停 13 · 最高 6 板 · 连板 6</span></div>
-  </div>
-
-  <div class="card">
-    <h2>抱团票<em>封单额前列 · 距 5 日线判位置</em></h2>
-    <div class="hrow"><span class="hno">1</span><span class="hname">江南化工</span><span class="hcode">002226</span><span class="hpct"><span style="color:#f0483c">+10.06%</span></span><span class="hlb">1 板</span><span class="hfund">封单 8.93 亿</span><span class="hdist">距 5 日线 2.2%</span><span class="htag" style="color:#E8B44A;border-color:#E8B44A">封板观察</span></div><div class="hrow"><span class="hno">2</span><span class="hname">常山北明</span><span class="hcode">000158</span><span class="hpct"><span style="color:#f0483c">+9.99%</span></span><span class="hlb">6 板</span><span class="hfund">封单 6.68 亿</span><span class="hdist">距 5 日线 19.9%</span><span class="htag" style="color:#f0483c;border-color:#f0483c">位置过热</span></div><div class="hrow"><span class="hno">3</span><span class="hname">北化股份</span><span class="hcode">002246</span><span class="hpct"><span style="color:#f0483c">+10.00%</span></span><span class="hlb">1 板</span><span class="hfund">封单 5.88 亿</span><span class="hdist">距 5 日线 4.0%</span><span class="htag" style="color:#E8B44A;border-color:#E8B44A">封板观察</span></div><div class="hrow"><span class="hno">4</span><span class="hname">先锋电子</span><span class="hcode">002767</span><span class="hpct"><span style="color:#f0483c">+9.98%</span></span><span class="hlb">2 板</span><span class="hfund">封单 3.35 亿</span><span class="hdist">距 5 日线 12.8%</span><span class="htag" style="color:#f07a3c;border-color:#f07a3c">位置偏热</span></div><div class="hrow"><span class="hno">5</span><span class="hname">利欧股份</span><span class="hcode">002131</span><span class="hpct"><span style="color:#f0483c">+10.00%</span></span><span class="hlb">1 板</span><span class="hfund">封单 3.20 亿</span><span class="hdist">距 5 日线 3.0%</span><span class="htag" style="color:#E8B44A;border-color:#E8B44A">封板观察</span></div><div class="hrow"><span class="hno">6</span><span class="hname">荣联科技</span><span class="hcode">002642</span><span class="hpct"><span style="color:#f0483c">+10.04%</span></span><span class="hlb">2 板</span><span class="hfund">封单 2.46 亿</span><span class="hdist">距 5 日线 15.8%</span><span class="htag" style="color:#f0483c;border-color:#f0483c">位置过热</span></div><div class="hrow"><span class="hno">7</span><span class="hname">多氟多</span><span class="hcode">002407</span><span class="hpct"><span style="color:#f0483c">+10.01%</span></span><span class="hlb">1 板</span><span class="hfund">封单 2.24 亿</span><span class="hdist">距 5 日线 5.1%</span><span class="htag" style="color:#E8B44A;border-color:#E8B44A">封板观察</span></div><div class="hrow"><span class="hno">8</span><span class="hname">深圳华强</span><span class="hcode">000062</span><span class="hpct"><span style="color:#f0483c">+9.99%</span></span><span class="hlb">2 板</span><span class="hfund">封单 1.78 亿</span><span class="hdist">距 5 日线 17.8%</span><span class="htag" style="color:#f0483c;border-color:#f0483c">位置过热</span></div>
+    <h2>题材与三层核心<em>题材后面是强度分与涨停家数；龙头＝题材内最高板 ｜ 趋势核心＝红盘多头 ｜ 容量核心＝成交额第一</em></h2>
+    <table>
+      <thead><tr><th style="width:118px">题材 · 强度</th><th>龙头</th><th>趋势核心</th><th>容量核心</th></tr></thead>
+      <tbody><tr><td class="th">华为概念<br><span class="tsc2">58.6 分 · 涨停 29 · 最高 6 板 · 连板 11</span></td><td><b>常山北明</b> <span class="cd">000158</span><br><span style="color:#f0483c">+9.99%</span> <span class="mini">6 板 · 封单 6.68 亿</span><br><span class="note">行业 IT服务Ⅱ</span></td><td><b>有研新材</b> <span class="cd">600206</span><br>趋势 100.0 分 · 距 5 日线 6.2%<br><span class="note">MA5 42.31 / MA10 40.60 / MA20 39.63 · 多头是</span></td><td><b>光迅科技</b> <span class="cd">002281</span><br><span style="color:#f0483c">+6.76%</span> <span class="mini">成交 111.7 亿 · 换手 11.4%</span><br><span class="note">题材内成交额第一</span></td></tr><tr><td class="th">央国企改革<br><span class="tsc2">57.1 分 · 涨停 32 · 最高 6 板 · 连板 5</span></td><td><b>常山北明</b> <span class="cd">000158</span><br><span style="color:#f0483c">+9.99%</span> <span class="mini">6 板 · 封单 6.68 亿</span><br><span class="note">行业 IT服务Ⅱ</span></td><td><b>有研新材</b> <span class="cd">600206</span><br>趋势 100.0 分 · 距 5 日线 6.2%<br><span class="note">MA5 42.31 / MA10 40.60 / MA20 39.63 · 多头是</span></td><td><b>光迅科技</b> <span class="cd">002281</span><br><span style="color:#f0483c">+6.76%</span> <span class="mini">成交 111.7 亿 · 换手 11.4%</span><br><span class="note">题材内成交额第一</span></td></tr><tr><td class="th">人工智能<br><span class="tsc2">50.9 分 · 涨停 21 · 最高 6 板 · 连板 6</span></td><td><b>常山北明</b> <span class="cd">000158</span><br><span style="color:#f0483c">+9.99%</span> <span class="mini">6 板 · 封单 6.68 亿</span><br><span class="note">行业 IT服务Ⅱ</span></td><td><b>四川长虹</b> <span class="cd">600839</span><br>趋势 95.2 分 · 距 5 日线 10.4%<br><span class="note">MA5 6.90 / MA10 6.22 / MA20 5.69 · 多头是</span></td><td><b>华胜天成</b> <span class="cd">600410</span><br><span style="color:#21b26b">-4.51%</span> <span class="mini">成交 106.8 亿 · 换手 37.8%</span><br><span class="note">题材内成交额第一</span></td></tr><tr><td class="th">算力租赁<br><span class="tsc2">46.9 分 · 涨停 3 · 最高 6 板 · 连板 3</span></td><td><b>常山北明</b> <span class="cd">000158</span><br><span style="color:#f0483c">+9.99%</span> <span class="mini">6 板 · 封单 6.68 亿</span><br><span class="note">行业 IT服务Ⅱ</span></td><td class="dim">—</td><td><b>神州数码</b> <span class="cd">000034</span><br><span style="color:#f0483c">+8.25%</span> <span class="mini">成交 65.2 亿 · 换手 27.2%</span><br><span class="note">题材内成交额第一</span></td></tr><tr><td class="th">车联网(车路云)<br><span class="tsc2">45.7 分 · 涨停 13 · 最高 6 板 · 连板 6</span></td><td><b>常山北明</b> <span class="cd">000158</span><br><span style="color:#f0483c">+9.99%</span> <span class="mini">6 板 · 封单 6.68 亿</span><br><span class="note">行业 IT服务Ⅱ</span></td><td><b>拓维信息</b> <span class="cd">002261</span><br>趋势 72.2 分 · 距 5 日线 19.9%<br><span class="note">MA5 25.60 / MA10 22.96 / MA20 22.59 · 多头是</span></td><td><b>拓维信息</b> <span class="cd">002261</span><br><span style="color:#f0483c">+0.59%</span> <span class="mini">成交 106.5 亿 · 换手 29.6%</span><br><span class="note">题材内成交额第一</span></td></tr></tbody>
+    </table>
   </div>
 
 </div>
 
 <div>
   <div class="card">
-    <h2>核心个股三层<em>龙头 = 题材内最高板 ｜ 趋势核心 = 红盘多头 ｜ 容量核心 = 成交额第一</em></h2>
-    <table>
-      <thead><tr><th style="width:82px">题材</th><th>龙头</th><th>趋势核心</th><th>容量核心</th></tr></thead>
-      <tbody><tr><td class="th">华为概念<br><span class="tsc2">58.6 分</span></td><td><b>常山北明</b> <span class="cd">000158</span><br><span style="color:#f0483c">+9.99%</span> <span class="mini">6 板 · 封单 6.68 亿</span><br><span class="note">行业 IT服务Ⅱ</span></td><td><b>有研新材</b> <span class="cd">600206</span><br>趋势 100.0 分 · 距 5 日线 6.2%<br><span class="note">MA5 42.31 / MA10 40.60 / MA20 39.63 · 多头是</span></td><td><b>光迅科技</b> <span class="cd">002281</span><br><span style="color:#f0483c">+6.76%</span> <span class="mini">成交 111.7 亿 · 换手 11.4%</span><br><span class="note">题材内成交额第一</span></td></tr><tr><td class="th">央国企改革<br><span class="tsc2">57.1 分</span></td><td><b>常山北明</b> <span class="cd">000158</span><br><span style="color:#f0483c">+9.99%</span> <span class="mini">6 板 · 封单 6.68 亿</span><br><span class="note">行业 IT服务Ⅱ</span></td><td><b>有研新材</b> <span class="cd">600206</span><br>趋势 100.0 分 · 距 5 日线 6.2%<br><span class="note">MA5 42.31 / MA10 40.60 / MA20 39.63 · 多头是</span></td><td><b>光迅科技</b> <span class="cd">002281</span><br><span style="color:#f0483c">+6.76%</span> <span class="mini">成交 111.7 亿 · 换手 11.4%</span><br><span class="note">题材内成交额第一</span></td></tr><tr><td class="th">人工智能<br><span class="tsc2">50.9 分</span></td><td><b>常山北明</b> <span class="cd">000158</span><br><span style="color:#f0483c">+9.99%</span> <span class="mini">6 板 · 封单 6.68 亿</span><br><span class="note">行业 IT服务Ⅱ</span></td><td><b>四川长虹</b> <span class="cd">600839</span><br>趋势 95.2 分 · 距 5 日线 10.4%<br><span class="note">MA5 6.90 / MA10 6.22 / MA20 5.69 · 多头是</span></td><td><b>华胜天成</b> <span class="cd">600410</span><br><span style="color:#21b26b">-4.51%</span> <span class="mini">成交 106.8 亿 · 换手 37.8%</span><br><span class="note">题材内成交额第一</span></td></tr><tr><td class="th">算力租赁<br><span class="tsc2">46.9 分</span></td><td><b>常山北明</b> <span class="cd">000158</span><br><span style="color:#f0483c">+9.99%</span> <span class="mini">6 板 · 封单 6.68 亿</span><br><span class="note">行业 IT服务Ⅱ</span></td><td class="dim">—</td><td><b>神州数码</b> <span class="cd">000034</span><br><span style="color:#f0483c">+8.25%</span> <span class="mini">成交 65.2 亿 · 换手 27.2%</span><br><span class="note">题材内成交额第一</span></td></tr><tr><td class="th">车联网(车路云)<br><span class="tsc2">45.7 分</span></td><td><b>常山北明</b> <span class="cd">000158</span><br><span style="color:#f0483c">+9.99%</span> <span class="mini">6 板 · 封单 6.68 亿</span><br><span class="note">行业 IT服务Ⅱ</span></td><td><b>拓维信息</b> <span class="cd">002261</span><br>趋势 72.2 分 · 距 5 日线 19.9%<br><span class="note">MA5 25.60 / MA10 22.96 / MA20 22.59 · 多头是</span></td><td><b>拓维信息</b> <span class="cd">002261</span><br><span style="color:#f0483c">+0.59%</span> <span class="mini">成交 106.5 亿 · 换手 29.6%</span><br><span class="note">题材内成交额第一</span></td></tr></tbody>
-    </table>
-  </div>
-
-  <div class="card"><h2>竞价确认线<em style="color:#e8a33d">开盘平稳</em></h2><div style="font-size:12.5px;line-height:1.85"><div>昨日涨停 85 只，<b style="color:#e8a33d">竞价溢价中位数 +0.20%</b></div><div>高开占比 <b>54.1%</b>　涨 2% 以上 <b>30.6%</b>　低开 <b>37.6%</b></div><div style="color:#8D97A6;font-size:11.5px;margin-top:3px">判据：中位≥2% 且 高开≥70% 为开盘高热；取数 2026-12-03 09:26:01</div><div style="margin-top:8px;font-size:11px;color:#8D97A6">竞价最强</div><div class="hrow"><span class="hname">嘉环科技</span><span class="hcode">603206</span><span class="hpct" style="color:#e04a52">+10.01%</span><span class="hlb">连板 1</span></div><div class="hrow"><span class="hname">直真科技</span><span class="hcode">003007</span><span class="hpct" style="color:#e04a52">+10.00%</span><span class="hlb">连板 1</span></div><div class="hrow"><span class="hname">常山北明</span><span class="hcode">000158</span><span class="hpct" style="color:#e04a52">+9.99%</span><span class="hlb">连板 5</span></div><div style="margin-top:6px;font-size:11px;color:#8D97A6">竞价最弱</div><div class="hrow"><span class="hname">大胜达</span><span class="hcode">603687</span><span class="hpct" style="color:#21b26b">-6.36%</span><span class="hlb">连板 1</span></div><div class="hrow"><span class="hname">飞利信</span><span class="hcode">300287</span><span class="hpct" style="color:#21b26b">-6.33%</span><span class="hlb">连板 1</span></div></div></div>
-
-  <div class="card">
     <h2>历史同状态回测<em>涨停数落在 57 至 119 家的日子，次日发生了什么</em></h2>
     <div class="btwrap"><div class="bt"><div class="btk">近三年 2023 起</div><div class="btv">样本 <b>340</b> 日</div><div class="btv">次日涨停中位 <b>63</b> 家</div><div class="btv">中位变化 <b style="color:#f0483c">-15.2%</b></div><div class="btv">缩水占比 <b style="color:#f0483c">67.4%</b></div></div><div class="bt"><div class="btk">全历史 2016 起</div><div class="btv">样本 <b>708</b> 日</div><div class="btv">次日涨停中位 <b>63</b> 家</div><div class="btv">中位变化 <b style="color:#f0483c">-15.3%</b></div><div class="btv">缩水占比 <b style="color:#f0483c">68.8%</b></div></div></div>
+    <div class="btnote">上面「次日推演」里的中位数就是这张表算出来的，两处必是同一个数。</div>
   </div>
 </div>
 </div>
