@@ -31,6 +31,11 @@ def main():
         return 1
 
     a = load(os.path.join(OUT, cur, 'auction.json'))
+    # 🚨 2026-12-08 改：涨停家数与缩水概率统一从 pred.json 取（六因子近邻），
+    #    不再用 backtest.recent3y 的「同档位中位」——那是单因子切法，
+    #    12-07 当日 51 家落在 33至69 档、档内中位 51 家，次日实际 108 家直接打穿。
+    #    页面「六步·次日推演」「竞价页·昨日预测」也读同一份 pred.json，三处必须一致。
+    P = load(os.path.join(OUT, pred, 'pred.json')) or {}
 
     pz = m_prev['backtest']['recent3y']
     pa = m_prev['backtest']['all']
@@ -44,19 +49,28 @@ def main():
 
     items = []
 
-    # ① 涨停家数：预测中位附近
-    mid = pz['next_zt_median']
-    lo, hi = int(mid * 0.7), int(mid * 1.35)
+    # ① 涨停家数：近邻中位与 p15/p85 区间（pred.json 为准，缺失才退回旧档位表）
+    nz = P.get('next_zt') or {}
+    if nz.get('p50') is not None:
+        mid = nz['p50']
+        lo, hi = nz.get('p15') or int(mid * 0.7), nz.get('p85') or int(mid * 1.35)
+        src = '近邻中位'
+    else:
+        mid = int(pz['next_zt_median'])
+        lo, hi = int(mid * 0.7), int(mid * 1.35)
+        src = '档位中位'
     items.append({
         'name': '次日涨停家数',
-        'pred': '中位 %d 家（区间 %d 至 %d）' % (mid, lo, hi),
+        'pred': '%s %d 家（区间 %d 至 %d）' % (src, mid, lo, hi),
         'actual': '%d 家' % cur_zt,
         'hit': lo <= cur_zt <= hi,
         'note': '较前日 %d 家 %+.1f%%' % (prev_zt, (cur_zt / prev_zt - 1) * 100),
     })
 
     # ② 缩水方向
-    shrink_pred = pz['shrink_ratio']
+    shrink_pred = P.get('shrink_p')
+    if shrink_pred is None:
+        shrink_pred = pz['shrink_ratio']
     actual_shrink = cur_zt < prev_zt
     items.append({
         'name': '涨停缩水方向',
