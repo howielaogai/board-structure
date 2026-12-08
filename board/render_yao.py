@@ -41,6 +41,8 @@ CSS = """
 .ya-h h2{margin:0;font-size:15px;font-weight:600;color:#E6EAEF}
 .ya-h span{font-size:12px;color:#7C8798}
 .ya-b{display:flex;flex-wrap:wrap;gap:6px;padding:9px 15px;background:#151A22;border-bottom:1px solid #232833}
+.ya-recon{padding:6px 15px 9px;background:#151A22;border-bottom:1px solid #232833;font-size:11px;line-height:1.7;color:#7C8798;font-variant-numeric:tabular-nums}
+.ya-recon b{color:#A9B3C1;font-weight:600}
 .ya-b .p{font-size:11.5px;padding:2px 8px;border-radius:20px;background:#141821;border:1px solid #232833;color:#A9B3C1}
 .ya-b .p b{color:#E6EAEF}
 .ya-b .p.on{background:#2E1A1C;border-color:#3A2622}
@@ -315,6 +317,9 @@ def yao_html(data):
         for r in g:
             used.add(r['c'])
     orphan = [r for r in rows if r['c'] not in used]
+    # 🚨 2026-12-08 用户要求「数据要一致」：头部只显示 4 个小分组，加起来 27，
+    #    离「涨停 108」差得远，看起来像漏了一大半。补一行对账，把七个分组全部写出来，
+    #    加法必须正好等于涨停数／炸板数（这行本身就是自检：分组字段一变异就对不上）。
     bar = (
         '<div class="ya-b">'
         '<span class="p">涨停 <b>%d</b></span>'
@@ -329,6 +334,16 @@ def yao_html(data):
            ' on' if watch else '', len(watch),
            ' on' if rising else '', len(rising),
            ' on' if zb_div else '', len(zb_div))
+    )
+    recon = (
+        '<div class="ya-recon">'
+        '<b>涨停 %d</b> ＝ 已在主升 %d ＋ 妖相足 %d ＋ 观察 %d ＋ 只是涨停 %d ＋ '
+        '形态够但门槛没过 %d ＋ 门槛未过 %d ＋ 位置破位 %d'
+        '<br><b>炸板 %d</b> ＝ 分歧 %d ＋ 天量换手 %d ＋ 弱分歧 %d ＋ 出货 %d ＋ 已破位 %d'
+        '</div>'
+        % (len(zt), len(rising), len(hot), len(watch), len(plain),
+           len(high_nogene), len(gate_fail), len(broken),
+           len(zb), len(zb_div), len(zb_mid), len(zb_weak), len(zb_out), len(zb_dead))
     )
 
     # 口径说明占屏太大（手机上一屏 844px，这段要 780px），改成折叠：
@@ -489,11 +504,11 @@ def yao_html(data):
         '<div class="ya" id="yao">'
         '<div class="ya-h"><h2>抓妖 · 九条筛出来的</h2>'
         '<span>口径源自多隆 12-03 原文 · 六条可算 · 数据 %s%s</span></div>'
-        '%s%s%s'
+        '%s%s%s%s'
         '<div class="ya-ft">仓位铁律（第 9 条）：一成以内娱乐仓试错，'
         '「看对了吃最肥的溢价，看错了不伤筋动骨」。靠抓妖无法财富自由。</div>'
         '</div>'
-        % (esc(data.get('asof') or ''), src_txt, bar, note, ''.join(secs))
+        % (esc(data.get('asof') or ''), src_txt, bar, recon, note, ''.join(secs))
     )
 
 
