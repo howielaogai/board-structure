@@ -57,12 +57,11 @@ background:#1D222B;white-space:nowrap}
 .anc a.on{background:#f07a3c;color:#fff}
 """
 
-# 顺序必须跟页面真实顺序一致：资金段卡是插在带队卡内部的，所以带队在前
-# 抓妖卡插在「我的两只」之后、「六步盘面」之前（2026-12-04 新增）
-# 均线回踩卡是整页最后一张卡（build_site 注入链末尾），排在复盘与数据之前
+# 顺序必须跟页面真实顺序一致（2026-12-08 改）：预测复盘已从 body 顶部移到六步之后，
+# 题材表与回测在页尾，均线回踩在带队/资金段之后。
 ANCHORS = [('my', '我的两只'), ('yao', '抓妖'), ('six', '六步盘面'),
-           ('lead', '谁在带队'), ('sides', '资金段'),
-           ('ma', '均线回踩不破'), ('review', '复盘与数据')]
+           ('ver', '预测复盘'), ('lead', '谁在带队'), ('sides', '资金段'),
+           ('ma', '均线回踩不破'), ('review', '题材与回测')]
 
 JS = """
 <script>
@@ -75,10 +74,16 @@ document.addEventListener('DOMContentLoaded',function(){
       if(t.indexOf(k)>=0 && !document.getElementById(map[k])){ hs[i].id=map[k]; break; }
     }
   }
-  if(!document.getElementById('review')){
-    // 12-08 起 H1 标题条已删，「复盘与数据」锚点指到预测复盘那张卡（其后就是题材表与回测）
+  if(!document.getElementById('ver')){
+    // 预测复盘卡（build_site 注入到六步之后），标题以年份开头，故按 class 找
     var vc=document.querySelector('.vcard');
-    if(vc) vc.id='review';
+    if(vc) vc.id='ver';
+  }
+  if(!document.getElementById('review')){
+    // 题材表（页尾第一张卡）
+    for(var j=0;j<hs.length;j++){
+      if((hs[j].textContent||'').indexOf('题材')>=0){ hs[j].id='review'; break; }
+    }
   }
   document.querySelectorAll('.anc a').forEach(function(a){
     a.addEventListener('click',function(e){
@@ -169,7 +174,7 @@ def head_html(d, six=None, met=None, prev_n=None, verify=None):
     if verify and verify.get('items'):
         its = verify['items']
         k = sum(1 for x in its if x.get('hit'))
-        hit = ('<a class="hd-g hd-a" href="#review"><div><b>%d/%d</b>'
+        hit = ('<a class="hd-g hd-a" href="#ver"><div><b>%d/%d</b>'
                '<span>昨日预判命中</span></div></a>' % (k, len(its)))
 
     delta = ''
