@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>盘面结构看板 20261210</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+/* 🚨 2026-12-04 全站统一深色（用户定）：body #0C0E12，
+   卡片 #141821 + 1px #232833 + 12px 圆角，与 .mn/.ya/.sx/.ld/.sd 同规格。
+   中间做过一版浅色，用户看过之后要回深色，所以这里恢复深底，
+   但配色是按「语义」统一换的，不是把老模板抄回来——
+   老模板卡片是 #12151b、描边是 #1e2430，与新做的块对不齐。 */
+body{background:#0C0E12;color:#E6EAEF;font:14px/1.6 "Microsoft YaHei",system-ui,-apple-system,sans-serif;padding:18px 22px 40px}
+.top{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;padding:0 0 11px 11px;margin:6px 0 14px;border-bottom:1px solid #232833;border-left:3px solid #F07A3C}
+.top h1{font-size:16px;font-weight:600;letter-spacing:0;color:#E6EAEF}
+.top h1 b{color:#E8B44A;font-size:19px}
+.kv{font-size:12.5px;color:#8D97A6}
+.kv b{color:#E6EAEF;font-weight:600}
+/* 12-08：原来左窄右宽两栏，题材表落在 38% 的窄栏里被压成一行一个词。
+   现在只剩「题材与三层核心」「回测」两张卡，改单栏堆叠，表格才有足够宽度。 */
+.wrap{display:grid;grid-template-columns:1fr;gap:16px;margin-top:14px}
+@media(max-width:1100px){.wrap{grid-template-columns:1fr}}
+.card{background:#141821;border:1px solid #232833;border-radius:12px;padding:13px 15px 14px;margin-bottom:16px}
+.card h2{font-size:15px;font-weight:600;color:#E6EAEF;letter-spacing:0;margin:0 0 11px;padding-bottom:9px;border-bottom:1px solid #232833}
+.card h2 em{font-style:normal;color:#E8B44A;margin-left:8px;font-size:12px}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.m{background:#171C24;border:1px solid #232833;border-radius:8px;padding:8px 10px}
+.m .k{font-size:11.5px;color:#7C8798}
+.m .v{font-size:16px;font-weight:600;margin-top:1px;color:#E6EAEF}
+.m .s{font-size:11px;color:#7C8798}
+.trow{display:grid;grid-template-columns:22px 92px 1fr 56px;gap:6px;align-items:center;padding:5px 0;border-bottom:1px dashed #232833;font-size:12.5px}
+.trow:last-child{border:0}
+.tno{color:#78839A;text-align:center}
+.tname{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#E6EAEF}
+.tbar{height:6px;background:#242B36;border-radius:3px;overflow:hidden}
+.tbar i{display:block;height:100%;background:linear-gradient(90deg,#f07a3c,#f0483c)}
+.tsc{text-align:right;color:#E8B44A;font-weight:600}
+.tmeta{grid-column:2/5;font-size:11px;color:#7C8798;margin-top:-3px}
+.hrow{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px dashed #232833;font-size:12.5px;flex-wrap:wrap}
+.hrow:last-child{border:0}
+.hugsec{padding:0 15px}
+.ld .hugsec{padding:0}
+.hugdet>summary{cursor:pointer;list-style:none;padding:9px 0;font-size:12px;color:#A9B3C1;border-top:1px solid #232833}
+.hugdet>summary::-webkit-details-marker{display:none}
+.hugbody{padding:2px 0 10px}
+.vmore{margin-top:10px;border-top:1px dashed #232833;padding-top:8px}
+.vmore>summary{cursor:pointer;list-style:none;font-size:11.5px;color:#A9B3C1}
+.vmore>summary::-webkit-details-marker{display:none}
+.btnote{margin-top:8px;font-size:11px;color:#7C8798}
+.hno{width:16px;color:#78839A;text-align:center}
+.hname{font-weight:600;min-width:60px;color:#E6EAEF}
+.hcode{color:#7C8798;font-size:11.5px;font-variant-numeric:tabular-nums}
+.hpct{min-width:56px;font-variant-numeric:tabular-nums}
+.hlb{color:#E8B44A;font-size:11.5px}
+.hfund{color:#A9B3C1;font-size:11.5px}
+.hdist{color:#8D97A6;font-size:11.5px}
+.htag{margin-left:auto;font-size:11px;border:1px solid;border-radius:4px;padding:1px 6px;background:#1E1A12}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{text-align:left;font-weight:600;color:#7C8798;font-size:11.5px;padding:0 8px 8px;border-bottom:1px solid #232833}
+td{padding:10px 8px;border-bottom:1px solid #1C222C;vertical-align:top;line-height:1.5}
+td.th{font-weight:600;color:#E8B44A;width:150px;min-width:150px;white-space:normal}
+/* 主线 / 支线 / 亏钱效应：2026-12-08 并进题材表后的三行紧凑带 */
+.tline{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 10px;font-size:12px;color:#A9B3C1}
+.tline>b{flex:0 0 auto;font-size:11px;font-weight:600;color:#11141a;background:#E8B44A;
+border-radius:4px;padding:2px 7px;letter-spacing:.5px}
+.tl-n{font-size:13.5px;font-weight:600;color:#E6EAEF}
+.tl-x{color:#8D97A6;font-size:11.5px}
+.tl-chips{display:flex;flex-wrap:wrap;gap:6px;flex:1 1 100%;margin-top:2px}
+.tl-chip{background:#171C24;border:1px solid #232833;border-radius:5px;padding:2px 8px;
+font-size:11.5px;color:#A9B3C1;white-space:nowrap}
+.tl-chip b{color:#E6EAEF;font-weight:600}
+.tl-m{border-left:3px solid #E8B44A;padding-left:9px}
+.tl-s{border-left:3px solid #4A6FA5;padding-left:9px;margin-top:12px}
+.tl-l{border-left:3px solid #F0564F;padding-left:9px;margin-top:14px}
+.tl-l>b{background:#F0564F;color:#fff}
+.tsc2{font-size:11px;color:#7C8798;font-weight:400}
+.cd{color:#78839A;font-size:11px;font-variant-numeric:tabular-nums}
+.mini{font-size:11.5px;color:#A9B3C1}
+.note{font-size:11px;color:#7C8798}
+.dim{color:#6A7688}
+.btwrap{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
+.bt{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;font-size:12px;padding:4px 0}
+.btk{grid-column:1/3;color:#E8B44A;font-size:11.5px;margin-bottom:2px}
+.btv{color:#A9B3C1}
+.btv b{color:#E6EAEF}
+.vcard{background:#141821;border:1px solid #232833;border-radius:12px;padding:13px 15px 14px;margin-top:16px}
+.vcard h2{font-size:15px;font-weight:600;color:#E6EAEF;letter-spacing:0;margin:0 0 11px;padding-bottom:9px;border-bottom:1px solid #232833}
+.vcard h2 em{font-style:normal;color:#E8B44A;margin-left:8px;font-size:12px}
+/* 五条预测长短不一，固定五等分会把「题材延续（前 5 留几个）」挤成一字一行；改成自适应，宽度不够就自动折行 */
+.vgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px}
+@media(max-width:1100px){.vgrid{grid-template-columns:repeat(2,1fr)}}
+.vitem{background:#171C24;border:1px solid #232833;border-left:3px solid #3A4250;border-radius:8px;padding:8px 10px}
+.vitem.hit{border-left-color:#21b26b}
+.vitem.miss{border-left-color:#e04a52}
+.vk{font-size:11px;color:#7C8798}
+.vp{font-size:11.5px;color:#A9B3C1;margin-top:2px}
+.va{font-size:13.5px;font-weight:600;margin-top:1px;color:#E6EAEF}
+.vn{font-size:11px;margin-top:1px}
+.vitem.hit .vn{color:#3FD18B}
+.vitem.miss .vn{color:#F0564F}
+.hitb{color:#3FD18B}.missb{color:#F0564F}
+.foot{margin-top:18px;font-size:11px;color:#7C8798;line-height:1.8;border-top:1px solid #232833;padding-top:10px}
+.foot b{color:#A9B3C1}
+
+/* ---- 手机端补丁（<=640px）---- */
+@media(max-width:640px){
+  .wrap>*{min-width:0}
+  html,body{overflow-x:hidden;max-width:100%}
+  body{padding:14px 12px 34px}
+  .top{gap:8px;padding-bottom:10px;flex-direction:column;align-items:flex-start}
+  .top .kv{width:100%;line-height:1.5}
+  .top h1{font-size:15px}
+  .top h1 b{font-size:17px}
+  .kv{font-size:11.5px}
+  .metrics{grid-template-columns:1fr 1fr}
+  .vgrid{grid-template-columns:1fr 1fr}
+  .btwrap{grid-template-columns:1fr;gap:10px}
+  .trow{grid-template-columns:18px 72px 1fr 44px;gap:4px 6px;font-size:11.5px}
+  .trow .tmeta{grid-column:2 / -1;font-size:11px;color:#8D97A6}
+  .hug{grid-template-columns:1fr;gap:6px}
+  .hrow{gap:3px 7px;font-size:11.5px}
+  .hrow::before{content:"";flex:1 0 100%;order:7;height:0}
+  .hdist{order:8;padding-left:23px}
+  .htag{order:9;margin-left:6px}
+  table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+  table>thead,table>tbody{display:table;width:100%;min-width:560px}
+  table::before{content:"← 左右滑动看全部 →";display:block;font-size:10.5px;color:#8D97A6;padding:2px 0 6px;white-space:nowrap}
+  table th,table td{white-space:nowrap}
+  .card{padding:10px 10px 12px}
+  .card h2{font-size:13px}
+  .card h2 em{display:block;margin-left:0;margin-top:2px;font-size:11px;white-space:normal;line-height:1.5}
+  .foot{font-size:10.5px;line-height:1.8;overflow-wrap:anywhere;word-break:break-word;white-space:normal;width:calc(100vw - 24px);max-width:calc(100vw - 24px)}
+  .wrap,.wrap>*,body>.card{max-width:calc(100vw - 24px)}
+  .card div,.card p{overflow-wrap:anywhere;word-break:break-word}
+}
+</style></head><body>
+
+<div class="wrap">
+<div>
+
+  <div class="card">
+    <h2>题材、主线与三层核心<em>题材后面是强度分与涨停家数；龙头＝题材内最高板 ｜ 趋势核心＝红盘多头 ｜ 容量核心＝成交额第一</em></h2>
+    <div class="tline tl-m"><b>主线</b><span class="tl-n">央国企改革</span><span class="tl-x">梯队 4板1只・3板1只・2板3只・首板16只</span><span class="tl-x">龙头 西安饮食 000721 · 09:31 封板</span></div>
+    <table>
+      <thead><tr><th style="width:150px;min-width:150px">题材 · 强度</th><th>龙头</th><th>趋势核心</th><th>容量核心</th></tr></thead>
+      <tbody><tr><td class="th">央国企改革<br><span class="tsc2">35.9 分 · 涨停 21 · 最高 4 板 · 连板 5</span></td><td><b>西安饮食</b> <span class="cd">000721</span><br><span style="color:#f0483c">+10.07%</span> <span class="mini">4 板 · 封单 1.67 亿</span><br><span class="note">行业 酒店餐饮</span></td><td><b>常山北明</b> <span class="cd">000158</span><br>趋势 100.0 分 · 距 5 日线 2.8%<br><span class="note">MA5 24.71 / MA10 21.68 / MA20 17.15 · 多头是</span></td><td><b>常山北明</b> <span class="cd">000158</span><br><span style="color:#f0483c">+0.59%</span> <span class="mini">成交 107.6 亿 · 换手 26.5%</span><br><span class="note">题材内成交额第一</span></td></tr><tr><td class="th">西部大开发<br><span class="tsc2">29.2 分 · 涨停 13 · 最高 4 板 · 连板 3</span></td><td><b>西安饮食</b> <span class="cd">000721</span><br><span style="color:#f0483c">+10.07%</span> <span class="mini">4 板 · 封单 1.67 亿</span><br><span class="note">行业 酒店餐饮</span></td><td><b>五 粮 液</b> <span class="cd">000858</span><br>趋势 100.0 分 · 距 5 日线 3.1%<br><span class="note">MA5 76.83 / MA10 74.90 / MA20 73.80 · 多头是</span></td><td><b>新易盛</b> <span class="cd">300502</span><br><span style="color:#f0483c">+3.46%</span> <span class="mini">成交 140.8 亿 · 换手 6.1%</span><br><span class="note">题材内成交额第一</span></td></tr><tr><td class="th">半导体概念<br><span class="tsc2">25.8 分 · 涨停 9 · 最高 3 板 · 连板 4</span></td><td><b>银宝山新</b> <span class="cd">002786</span><br><span style="color:#f0483c">+9.94%</span> <span class="mini">3 板 · 封单 1.27 亿</span><br><span class="note">行业 专用设备</span></td><td><b>长鑫科技</b> <span class="cd">688825</span><br>趋势 100.0 分 · 距 5 日线 3.9%<br><span class="note">MA5 40.17 / MA10 39.54 / MA20 37.90 · 多头是</span></td><td><b>长鑫科技</b> <span class="cd">688825</span><br><span style="color:#f0483c">+2.08%</span> <span class="mini">成交 138.1 亿 · 换手 7.4%</span><br><span class="note">题材内成交额第一</span></td></tr><tr><td class="th">小米概念<br><span class="tsc2">25.5 分 · 涨停 5 · 最高 3 板 · 连板 3</span></td><td><b>银宝山新</b> <span class="cd">002786</span><br><span style="color:#f0483c">+9.94%</span> <span class="mini">3 板 · 封单 1.27 亿</span><br><span class="note">行业 专用设备</span></td><td><b>长鑫科技</b> <span class="cd">688825</span><br>趋势 100.0 分 · 距 5 日线 3.9%<br><span class="note">MA5 40.17 / MA10 39.54 / MA20 37.90 · 多头是</span></td><td><b>长鑫科技</b> <span class="cd">688825</span><br><span style="color:#f0483c">+2.08%</span> <span class="mini">成交 138.1 亿 · 换手 7.4%</span><br><span class="note">题材内成交额第一</span></td></tr><tr><td class="th">水利建设<br><span class="tsc2">24.9 分 · 涨停 3 · 最高 3 板 · 连板 2</span></td><td><b>诚邦股份</b> <span class="cd">603316</span><br><span style="color:#f0483c">+9.97%</span> <span class="mini">3 板 · 封单 0.53 亿</span><br><span class="note">行业 半导体</span></td><td class="dim">—</td><td><b>海光信息</b> <span class="cd">688041</span><br><span style="color:#21b26b">-2.48%</span> <span class="mini">成交 80.7 亿 · 换手 1.6%</span><br><span class="note">题材内成交额第一</span></td></tr></tbody>
+    </table>
+    <div class="tline tl-s"><b>支线</b><span class="tl-x">按东财行业口径（概念标签常是同一批股挂多个名字，行业分不出重合，能看出钱流向哪个环节）</span><div class="tl-chips"><span class="tl-chip"><b>旅游及景</b> 6 家 · 最高 2 板 · 领涨 峨眉山Ａ</span><span class="tl-chip"><b>通信服务</b> 3 家 · 最高 3 板 · 领涨 二六三</span><span class="tl-chip"><b>汽车零部</b> 3 家 · 最高 1 板 · 领涨 福达股份</span><span class="tl-chip"><b>房地产开</b> 3 家 · 最高 1 板 · 领涨 电子城</span></div></div><div class="tline tl-l"><b>亏钱效应</b><span class="tl-chip">打板均亏 <b style="color:#3FD18B">-2.73</b> 个点</span><span class="tl-chip">炸板股均收 <b>+7.27%</b></span><span class="tl-chip">跌停 <b>1</b> 家</span><span class="tl-x">炸板家数见六步第 4 步，此处不重复</span></div>
+  </div>
+
+</div>
+</div>
+
+<div class="foot">
+  <b>口径说明</b>：①温度＝涨停密度 25% ＋ 连板占比 20% ＋ 封板率 15% ＋ 上涨占比 15% ＋ 量能 15% ＋ 昨涨停接力 10%，各因子按固定阈值归一化，与外部同类看板口径不同，不可直接比较。②题材为东财精确概念（剔除"昨日涨停""融资融券"等伪概念），一只票可归多个题材，故各题材涨停数之和大于全市场涨停数。③趋势核心要求今日红盘且未接近涨停，与龙头区分。④"距 5 日线"用前复权日 K 自算，与行情软件可能有个位数偏差。<br>
+  <b>数据源</b>：涨停池／炸板池＝东财 push2ex；概念归属＝东财 F10 所属板块；个股行情＝腾讯行情；日 K＝新浪财经。生成时间 20261210 收盘后。
+</div>
+</body></html>
