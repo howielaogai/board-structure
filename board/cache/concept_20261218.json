@@ -302,27 +302,27 @@
    {
     "name": "金属铅",
     "code": "1789",
-    "rank": 16
+    "rank": 18
    },
    {
     "name": "并购重组概念",
     "code": "1181",
-    "rank": 17
+    "rank": 19
    },
    {
     "name": "减速器",
     "code": "1100",
-    "rank": 18
+    "rank": 20
    },
    {
     "name": "创投",
     "code": "506",
-    "rank": 19
+    "rank": 21
    },
    {
     "name": "新能源",
     "code": "493",
-    "rank": 20
+    "rank": 22
    }
   ],
   "main": "金属铅"
@@ -676,27 +676,27 @@
    {
     "name": "并购重组概念",
     "code": "1181",
-    "rank": 20
+    "rank": 19
    },
    {
     "name": "芯片概念",
     "code": "891",
-    "rank": 21
+    "rank": 20
    },
    {
     "name": "养老概念",
     "code": "653",
-    "rank": 22
+    "rank": 21
    },
    {
     "name": "智慧城市",
     "code": "628",
-    "rank": 23
+    "rank": 22
    },
    {
     "name": "物联网",
     "code": "554",
-    "rank": 25
+    "rank": 24
    }
   ],
   "main": "并购重组概念"
@@ -1036,7 +1036,7 @@
    {
     "name": "光伏概念",
     "code": "588",
-    "rank": 18
+    "rank": 17
    }
   ],
   "main": "光伏概念"
@@ -1069,6 +1069,11 @@
     "name": "铁路基建",
     "code": "592",
     "rank": 14
+   },
+   {
+    "name": "核能核电",
+    "code": "577",
+    "rank": 15
    }
   ],
   "main": "高端装备"
@@ -1174,42 +1179,42 @@
    {
     "name": "医药电商",
     "code": "1763",
-    "rank": 14
+    "rank": 13
    },
    {
     "name": "病原体防治",
     "code": "1657",
-    "rank": 15
+    "rank": 14
    },
    {
     "name": "海南自贸",
     "code": "1193",
-    "rank": 16
+    "rank": 15
    },
    {
     "name": "辅助生殖",
     "code": "939",
-    "rank": 17
+    "rank": 16
    },
    {
     "name": "流感",
     "code": "906",
-    "rank": 18
+    "rank": 17
    },
    {
     "name": "病毒防治",
     "code": "675",
-    "rank": 19
+    "rank": 18
    },
    {
     "name": "婴童概念",
     "code": "664",
-    "rank": 20
+    "rank": 19
    },
    {
     "name": "中药概念",
     "code": "615",
-    "rank": 21
+    "rank": 20
    }
   ],
   "main": "医药电商"
@@ -1382,107 +1387,107 @@
    {
     "name": "油气资源",
     "code": "1649",
-    "rank": 13
+    "rank": 12
    },
    {
     "name": "电池技术",
     "code": "1648",
-    "rank": 14
+    "rank": 13
    },
    {
     "name": "机器人概念",
     "code": "1090",
-    "rank": 15
+    "rank": 14
    },
    {
     "name": "职业教育",
     "code": "1022",
-    "rank": 16
+    "rank": 15
    },
    {
     "name": "储能概念",
     "code": "989",
-    "rank": 17
+    "rank": 16
    },
    {
     "name": "换电概念",
     "code": "985",
-    "rank": 18
+    "rank": 17
    },
    {
     "name": "ETC",
     "code": "875",
-    "rank": 19
+    "rank": 18
    },
    {
     "name": "垃圾分类",
     "code": "873",
-    "rank": 20
+    "rank": 19
    },
    {
     "name": "氢能源",
     "code": "864",
-    "rank": 21
+    "rank": 20
    },
    {
     "name": "冷链物流",
     "code": "852",
-    "rank": 22
+    "rank": 21
    },
    {
     "name": "天然气",
     "code": "843",
-    "rank": 23
+    "rank": 22
    },
    {
     "name": "车联网(车路云)",
     "code": "920",
-    "rank": 24
+    "rank": 23
    },
    {
     "name": "新能源车",
     "code": "900",
-    "rank": 25
+    "rank": 24
    },
    {
     "name": "人工智能",
     "code": "800",
-    "rank": 26
+    "rank": 25
    },
    {
     "name": "一带一路",
     "code": "712",
-    "rank": 27
+    "rank": 26
    },
    {
     "name": "充电桩",
     "code": "700",
-    "rank": 28
+    "rank": 27
    },
    {
     "name": "央国企改革",
     "code": "683",
-    "rank": 29
+    "rank": 28
    },
    {
     "name": "燃料电池概念",
     "code": "682",
-    "rank": 30
+    "rank": 29
    },
    {
     "name": "电商概念",
     "code": "665",
-    "rank": 31
+    "rank": 30
    },
    {
     "name": "节能环保",
     "code": "494",
-    "rank": 32
+    "rank": 31
    },
    {
     "name": "军工",
     "code": "490",
-    "rank": 33
+    "rank": 32
    }
   ],
   "main": "油气资源"
@@ -1494,7 +1499,7 @@
    {
     "name": "户外露营",
     "code": "1079",
-    "rank": 7
+    "rank": 9
    }
   ],
   "main": "户外露营"
@@ -1506,37 +1511,37 @@
    {
     "name": "自由贸易港",
     "code": "1765",
-    "rank": 10
+    "rank": 8
    },
    {
     "name": "海南自贸",
     "code": "1193",
-    "rank": 11
+    "rank": 9
    },
    {
     "name": "军民融合",
     "code": "808",
-    "rank": 13
+    "rank": 11
    },
    {
     "name": "病毒防治",
     "code": "675",
-    "rank": 14
+    "rank": 12
    },
    {
     "name": "医疗器械概念",
     "code": "668",
-    "rank": 15
+    "rank": 13
    },
    {
     "name": "婴童概念",
     "code": "664",
-    "rank": 16
+    "rank": 14
    },
    {
     "name": "中药概念",
     "code": "615",
-    "rank": 17
+    "rank": 15
    }
   ],
   "main": "自由贸易港"
@@ -1728,62 +1733,62 @@
    {
     "name": "通信技术",
     "code": "1650",
-    "rank": 13
+    "rank": 15
    },
    {
     "name": "信创",
     "code": "1104",
-    "rank": 14
+    "rank": 16
    },
    {
     "name": "中俄贸易概念",
     "code": "1072",
-    "rank": 15
+    "rank": 17
    },
    {
     "name": "数据安全",
     "code": "1047",
-    "rank": 16
+    "rank": 18
    },
    {
     "name": "数字货币",
     "code": "883",
-    "rank": 17
+    "rank": 19
    },
    {
     "name": "车联网(车路云)",
     "code": "920",
-    "rank": 18
+    "rank": 20
    },
    {
     "name": "5G概念",
     "code": "714",
-    "rank": 19
+    "rank": 21
    },
    {
     "name": "央国企改革",
     "code": "683",
-    "rank": 20
+    "rank": 22
    },
    {
     "name": "电商概念",
     "code": "665",
-    "rank": 21
+    "rank": 23
    },
    {
     "name": "网络安全",
     "code": "655",
-    "rank": 22
+    "rank": 24
    },
    {
     "name": "移动支付",
     "code": "556",
-    "rank": 23
+    "rank": 25
    },
    {
     "name": "物联网",
     "code": "554",
-    "rank": 24
+    "rank": 26
    }
   ],
   "main": "通信技术"
@@ -2177,37 +2182,37 @@
    {
     "name": "数据要素",
     "code": "1135",
-    "rank": 14
+    "rank": 15
    },
    {
     "name": "数字经济",
     "code": "1061",
-    "rank": 15
+    "rank": 16
    },
    {
     "name": "半导体概念",
     "code": "917",
-    "rank": 16
+    "rank": 17
    },
    {
     "name": "人工智能",
     "code": "800",
-    "rank": 17
+    "rank": 18
    },
    {
     "name": "量子科技",
     "code": "710",
-    "rank": 18
+    "rank": 19
    },
    {
     "name": "央国企改革",
     "code": "683",
-    "rank": 19
+    "rank": 20
    },
    {
     "name": "创投",
     "code": "506",
-    "rank": 20
+    "rank": 21
    }
   ],
   "main": "数据要素"
